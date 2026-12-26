@@ -2,35 +2,39 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>سوق التشطيب</title>
-<meta name="description" content="سوق عراقي لتجهيز أي مكان: بيت، محل، مطعم، كافيه، مكتب أو صالون. بحث بالوصف بدون اسم المنتج، بنر إعلانات، شارع محلات كل محل بواجهته وتخصيصه، 22 قسم بأسعار الدينار ومقارنة بين المحلات، واستوديو تصوّر بيه الفراغ وتجرّب أرضيات وجدران وقطع ثلاثية الأبعاد. Marketplace for fit-out, furniture, cafe, restaurant, shop and office equipment, room photo design studio, Baghdad.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-WHF2x/SWQpopViwL8RNeJCPLMuWRu5jyQ+CUAcBjIec='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://svjczslsjgokhawqkjhj.supabase.co; media-src 'self' blob: https://svjczslsjgokhawqkjhj.supabase.co; connect-src 'self' blob: data: https://svjczslsjgokhawqkjhj.supabase.co wss://svjczslsjgokhawqkjhj.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>سوق التشطيب، مكانك يخلص صح</title>
+<meta name="description" content="مواد تشطيب وأثاث وإنارة لأي مكان ببغداد، من محلات متعددة وبسلة وحدة.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<meta property="og:url" content="https://xhhh55.github.io/souq-hosh/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="سوق التشطيب">
-<meta property="og:description" content="مواد وأثاث لأي مكان ببغداد، من محلات متعددة وبسلة وحدة.">
-<meta property="og:image" content="https://xhhh55.github.io/souq-hosh/thumb.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://xhhh55.github.io/souq-hosh/">
+<meta property="og:type" content="website"><meta property="og:title" content="سوق التشطيب، مكانك يخلص صح"><meta property="og:description" content="مواد تشطيب وأثاث وإنارة لأي مكان ببغداد، من محلات متعددة وبسلة وحدة."><meta property="og:image" content="https://xhhh55.github.io/souq-hosh/thumb.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e1a26">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Kufi+Arabic:wght@200;300;400&display=swap">
-<link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/home.css">
-<link rel="stylesheet" href="css/market.css">
-<link rel="stylesheet" href="css/cart.css">
+<link rel="preload" href="font/plex-arabic-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="font/kufi-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/ui.css"><link rel="stylesheet" href="css/room.css"><link rel="stylesheet" href="css/rooms.css"><link rel="stylesheet" href="css/shop.css"><link rel="stylesheet" href="css/hosh.css">
+<script src="js/hosh.js"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<link rel="modulepreload" href="js/court.js"><link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/data.js"><link rel="modulepreload" href="js/room.js"><link rel="modulepreload" href="js/pages.js">
 </head>
-<body data-p="home">
-<header class="top-bar"><a class="logo" href="#home" aria-label="سوق التشطيب، الرئيسية"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 46V10h9V2h22v8h9v36H31V25a7 7 0 0 0-14 0v21z"/></svg><b>سوق التشطيب</b></a>
-<nav><a href="#shops" data-nav="shops">المحلات</a><a href="#depts" data-nav="depts">الأقسام</a><a href="#studio" data-nav="studio">صوّر فراغك</a><a href="#orders" data-nav="orders">طلباتي</a><a href="#mine" data-nav="mine" data-ven hidden>محلي</a><a href="#admin" data-nav="admin" data-own hidden>اللوحة</a></nav>
-<button class="sbtn" data-search data-ic="find" aria-label="بحث"><span>اوصف اللي تحتاجه</span></button><a class="btn cartb" href="#cart" data-cart data-ic="cart">السلة<i data-count hidden></i></a></header>
-<main id="app"><section class="hx"><div class="hxs"><div class="hxt"><h1>مكانك يخلص صح</h1></div></div></section></main>
-<footer><b aria-hidden="true">سوق التشطيب</b><nav aria-label="روابط السوق"><a href="#home">السوق</a><a href="#shops">المحلات</a><a href="#depts">الأقسام</a><a href="#studio">صوّر فراغك</a><a href="#orders">طلباتي</a><a href="#admin" data-own hidden>لوحة السوق</a></nav><small>بغداد. المحلات والأسعار المعروضة نماذج للعرض</small></footer>
-<nav class="dock" aria-label="التنقل"><a href="#home" data-nav="home" data-ic="layers">السوق</a><a href="#shops" data-nav="shops" data-ic="shop">المحلات</a><a class="cam" href="#studio" data-nav="studio" data-ic="cam" aria-label="صوّر فراغك"></a><a href="#cart" data-nav="cart" data-cart data-ic="cart">السلة<i data-count hidden></i></a><a href="#orders" data-nav="orders" data-ic="truck">طلباتي</a></nav>
+<body data-p="landing">
+<a class="skip" href="#ct" tabindex="0">روح للمحتوى</a>
+<header class="hdr"><div class="bar"><a class="logo" href="store.html" aria-label="سوق التشطيب، المتجر"><svg viewBox="0 0 40 46" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 44V11h7V2h18v9h7v33H27V31c0-5-3-8.500-7-11.500C16 22.500 13 26 13 31v13z"/></svg><b>سوق التشطيب</b></a>
+<nav class="mn1" aria-label="السوق"><a href="store.html" data-nav="home">المتجر</a><button class="mgb" aria-expanded="false" aria-controls="mega">الأقسام</button><a href="departments.html#space-living" data-nav="space">جهّز مكانك</a><a href="shops.html" data-nav="shops" class="hx">المحلات</a><a href="studio.html" data-nav="studio" class="hx">صوّر غرفتك</a></nav>
+<form class="hsf" id="hsf" role="search"><span data-ic="find"></span><input type="search" name="q" placeholder="شتحتاج؟ مثلاً ضوه هادي لكافيه" aria-label="شتحتاج؟" aria-controls="hsr" aria-expanded="false" autocomplete="off" enterkeyhint="search" maxlength="120"><button class="btn">دوّر</button><div class="res" id="hsr" hidden></div></form>
+<nav class="hac" aria-label="حسابك"><a href="login.html" data-nav="account" data-me data-ic="me"><span>دخول</span></a><a class="dsk" href="orders.html" data-nav="orders"><span>طلباتي</span></a><a class="bsk" href="cart.html" data-nav="cart" data-cart data-ic="cart"><span>السلة</span><b data-sum></b></a></nav></div><div id="mega" hidden><section><h2><a href="departments.html#depts-mat">مواد البناء</a></h2><a href="departments.html#dept-tiles">كاشي وأرضيات</a><a href="departments.html#dept-marble">مرمر وحجر</a><a href="departments.html#dept-clad">تكسية جدران</a><a href="departments.html#dept-paint">أصباغ</a><a href="departments.html#dept-plaster">بناء ولبخ</a><a href="departments.html#dept-insul">عزل</a><a href="departments.html#dept-gyps">جبس وسقوف</a><a href="departments.html#dept-tools">عدد يدوية</a></section><section><h2><a href="departments.html#depts-fix">صحيات وكهرباء</a></h2><a href="departments.html#dept-plumb">صحيات</a><a href="departments.html#dept-bath">مغاسل وشاورات</a><a href="departments.html#dept-light">إنارة</a><a href="departments.html#dept-elec">كهرباء</a><a href="departments.html#dept-cool">تبريد وتسخين</a><a href="departments.html#dept-appl">أجهزة منزلية</a><a href="departments.html#dept-power">طاقة شمسية</a><a href="departments.html#dept-smart">أمان ذكي</a></section><section><h2><a href="departments.html#depts-fur">أثاث وديكور</a></h2><a href="departments.html#dept-decor">أثاث</a><a href="departments.html#dept-textile">ستائر وزوالي</a><a href="departments.html#dept-art">ديكور وتحف</a><a href="departments.html#dept-kitchen">مطابخ</a><a href="departments.html#dept-wood">أبواب وخشب</a><a href="departments.html#dept-kids">غرف أطفال</a></section><section><h2><a href="departments.html#depts-biz">تجهيز مشاريع</a></h2><a href="departments.html#dept-cafe">كافيهات ومطاعم</a><a href="departments.html#dept-shopfit">تجهيز محلات</a><a href="departments.html#dept-office">مكاتب</a><a href="departments.html#dept-salon">صالونات</a><a href="departments.html#dept-gym">رياضة</a></section><section><h2><a href="departments.html#depts-out">خارجي وألمنيوم</a></h2><a href="departments.html#dept-out">خارجي</a><a href="departments.html#dept-plants">نباتات وثيل</a><a href="departments.html#dept-alum">ألمنيوم وزجاج</a></section></div></header>
+<main>
+<section class="hct" id="ct"><div class="cts" id="cts"><div class="hcg" data-g="d"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/h/c_t6.webp 640w, img/h/c_t.webp 960w" sizes="100vw"><img src="img/h/c_w9.webp" srcset="img/h/c_w9.webp 960w, img/h/c_w.webp 1920w" sizes="100vw" alt="حوش بغدادي: طابوق، شناشيل بزجاج ملوّن، إيوان قاشاني وبركة" width="1920" height="1080" fetchpriority="high"></picture></div></div>
+<div class="ctt"><h1>مكانك يخلص صح</h1><div class="ctf" id="ctf"></div></div>
+<div class="ctm"><div id="cm"></div><button type="button" class="btn lt ntb" id="cn"></button></div></section>
+<section class="arc"><header class="hd"><h2>بحجمها الحقيقي</h2><a href="store.html">المتجر</a></header><div class="grid" id="pk" data-k="ak"></div></section>
+<section class="arc"><header class="hd"><h2>شنو راح تجهّز؟</h2><a href="departments.html">كل الأقسام</a></header><div id="wk"></div></section>
+<section class="arc"><header class="hd"><h2>المحلات</h2><a href="shops.html">كل المحلات</a></header><div id="hsp"></div></section>
+<section class="ba" id="stu"></section>
+</main>
+<footer><div class="fw"><a class="logo" href="./" aria-label="سوق التشطيب"><svg viewBox="0 0 40 46" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 44V11h7V2h18v9h7v33H27V31c0-5-3-8.500-7-11.500C16 22.500 13 26 13 31v13z"/></svg><b>سوق التشطيب</b></a><nav aria-label="روابط السوق"><a href="departments.html">الأقسام</a><a href="shops.html">المحلات</a><a href="departments.html#space-living">جهّز مكانك</a><a href="studio.html">صوّر غرفتك</a><a href="orders.html">طلباتي</a><a href="login.html#saved">محفوظاتي</a><a href="login.html">حسابي</a><a href="https://xhhh55.github.io/souq-tashteeb/">الموقع الرئيسي</a></nav><small>بغداد<span data-smp>. المحلات والأسعار المعروضة نماذج للعرض</span></small></div></footer>
+<nav class="dock" aria-label="التنقل"><a href="store.html" data-ic="home">المتجر</a><a href="departments.html" data-ic="layers">الأقسام</a><a href="studio.html" data-ic="cam">صوّر</a><a href="shops.html" data-ic="shop">المحلات</a><a href="orders.html" data-nav="orders" data-ic="truck">طلباتي</a></nav>
 <div id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/court.js"></script>
 </body>
 </html>

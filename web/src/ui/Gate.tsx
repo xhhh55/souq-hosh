@@ -75,9 +75,17 @@ export function Gate() {
           </div>
         </section>
       ) : (
-        <button type="button" className="btn enter" disabled={step === 'walk'} onClick={enter}>
+        /* رابط حقيقي: إذا انضغط قبل ما يكمل السكربت بالنت الضعيف، يدخل للمول وما يضيع */
+        <a
+          className="btn enter"
+          href={asset('home/')}
+          onClick={(e) => {
+            e.preventDefault();
+            enter();
+          }}
+        >
           ادخل المول
-        </button>
+        </a>
       )}
     </main>
   );

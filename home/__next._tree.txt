@@ -1,6 +1,6 @@
-:HL["/souq-hosh/_next/static/chunks/09stmwjsf89uv.css","style"]
+:HL["/souq-hosh/_next/static/chunks/3a3p_3dw2ssz7.css","style"]
 :HL["/souq-hosh/_next/static/media/bei_ar.p.41t-6cqiax838.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/souq-hosh/_next/static/media/bei_la-s.p.11iia-jnhigxl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"home","h":96,"c":"$Q2"}]]
-0:{"b":"yJeBJ89b8Nv2MthgfYpyL","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"omyhwOiykYQ1jD-IkSY__","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

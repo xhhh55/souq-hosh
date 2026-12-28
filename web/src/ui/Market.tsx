@@ -2,13 +2,13 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { cnt } from '@/lib/base';
-import { DEPTS, floorNo, groupOf, GROUPS, inSpace, isDept, isSpace, SPACES, uniq } from '@/lib/catalog';
+import { asset, cnt } from '@/lib/base';
+import { DEPTS, floorNo, groupOf, GROUPS, inSpace, isDept, isSpace, lookOf, SPACES, uniq } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import { find } from '@/lib/find';
 import type { Offer, SpaceKey } from '@/lib/types';
 import { Bi, Board, Grid } from './bits';
-import { Icon, Pict } from './Icon';
+import { Icon } from './Icon';
 import { Search } from './Search';
 
 const SORT: [string, string][] = [
@@ -53,7 +53,9 @@ export function Market() {
     /* السوق كله بلا اختيار: من كل طابق قطعة بالدور، حتى أول شاشة تبيّن التنوع */
     if (!sort && !word && !space && !group) {
       const by = GROUPS.map((g) => l.filter((x) => g.l.includes(x.d)));
-      return Array.from({ length: Math.max(...by.map((b) => b.length)) }, (_, i) => by.map((b) => b[i])).flat().filter((x): x is Offer => !!x);
+      return Array.from({ length: Math.max(...by.map((b) => b.length)) }, (_, i) => by.map((b) => b[i]))
+        .flat()
+        .filter((x): x is Offer => !!x);
     }
     if (!sort) return l;
     return [...l].sort((a, b) => (sort === 'lo' ? a.p - b.p : b.p - a.p));
@@ -63,22 +65,24 @@ export function Market() {
 
   return (
     <div className="market">
-      <header className="mh">
-        {blank ? (
-          <Bi en="Market">السوق</Bi>
-        ) : (
-          <h1 className={group && !word ? 'fl' : undefined}>
-            {group && !word ? (
-              <>
-                <i aria-hidden="true">{floorNo(group.f)}</i>
-                <Pict n={group.k} />
-              </>
-            ) : null}
-            {title}
+      {group && !word ? (
+        /* واجهة القسم من جوّا، نفس اللي تنشاف من الصالة */
+        <header className="dh">
+          <h1>
+            <i aria-hidden="true">{floorNo(group.f)}</i>
+            <span>
+              {title}
+              {dept ? <small>{group.n}</small> : null}
+            </span>
           </h1>
-        )}
-        <Search start={word} key={word} hints={q.has('find')} focus={q.has('find')} />
-      </header>
+          <img src={asset(`img/360/in-${lookOf(dept ?? group.l[0])}.webp`)} width={1024} height={951} alt="" fetchPriority="high" />
+        </header>
+      ) : (
+        <header className="mh">
+          {blank ? <Bi en="Market">السوق</Bi> : <h1>{title}</h1>}
+          <Search start={word} key={word} hints={q.has('find')} focus={q.has('find')} />
+        </header>
+      )}
       {found?.un.length ? <p className="und">فهمنا: {found.un.join('، ')}</p> : null}
       {blank ? (
         <nav aria-label="الطوابق">

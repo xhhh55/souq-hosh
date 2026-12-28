@@ -38,7 +38,7 @@ export function Spin() {
   const x = cat.byId.get(s.id);
 
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setNear(true), { rootMargin: '500px' });
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setNear(true), { rootMargin: '1200px' });
     if (root.current) io.observe(root.current);
     return () => io.disconnect();
   }, []);

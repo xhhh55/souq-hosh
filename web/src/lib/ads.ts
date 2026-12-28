@@ -9,6 +9,16 @@ export const STILL_AD = 7;
 /** إعلانات المول نفسه: فيديو، حركة، وصورة ثابتة. إعلانات المحلات تجي من لوحة الإدارة وتنعرض قبلها */
 export const HOUSE_ADS: Ad[] = [
   {
+    id: 'walk',
+    kind: 'video',
+    title: 'امشي بالمول وأنت بمكانك',
+    href: '/walk/',
+    cta: 'ادخل الصالة',
+    src: asset('vid/hall.mp4'),
+    poster: asset('vid/hall.webp'),
+    pieces: [],
+  },
+  {
     id: 'ziru',
     kind: 'video',
     title: 'كل محلات التجهيز بمكان واحد',

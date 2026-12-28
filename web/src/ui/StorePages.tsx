@@ -1,8 +1,9 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { cnt } from '@/lib/base';
-import { DEPTS, facade, GROUPS, shopKind } from '@/lib/catalog';
+import Link from 'next/link';
+import { asset, cnt, nItems } from '@/lib/base';
+import { DEPTS, GROUPS, look, shopKind } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import type { DeptKey } from '@/lib/types';
 import { Back, Bi, Empty, Grid } from './bits';
@@ -19,6 +20,9 @@ export function Stores() {
       <header className="hd">
         <Bi en="Stores">محلات</Bi>
         <p>{cnt(cat.shops.length, 'محل واحد', 'محلين', 'محلات', 'محل')} ببغداد. كل محل واجهته وبضاعته وأسعاره.</p>
+        <Link className="btn k" href="/walk/">
+          امشي بيناتهم
+        </Link>
       </header>
       <div className="line" role="group" aria-label="شنو يبيع">
         <button type="button" aria-pressed={!g} onClick={() => setG('')}>
@@ -50,17 +54,13 @@ export function Store() {
   const tel = s.phone.replace(/[^\d+]/g, '');
   return (
     <div className="store">
-      <Back />
       <header className="sth">
-        <div className="sthf">
-          <img src={facade(s)} width={800} height={1200} alt="" fetchPriority="high" />
-          <span className="sign" aria-hidden="true">
-            <b>{s.name}</b>
-          </span>
-        </div>
         <div className="stt">
+          <Back />
           <h1>{s.name}</h1>
-          <p>{shopKind(s)}</p>
+          <p>
+            {shopKind(s)}، {nItems(s.items.length)}
+          </p>
           {s.sample ? (
             <p className="demo">محل نموذج حتى تشوف شكل المول. بضاعته وأسعاره ورقمه للعرض.</p>
           ) : tel ? (
@@ -69,7 +69,12 @@ export function Store() {
               اتصل بالمحل
             </a>
           ) : null}
+          <Link className="lnk" href={`/walk/?at=${s.id}`}>
+            وين مكانه بالمول؟
+          </Link>
         </div>
+        {/* من جوّا: نفس المكان اللي ينشاف ورا الزجاج بالصالة */}
+        <img src={asset(`img/360/in-${look(s)}.webp`)} width={1024} height={951} alt="" fetchPriority="high" />
       </header>
       {deps.length > 1 ? (
         <div className="line" role="group" aria-label="أقسام المحل">

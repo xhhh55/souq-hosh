@@ -11,6 +11,7 @@ import { Mark, Word } from './Logo';
 import { Search } from './Search';
 
 export const NAV: [string, string][] = [
+  ['/walk/', 'امشي بالمول'],
   ['/market/', 'السوق'],
   ['/stores/', 'المحلات'],
   ['/calculator/', 'الحاسبة'],
@@ -96,6 +97,7 @@ function Header({ path }: { path: string }) {
         <nav aria-label="القائمة">
           <Board />
           <div>
+            {link(['/walk/', 'امشي بالمول'])}
             {link(['/stores/', 'المحلات'])}
             <a href={asset('studio.html')}>الاستوديو</a>
             {link(['/calculator/', 'الحاسبة'])}

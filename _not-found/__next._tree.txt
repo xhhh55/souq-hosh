@@ -1,4 +1,4 @@
-:HL["/souq-hosh/_next/static/chunks/04j36w285fvxl.css","style"]
+:HL["/souq-hosh/_next/static/chunks/09stmwjsf89uv.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"Db_kzTI7m_C_vhdaPaWX5","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"yJeBJ89b8Nv2MthgfYpyL","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

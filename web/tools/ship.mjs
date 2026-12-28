@@ -18,6 +18,8 @@ writeFileSync(join(repo, '.nojekyll'), '');
 const src = join(repo, 'web');
 if (src !== web) {
   mkdirSync(src, { recursive: true });
+  /* ملف انحذف من المصدر ما يبقى بالمستودع */
+  for (const f of ['src', 'tools']) rmSync(join(src, f), { recursive: true, force: true });
   for (const f of ['src', 'tools', 'package.json', 'package-lock.json', 'tsconfig.json', 'next.config.ts', 'next-env.d.ts'])
     if (existsSync(join(web, f))) cpSync(join(web, f), join(src, f), { recursive: true });
 }

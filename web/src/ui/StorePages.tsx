@@ -5,7 +5,7 @@ import { cnt } from '@/lib/base';
 import { DEPTS, facade, GROUPS, shopKind } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import type { DeptKey } from '@/lib/types';
-import { Back, Empty, Grid } from './bits';
+import { Back, Bi, Empty, Grid } from './bits';
 import { Icon } from './Icon';
 import { Front } from './Stores';
 
@@ -16,14 +16,11 @@ export function Stores() {
   const list = set ? cat.shops.filter((s) => s.items.filter((x) => set.l.includes(x.d)).length >= Math.min(3, s.items.length)) : cat.shops;
   return (
     <div className="allst">
-      <header className="shead">
-        <h1>
-          <span lang="en">Stores</span>
-          محلات
-        </h1>
+      <header className="hd">
+        <Bi en="Stores">محلات</Bi>
         <p>{cnt(cat.shops.length, 'محل واحد', 'محلين', 'محلات', 'محل')} ببغداد. كل محل واجهته وبضاعته وأسعاره.</p>
       </header>
-      <div className="chips" role="group" aria-label="شنو يبيع">
+      <div className="line" role="group" aria-label="شنو يبيع">
         <button type="button" aria-pressed={!g} onClick={() => setG('')}>
           الكل
         </button>
@@ -57,35 +54,13 @@ export function Store() {
       <header className="sth">
         <div className="sthf">
           <img src={facade(s)} width={800} height={1200} alt="" fetchPriority="high" />
-          <span className="sign">
+          <span className="sign" aria-hidden="true">
             <b>{s.name}</b>
           </span>
         </div>
         <div className="stt">
           <h1>{s.name}</h1>
           <p>{shopKind(s)}</p>
-          <dl>
-            {s.area ? (
-              <div>
-                <dt>المنطقة</dt>
-                <dd>{s.area}</dd>
-              </div>
-            ) : null}
-            {s.hours ? (
-              <div>
-                <dt>الدوام</dt>
-                <dd>{s.hours}</dd>
-              </div>
-            ) : null}
-            {s.phone ? (
-              <div>
-                <dt>الهاتف</dt>
-                <dd>
-                  <bdi dir="ltr">{s.phone}</bdi>
-                </dd>
-              </div>
-            ) : null}
-          </dl>
           {s.sample ? (
             <p className="demo">محل نموذج حتى تشوف شكل المول. بضاعته وأسعاره ورقمه للعرض.</p>
           ) : tel ? (
@@ -97,7 +72,7 @@ export function Store() {
         </div>
       </header>
       {deps.length > 1 ? (
-        <div className="chips" role="group" aria-label="أقسام المحل">
+        <div className="line" role="group" aria-label="أقسام المحل">
           <button type="button" aria-pressed={!d} onClick={() => setD('')}>
             كل البضاعة
           </button>

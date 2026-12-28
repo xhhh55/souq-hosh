@@ -5,7 +5,7 @@ import { arr, asset, BASE, fmt, num, obj, store, str, uid } from '@/lib/base';
 import { dims, GROUPS, photo, thumb, uniq } from '@/lib/catalog';
 import { add, toast, useMall } from '@/lib/engine';
 import type { Offer } from '@/lib/types';
-import { Pic, Price } from './bits';
+import { Bi, Pic, Price } from './bits';
 import { Icon } from './Icon';
 
 /** الخامة، واسمها، وصورة المنتج اللي تنباع بيها */
@@ -152,10 +152,7 @@ export function Atelier() {
   return (
     <div className="atel">
       <header className="ph1">
-        <h1>
-          <span lang="en">Atelier</span>
-          الأتيليه
-        </h1>
+        <Bi en="Atelier">الأتيليه</Bi>
         <p>اجمع الخامات والقطع على لوحة وحدة، وشوفهن سوا قبل ما تشتري.</p>
       </header>
       <div className="abar">
@@ -196,7 +193,7 @@ export function Atelier() {
       </div>
       <div className="awork">
         <div className="boardw">
-          <div className="board" dir="ltr" ref={board} onPointerDown={(e) => e.target === board.current && setSel('')}>
+          <div className="canvas" dir="ltr" ref={board} onPointerDown={(e) => e.target === board.current && setSel('')}>
             {bits.map((b) => (
               <div
                 key={b.id}
@@ -269,7 +266,7 @@ export function Atelier() {
               </button>
             ))}
           </div>
-          <div className="shelf" role="tabpanel">
+          <div className="shelves" role="tabpanel">
             {tab === 'mat'
               ? MATS.map(([im, n]) => (
                   <button type="button" key={im} className="sw" onClick={() => put('mat', im)}>

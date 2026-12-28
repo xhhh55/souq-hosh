@@ -5,6 +5,7 @@ import { still } from '@/lib/base';
 import { facade, shopKind } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import type { Shop } from '@/lib/types';
+import { Bi } from './bits';
 import { Icon } from './Icon';
 
 /** واجهة المحل: صورة وحدة، والاسم ينكتب على اللوحة الفارغة */
@@ -34,11 +35,10 @@ export function Street() {
   const move = (d: number): void => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.8, behavior: still() ? 'instant' : 'smooth' });
   return (
     <section className="stores" aria-labelledby="st">
-      <header className="shead">
-        <h2 id="st">
-          <span lang="en">Stores</span>
+      <header className="hd">
+        <Bi en="Stores" h={2} id="st">
           محلات
-        </h2>
+        </Bi>
         <p>امشي بالشارع، وادخل أي محل. كل واجهة وراها بضاعة المحل بأسعاره.</p>
         <div className="arr">
           <button type="button" aria-label="قبل" onClick={() => move(1)}>
@@ -47,7 +47,7 @@ export function Street() {
           <button type="button" className="flip" aria-label="بعد" onClick={() => move(-1)}>
             <Icon n="next" />
           </button>
-          <Link className="btn k" href="/stores/">
+          <Link className="btn k sm" href="/stores/">
             كل المحلات
           </Link>
         </div>

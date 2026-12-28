@@ -11,7 +11,7 @@ import { Icon } from './Icon';
 const TRY = ['ضوه هادي لكافيه', 'أرضية حمام ما تنزلق', 'كرسي مريح للدراسة', 'قنفة أقل من 700 ألف'];
 
 /** البحث بالوصف: النتائج تطلع وانت تكتب */
-export function Search({ hints, start = '' }: { hints?: boolean; start?: string }) {
+export function Search({ hints, start = '', focus }: { hints?: boolean; start?: string; focus?: boolean }) {
   const { cat } = useMall();
   const router = useRouter();
   const [q, setQ] = useState(start);
@@ -25,6 +25,10 @@ export function Search({ hints, start = '' }: { hints?: boolean; start?: string 
     document.addEventListener('pointerdown', out);
     return () => document.removeEventListener('pointerdown', out);
   }, []);
+  const inp = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (focus) inp.current?.focus({ preventScroll: true });
+  }, [focus]);
   const go = (v: string): void => {
     setOpen(false);
     router.push(`/market/?q=${encodeURIComponent(v)}`);
@@ -43,12 +47,13 @@ export function Search({ hints, start = '' }: { hints?: boolean; start?: string 
       <div className="sbox">
         <Icon n="find" />
         <input
+          ref={inp}
           type="search"
           value={q}
           maxLength={120}
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="شتحتاج؟ اوصفه مثل ما تحچي"
+          placeholder="شتحتاج؟"
           aria-label="دوّر بالمول"
           onFocus={() => setOpen(true)}
           onChange={(e) => {
@@ -67,7 +72,7 @@ export function Search({ hints, start = '' }: { hints?: boolean; start?: string 
                   <Link href={`/product/?id=${x.id}`} onClick={() => setOpen(false)}>
                     <Pic x={x} />
                     <span>{x.n}</span>
-                    <b>{fmtQ(x.p)}</b>
+                    <b>{fmtQ(x.p)} د.ع</b>
                   </Link>
                 </li>
               ))}

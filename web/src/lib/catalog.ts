@@ -23,32 +23,38 @@ export interface Group {
   l: DeptKey[];
   /** صور الغلاف */
   c: string[];
+  /** الطابق: 0 الأرضي، 8 السطح */
+  f: number;
 }
 
 /** الأقسام بنفس ترتيب شغل البيت: من الأساس لحد الأثاث */
 export const GROUPS: Group[] = [
-  { k: 'base', n: 'بناء وعزل', t: 'أسمنت، لبخ، عزل، جبس، وعدد الشغل', l: ['plaster', 'insul', 'gyps', 'tools'], c: ['cement', 'bitumen', 'toolbox'] },
+  { k: 'base', n: 'بناء وعزل', t: 'أسمنت، لبخ، عزل، جبس، وعدد الشغل', l: ['plaster', 'insul', 'gyps', 'tools'], c: ['cement', 'bitumen', 'toolbox'], f: 0 },
   {
     k: 'surface',
     n: 'أرضيات وجدران',
     t: 'كاشي، مرمر، باركيه، صبغ، وتكسية',
     l: ['tiles', 'marble', 'clad', 'paint'],
-    c: ['glaze', 'marble_carrara', 'paint_color'],
+    c: ['glaze', 'marble_carrara', 'paint_color'], f: 1,
   },
-  { k: 'water', n: 'صحيات وحمامات', t: 'بواري، خلاطات، مغاسل، وشاورات', l: ['plumb', 'bath'], c: ['vanity', 'faucet_brass', 'shower'] },
-  { k: 'power', n: 'كهرباء وإنارة', t: 'تأسيس، إنارة، طاقة شمسية، وأمان', l: ['elec', 'light', 'power', 'smart'], c: ['chand2', 'solar', 'cctv'] },
-  { k: 'open', n: 'أبواب ومطابخ', t: 'أبواب، شبابيك، خشب، ومطابخ', l: ['wood', 'alum', 'kitchen'], c: ['door2', 'kitchen', 'window'] },
-  { k: 'air', n: 'تبريد وأجهزة', t: 'سبالت، سخانات، وأجهزة المطبخ', l: ['cool', 'appl'], c: ['fridge', 'cooker', 'ac'] },
-  { k: 'home', n: 'أثاث وديكور', t: 'قنفات، غرف نوم، زوالي، وتحف', l: ['decor', 'textile', 'art', 'kids'], c: ['sofa4', 'arm4', 'rug2'] },
-  { k: 'yard', n: 'خارجي وحدائق', t: 'جلسات، مظلات، ونباتات', l: ['out', 'plants'], c: ['swing', 'palm', 'gset'] },
+  { k: 'water', n: 'صحيات وحمامات', t: 'بواري، خلاطات، مغاسل، وشاورات', l: ['plumb', 'bath'], c: ['vanity', 'faucet_brass', 'shower'], f: 2 },
+  { k: 'power', n: 'كهرباء وإنارة', t: 'تأسيس، إنارة، طاقة شمسية، وأمان', l: ['elec', 'light', 'power', 'smart'], c: ['chand2', 'solar', 'cctv'], f: 3 },
+  { k: 'open', n: 'أبواب ومطابخ', t: 'أبواب، شبابيك، خشب، ومطابخ', l: ['wood', 'alum', 'kitchen'], c: ['door2', 'kitchen', 'window'], f: 4 },
+  { k: 'air', n: 'تبريد وأجهزة', t: 'سبالت، سخانات، وأجهزة المطبخ', l: ['cool', 'appl'], c: ['fridge', 'cooker', 'ac'], f: 5 },
+  { k: 'home', n: 'أثاث وديكور', t: 'قنفات، غرف نوم، زوالي، وتحف', l: ['decor', 'textile', 'art', 'kids'], c: ['sofa4', 'arm4', 'rug2'], f: 6 },
+  { k: 'yard', n: 'خارجي وحدائق', t: 'جلسات، مظلات، ونباتات', l: ['out', 'plants'], c: ['swing', 'palm', 'gset'], f: 8 },
   {
     k: 'pro',
     n: 'تجهيز مشاريع',
     t: 'كافيه، محل، مكتب، صالون، ونادي',
     l: ['cafe', 'shopfit', 'office', 'salon', 'gym'],
-    c: ['coffeebar', 'gondola', 'barber2'],
+    c: ['coffeebar', 'gondola', 'barber2'], f: 7,
   },
 ];
+/** من السطح لحد الأرضي، مثل ما ينشاف المبنى */
+export const FLOORS: Group[] = [...GROUPS].sort((a, b) => b.f - a.f);
+export const floorNo = (f: number): string => (f ? String(f) : 'G');
+export const FLOOR_NAME = ['الطابق الأرضي', 'الطابق الأول', 'الطابق الثاني', 'الطابق الثالث', 'الطابق الرابع', 'الطابق الخامس', 'الطابق السادس', 'الطابق السابع', 'السطح'];
 export const groupOf = (d: DeptKey): Group => GROUPS.find((g) => g.l.includes(d)) ?? GROUPS[0]!;
 
 const isIm = (k: unknown): k is string => typeof k === 'string' && Object.hasOwn(WH, k);
@@ -169,6 +175,16 @@ export function height(x: Item): number | null {
   if (x.h) return x.h;
   const t = x.im ? CM[x.im] : undefined;
   return t && !t.endsWith('s') ? parseInt(t, 10) : null;
+}
+/** وين توگف القطعة: معلّقة من السقف، على الحايط، لو على الأرض */
+export function place(x: { im: string | null }): 'hang' | 'wall' | 'floor' {
+  const t = x.im ? CM[x.im] : undefined;
+  return t?.endsWith('h') ? 'hang' : t?.endsWith('w') ? 'wall' : 'floor';
+}
+/** ارتفاعها على الرف نسبة لأطول قطعة. الجذر يقرّب الفرق حتى الصغير ينشاف */
+export function tall(x: Item): number {
+  const h = height(x);
+  return h ? Math.round(100 * Math.max(0.42, Math.min(1, (h / 215) ** 0.42))) / 100 : 0.52;
 }
 export const facade = (s: Shop): string => asset(`img/f/${s.sample ? s.id : 'new'}.webp`);
 /** أكثر قسمين بالمحل، حتى ينعرف شنو يبيع */

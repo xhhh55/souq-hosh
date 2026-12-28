@@ -5,10 +5,10 @@ import { arr, cnt, digits, fmt, latin, num, obj, showPhone, str, when } from '@/
 import { cleanOrder, STAGES, toast } from '@/lib/engine';
 import type { Trade } from '@/lib/live';
 import type { Order, Status } from '@/lib/types';
-import { Price, Sheet } from './bits';
+import { Bi, Price, Sheet } from './bits';
 import { slotText } from './Checkout';
 import { Icon } from './Icon';
-import { Mark } from './Logo';
+import { Mark, Word } from './Logo';
 
 const NEXT: Partial<Record<Status, [Status, string]>> = { new: ['ok', 'اقبل الطلب'], ok: ['prep', 'بدينا نجهّز'], prep: ['ship', 'طلع للتوصيل'], ship: ['done', 'وصل واستلمنا'] };
 const LOGIN: Record<string, string> = { bad: 'الإيميل أو كلمة السر غلط', many: 'محاولات كثيرة، انتظر شوية', noshop: 'هذا الحساب مو مربوط بمحل' };
@@ -391,10 +391,7 @@ export function Business() {
     <div className="biz">
       <section className="bhero">
         <div>
-          <h1>
-            <span lang="en">Business</span>
-            محلك بالمول
-          </h1>
+          <Bi en="Business">محلك بالمول</Bi>
           <p>واجهة باسمك بشارع المحلات، وحساب خاص بيك تشوف منه طلباتك وحدها.</p>
           <ul>
             <li>
@@ -412,8 +409,11 @@ export function Business() {
           </ul>
           <p className="note">الحسابات تفتحها إدارة المول وترسل لصاحب المحل رابط دعوة خاص بيه.</p>
         </div>
-        <div className="arch">
-          <Mark />
+        <div className="desk1">
+          <header>
+            <Mark />
+            <Word />
+          </header>
           <Login done={setT} />
         </div>
       </section>

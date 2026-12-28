@@ -8,7 +8,7 @@ import type { Account, Offer } from '@/lib/types';
 import { AREAS, Auth } from './Auth';
 import { Grid, Sheet } from './bits';
 import { Icon } from './Icon';
-import { Mark } from './Logo';
+import { Mark, Word } from './Logo';
 
 function Details({ a }: { a: Account }) {
   const [f, setF] = useState(a);
@@ -105,7 +105,7 @@ export function Me() {
     if (t === 'notes') readNotes().catch(console.warn);
   }, [t]);
   const tabs = (
-    <div className="chips" role="group" aria-label="حسابي">
+    <div className="line" role="group" aria-label="حسابي">
       <Link href="/account/" aria-current={!t || undefined}>
         بياناتي
       </Link>
@@ -132,8 +132,11 @@ export function Me() {
     return (
       <div className="login">
         <h1 className="vh">الدخول وإنشاء حساب</h1>
-        <div className="arch">
-          <Mark />
+        <div className="desk1">
+          <header>
+            <Mark />
+            <Word />
+          </header>
           <Auth done={() => router.push('/home/')} />
         </div>
       </div>

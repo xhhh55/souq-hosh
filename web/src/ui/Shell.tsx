@@ -1,19 +1,20 @@
 'use client';
-// إطار الموقع: الشريط الأسود، قائمة المول، التذييل، وشريط الموبايل الزجاجي
+// إطار الموقع: الشريط واللافتة المعلّقة، لوحة الطوابق، التذييل، وتبويبات الموبايل
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { asset } from '@/lib/base';
-import { GROUPS } from '@/lib/catalog';
 import { lines, start, useMall, useToast } from '@/lib/engine';
+import { Board } from './bits';
 import { Icon, type IconName } from './Icon';
 import { Mark, Word } from './Logo';
+import { Search } from './Search';
 
 export const NAV: [string, string][] = [
   ['/market/', 'السوق'],
   ['/stores/', 'المحلات'],
-  ['/atelier/', 'الأتيليه'],
   ['/calculator/', 'الحاسبة'],
+  ['/atelier/', 'الأتيليه'],
 ];
 
 function ToastBar() {
@@ -73,8 +74,9 @@ function Header({ path }: { path: string }) {
           <a href={asset('studio.html')}>الاستوديو</a>
           {link(['/business/', 'للأعمال'])}
         </nav>
+        <Search />
         <div className="acts">
-          <Link className="ico" href="/market/?find=1" aria-label="بحث">
+          <Link className="ico seek" href="/market/?find=1" aria-label="بحث">
             <Icon n="find" />
           </Link>
           <Link className="ico me" href="/account/" aria-label={acct ? 'حسابي' : 'دخول'} data-dot={notes.some((x) => !x.read) || undefined}>
@@ -83,7 +85,7 @@ function Header({ path }: { path: string }) {
           </Link>
           <Link className="ico bag" href="/cart/" aria-label={n ? `السلة، ${n}` : 'السلة'}>
             <Icon n="cart" />
-            {n ? <b>{n}</b> : null}
+            {n ? <b key={n}>{n}</b> : null}
           </Link>
           <button type="button" className="ico burger" aria-expanded={menu} aria-controls="menu" aria-label="القائمة" onClick={() => setMenu(!menu)}>
             <Icon n={menu ? 'x' : 'menu'} />
@@ -92,21 +94,15 @@ function Header({ path }: { path: string }) {
       </header>
       <div id="menu" className="menu" hidden={!menu}>
         <nav aria-label="القائمة">
+          <Board />
           <div>
-            {NAV.map(link)}
+            {link(['/stores/', 'المحلات'])}
             <a href={asset('studio.html')}>الاستوديو</a>
+            {link(['/calculator/', 'الحاسبة'])}
+            {link(['/atelier/', 'الأتيليه'])}
+            {link(['/orders/', 'طلباتي'])}
             {link(['/business/', 'للأعمال'])}
           </div>
-          <ul>
-            {GROUPS.map((g) => (
-              <li key={g.k}>
-                <Link href={`/market/?g=${g.k}`}>{g.n}</Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/orders/">طلباتي</Link>
-            </li>
-          </ul>
         </nav>
       </div>
     </>
@@ -116,7 +112,7 @@ function Header({ path }: { path: string }) {
 const DOCK: [string, string, IconName][] = [
   ['/home/', 'المول', 'home'],
   ['/market/', 'السوق', 'grid'],
-  ['studio', 'الاستوديو', 'cam'],
+  ['/stores/', 'المحلات', 'store'],
   ['/cart/', 'السلة', 'cart'],
   ['/account/', 'حسابي', 'me'],
 ];
@@ -125,59 +121,47 @@ function Dock({ path }: { path: string }) {
   const n = lines(home).length;
   return (
     <nav className="dock" aria-label="تنقل سريع">
-      {DOCK.map(([h, t, i]) => {
-        const body = (
-          <>
+      {DOCK.map(([h, t, i]) => (
+        <Link key={h} href={h} aria-current={path === h ? 'page' : undefined}>
+          <i>
             <Icon n={i} />
-            <span>{t}</span>
-            {i === 'cart' && n ? <b>{n}</b> : null}
-          </>
-        );
-        return h === 'studio' ? (
-          <a key={h} href={asset('studio.html')}>
-            {body}
-          </a>
-        ) : (
-          <Link key={h} href={h} aria-current={path === h ? 'page' : undefined}>
-            {body}
-          </Link>
-        );
-      })}
+          </i>
+          <span>{t}</span>
+          {i === 'cart' && n ? <b key={n}>{n}</b> : null}
+        </Link>
+      ))}
     </nav>
   );
 }
 
 const Footer = () => (
   <footer className="foot">
-    <Mark className="fm" />
-    <div className="fin">
+    <div>
+      <Mark />
       <Word />
-      <nav aria-label="المول">
-        <h2>المول</h2>
-        <Link href="/market/">السوق</Link>
-        <Link href="/stores/">المحلات</Link>
-        <Link href="/calculator/">الحاسبة</Link>
-        <Link href="/atelier/">الأتيليه</Link>
-        <a href={asset('studio.html')}>الاستوديو</a>
-      </nav>
-      <nav aria-label="حسابك">
-        <h2>حسابك</h2>
-        <Link href="/orders/">طلباتي</Link>
-        <Link href="/account/">بياناتي</Link>
-        <Link href="/account/?t=saved">محفوظاتي</Link>
-      </nav>
-      <nav aria-label="للأعمال">
-        <h2>للأعمال</h2>
-        <Link href="/business/">افتح محلك بالمول</Link>
-      </nav>
-      <p>بغداد، العراق. كل الأسعار بالدينار، والدفع نقداً لكل محل من يوصلك طلبه.</p>
     </div>
+    <nav aria-label="روابط المول">
+      <Link href="/market/">السوق</Link>
+      <Link href="/stores/">المحلات</Link>
+      <a href={asset('studio.html')}>الاستوديو</a>
+      <Link href="/calculator/">الحاسبة</Link>
+      <Link href="/atelier/">الأتيليه</Link>
+      <Link href="/orders/">طلباتي</Link>
+      <Link href="/account/?t=saved">محفوظاتي</Link>
+      <Link href="/business/">افتح محلك بالمول</Link>
+    </nav>
+    <p>بغداد، العراق. كل الأسعار بالدينار، والدفع نقداً لكل محل من يوصلك طلبه.</p>
   </footer>
 );
+
+/** صفحات بيها شريط شراء خاص، فالتبويبات تنزل عنها */
+const BUY = ['/product/', '/checkout/'];
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   useEffect(start, []);
+  const { home } = useMall();
+  const buy = BUY.includes(path) || (path === '/cart/' && lines(home).length > 0);
   if (path === '/') return <>{children}</>;
   return (
     <>
@@ -187,7 +171,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <Header path={path} />
       <main id="main">{children}</main>
       <Footer />
-      <Dock path={path} />
+      {buy ? null : <Dock path={path} />}
       <ToastBar />
     </>
   );

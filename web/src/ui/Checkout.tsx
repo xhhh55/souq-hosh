@@ -201,17 +201,19 @@ export function Checkout() {
               <dd>{fee ? fmt(fee) : 'مجاني'}</dd>
             </div>
           </dl>
-          <p className="tot">
-            <Price n={sub + fee} />
-          </p>
           {fail ? (
             <p className="warn" role="alert">
               {fail}
             </p>
           ) : null}
-          <button className="btn y wide" disabled={busy || !picked.length}>
-            {busy ? 'يرسل…' : 'أرسل الطلب'}
-          </button>
+          <div className="payup">
+            <p className="tot">
+              <Price n={sub + fee} />
+            </p>
+            <button className="btn y wide" disabled={busy || !picked.length}>
+              {busy ? 'يرسل…' : 'أرسل الطلب'}
+            </button>
+          </div>
           <p className="note">تدفع نقداً لكل محل من يوصلك طلبه.</p>
         </aside>
       </div>

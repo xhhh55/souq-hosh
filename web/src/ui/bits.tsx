@@ -1,15 +1,29 @@
 'use client';
-// قطع مشتركة: السعر، كرت المنتج، العداد، النافذة
+// قطع مشتركة: اللافتة، بطاقة السعر، الرف، العداد، النافذة
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { fmt, latin } from '@/lib/base';
-import { dims, photo, srcSet, thumb } from '@/lib/catalog';
+import { dims, floorNo, FLOORS, photo, place, srcSet, tall, thumb } from '@/lib/catalog';
 import { add, inCart, toggleFav, useMall } from '@/lib/engine';
 import type { Offer } from '@/lib/types';
-import { Icon } from './Icon';
+import { Icon, Pict } from './Icon';
 
-export const Price = ({ n, u }: { n: number; u?: string }) => (
-  <span className="price">
+/** عنوان بلغتين مثل لافتات المولات: العربي كبير، والإنگليزي جواه */
+export const Bi = ({ en, children, h = 1, id }: { en: string; children: ReactNode; h?: 1 | 2; id?: string }) => {
+  const H = h === 1 ? 'h1' : 'h2';
+  return (
+    <H className="bi" id={id}>
+      {children}
+      <span lang="en" dir="ltr">
+        {en}
+      </span>
+    </H>
+  );
+};
+
+/** السعر. tag: بطاقة صفرة مقصوصة مايل */
+export const Price = ({ n, u, tag }: { n: number; u?: string; tag?: boolean }) => (
+  <span className={tag ? 'price tkt' : 'price'}>
     <b>{fmt(Math.round(n))}</b> د.ع{u && u !== 'قطعة' ? <small> / {u}</small> : null}
   </span>
 );
@@ -29,32 +43,57 @@ export function Fav({ id, name }: { id: string; name: string }) {
   );
 }
 
-export function Card({ x }: { x: Offer }) {
+export function Plus({ x }: { x: Offer }) {
   const { home } = useMall();
   const n = inCart(x.id, home);
   return (
-    <article className="card">
-      <Link className={x.ph ? 'shot ph' : 'shot'} href={`/product/?id=${x.id}`} tabIndex={-1} aria-hidden="true">
-        <Pic x={x} />
-      </Link>
-      <Fav id={x.id} name={x.n} />
-      <button type="button" className="plus" data-in={n > 0 || undefined} disabled={x.st === 0} aria-label={x.st === 0 ? `${x.n} خلصت` : `أضف ${x.n} للسلة`} onClick={() => add(x.id)}>
-        {n > 0 ? fmt(n) : <Icon n="plus" />}
-      </button>
-      <h3>
-        <Link href={`/product/?id=${x.id}`}>{x.n}</Link>
-      </h3>
-      <Price n={x.p} u={x.u} />
-      <small>{x.st === 0 ? 'خلصت من المحل' : x.shop.name}</small>
-    </article>
+    <button type="button" className="plus" data-in={n > 0 || undefined} disabled={x.st === 0} aria-label={x.st === 0 ? `${x.n} خلصت` : `أضف ${x.n} للسلة`} onClick={() => add(x.id)}>
+      {n > 0 ? <b key={n}>{fmt(n)}</b> : <Icon n="plus" />}
+    </button>
   );
 }
+
+/** القطعة واگفة على الرف بارتفاعها، والمعلّقة تتدلى من السقف */
+const Stage = ({ x }: { x: Offer }) => (
+  <Link className={x.ph ? 'shot ph' : 'shot'} data-p={place(x)} style={{ '--h': tall(x) } as React.CSSProperties} href={`/product/?id=${x.id}`} tabIndex={-1} aria-hidden="true">
+    <Pic x={x} />
+  </Link>
+);
+
+export const Card = ({ x }: { x: Offer }) => (
+  <article className="card">
+    <Stage x={x} />
+    <h3>
+      <Link href={`/product/?id=${x.id}`}>{x.n}</Link>
+    </h3>
+    <Price n={x.p} u={x.u} tag />
+    <small>{x.st === 0 ? 'خلصت من المحل' : x.shop.name}</small>
+    <Plus x={x} />
+    <Fav id={x.id} name={x.n} />
+  </article>
+);
 export const Grid = ({ l }: { l: Offer[] }) => (
   <div className="cards">
     {l.map((x) => (
       <Card key={x.id} x={x} />
     ))}
   </div>
+);
+
+/** لوحة الطوابق: نفسها بالسوق وبقائمة الموبايل */
+export const Board = ({ now }: { now?: string }) => (
+  <ul className="board">
+    {FLOORS.map((g) => (
+      <li key={g.k}>
+        <Link href={`/market/?g=${g.k}`} aria-current={now === g.k || undefined}>
+          <i>{floorNo(g.f)}</i>
+          <Pict n={g.k} />
+          <b>{g.n}</b>
+          <small>{g.t}</small>
+        </Link>
+      </li>
+    ))}
+  </ul>
 );
 
 export function Stepper({ v, set, label, step = 1 }: { v: number; set: (n: number) => void; label: string; step?: number }) {

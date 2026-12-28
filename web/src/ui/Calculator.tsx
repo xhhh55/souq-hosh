@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { asset, fmt, nItems, num, obj, store } from '@/lib/base';
 import { areas, CEIL, FLOOR, plan, RULES, WALL, WIN, type Room, type Rules } from '@/lib/calc';
 import { add, toast, useMall } from '@/lib/engine';
-import { Pic, Price, Stepper } from './bits';
+import { Bi, Pic, Price, Stepper } from './bits';
 import { Icon } from './Icon';
 
 const NONE = 'خليه مثل ما هو';
@@ -117,10 +117,7 @@ export function Calculator() {
   return (
     <div className="calc">
       <header className="ph1">
-        <h1>
-          <span lang="en">Calculator</span>
-          الحاسبة
-        </h1>
+        <Bi en="Calculator">الحاسبة</Bi>
         <p>اكتب قياس الغرفة، واختار الخامات. نطلعلك الكميات بأسعار محلات المول.</p>
       </header>
       <div className="cgrid">

@@ -1,37 +1,41 @@
 1:"$Sreact.fragment"
-2:"/souq-hosh/_next/static/chunks/3cw0vxtp-9myv.js"
-3:"/souq-hosh/_next/static/chunks/2kkjue7mi2tz2.js"
-4:I[79886,["$2","$3"],"Shell"]
-5:I[39756,["$2","$3"],"default"]
-6:I[37457,["$2","$3"],"default"]
-7:I[22016,["$2","$3"],""]
-e:"/souq-hosh/_next/static/chunks/457owd_2j_quy.js"
-f:"/souq-hosh/_next/static/chunks/1lyrtb-cya_ks.js"
-10:I[50498,["$2","$3","$e","$f"],"Ads"]
-11:I[31386,["$2","$3","$e","$f"],"Search"]
-12:I[27387,["$2","$3","$e","$f"],"Street"]
-13:I[49035,["$2","$3","$e","$f"],"BigWord"]
-14:I[61724,["$2","$3","$e","$f"],"Directory"]
-15:I[82067,["$2","$3","$e","$f"],"Stages"]
-16:I[97367,["$2","$3"],"OutletBoundary"]
-17:"$Sreact.suspense"
-1a:"ViewportBoundary"
-1b:I[97367,["$2","$3"],"$1a"]
-1c:"MetadataBoundary"
-1d:I[97367,["$2","$3"],"$1c"]
-1e:I[27201,["$2","$3"],"IconMark"]
-:HL["/souq-hosh/_next/static/chunks/04j36w285fvxl.css","style"]
-9:X
-c:X
-c:C
-d:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[[["$","h1",null,{"className":"vh","children":"ZIRU MALL"}],["$","$L10",null,{}],["$","div",null,{"className":"findbar","children":["$","$L11",null,{"hints":true}]}],["$","$L12",null,{}],["$","$L13",null,{}],["$","$L14",null,{}],["$","$L15",null,{}]],[["$","script","script-0",{"src":"/souq-hosh/_next/static/chunks/457owd_2j_quy.js","async":true}],["$","script","script-1",{"src":"/souq-hosh/_next/static/chunks/1lyrtb-cya_ks.js","async":true}]],["$","$L16",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@18"}]}]]}],"p":"$@19","v":null,"s":"$9"}}]]
-a:[["children",{"s":"home","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/souq-hosh/_next/static/chunks/04j36w285fvxl.css","precedence":"next"}],["$","script","script-0",{"src":"/souq-hosh/_next/static/chunks/3cw0vxtp-9myv.js","async":true}],["$","script","script-1",{"src":"/souq-hosh/_next/static/chunks/2kkjue7mi2tz2.js","async":true}]],["$","html",null,{"lang":"ar","dir":"rtl","children":["$","body",null,{"children":["$","$L4",null,{"children":["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}],"notFound":[["$","section",null,{"className":"empty","children":[["$","svg",null,{"className":"mark","viewBox":"0 0 76.25 100","aria-hidden":"true","children":[["$","path","M16.66 90.6C13.68 92.96 ",{"d":"M16.66 90.6C13.68 92.96 9.01 96.18 12.28 99.98L0.02 100L0.01 79.13L4.83 75.41L40.91 48.16L56.54 36.04L67.74 27.02L72.9 22.63C75.28 27.7 76.25 33.15 76.19 38.69L76.13 43.17L66.24 51.2L39.66 72.26L24.58 84.31ZM16.66 90.6"}],["$","path","M0.04 70.11L0 52.42C1.96",{"d":"M0.04 70.11L0 52.42C1.96 50.44 3.69 48.73 5.69 47.03L19.17 35.55L0.08 35.41C0.46 31.69 1.11 28.21 2.46 24.82L58.95 24.84L29.42 47.8L18.58 56ZM0.04 70.11"}],["$","path","M76.14 83.45L76.18 93.64",{"d":"M76.14 83.45L76.18 93.64L37.24 93.62C33.11 93.62 29.33 93.68 25.04 93.35L73.73 54.5L76.15 52.62L76.18 73.17L68.87 80.01C67.77 81.05 66.99 81.87 65.68 83.33ZM76.14 83.45"}],["$","path","M69.99 17.38L6.22 17.37C",{"d":"M69.99 17.38L6.22 17.37C13.31 6.4 25.35 0.09 37.95 0.04C50.63 0 62.91 6.25 69.99 17.38"}],["$","path","M19.37 97.73L16.48 100L7",{"d":"M19.37 97.73L16.48 100L76.19 100L76.19 97.73ZM19.37 97.73"}]]}],["$","h1",null,{"children":"هذا الباب ما يودّي لمكان"}],["$","p",null,{"children":"الرابط قديم أو ناقص."}],["$","$L7",null,{"className":"btn y","href":"/home/","children":"ارجع للمول"}]]}],[]]}]}]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0b0b0b"}]]}],["$","$L1d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"المول، ZIRU MALL"}],["$","meta","1",{"name":"description","content":"محلات بغداد للكاشي والأصباغ والأثاث والإنارة والصحيات بمكان واحد. قارن الأسعار، احسب كمياتك، وجرّب القطع بصورة غرفتك."}],["$","meta","2",{"name":"referrer","content":"strict-origin-when-cross-origin"}],["$","meta","3",{"property":"og:title","content":"ZIRU MALL، مول تجهيز البيوت والمشاريع ببغداد"}],["$","meta","4",{"property":"og:description","content":"محلات بغداد للكاشي والأصباغ والأثاث والإنارة والصحيات بمكان واحد. قارن الأسعار، احسب كمياتك، وجرّب القطع بصورة غرفتك."}],["$","meta","5",{"property":"og:url","content":"https://xhhh55.github.io/souq-hosh/"}],["$","meta","6",{"property":"og:site_name","content":"ZIRU MALL"}],["$","meta","7",{"property":"og:locale","content":"ar_IQ"}],["$","meta","8",{"property":"og:image","content":"https://xhhh55.github.io/souq-hosh/thumb.jpg"}],["$","meta","9",{"property":"og:image:width","content":"1200"}],["$","meta","10",{"property":"og:image:height","content":"630"}],["$","meta","11",{"property":"og:type","content":"website"}],["$","meta","12",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","13",{"name":"twitter:title","content":"ZIRU MALL، مول تجهيز البيوت والمشاريع ببغداد"}],["$","meta","14",{"name":"twitter:description","content":"محلات بغداد للكاشي والأصباغ والأثاث والإنارة والصحيات بمكان واحد. قارن الأسعار، احسب كمياتك، وجرّب القطع بصورة غرفتك."}],["$","meta","15",{"name":"twitter:image","content":"https://xhhh55.github.io/souq-hosh/thumb.jpg"}],["$","link","16",{"rel":"icon","href":"/souq-hosh/icon.svg"}],["$","link","17",{"rel":"apple-touch-icon","href":"/souq-hosh/icon.png"}],["$","$L1e","18",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1f","v":null,"s":"$9"}},"u":"$@20","b":"Db_kzTI7m_C_vhdaPaWX5"}
-18:null
-9:300
-20:true
-9:C
-b:"$undefined"
-8:"$undefined"
-1f:"$undefined"
-19:"$undefined"
+2:"/souq-hosh/_next/static/chunks/22ng9rks_i3yt.js"
+3:"/souq-hosh/_next/static/chunks/1frriseqqiu2t.js"
+4:"/souq-hosh/_next/static/chunks/09dm91-_1xmo3.js"
+5:I[79886,["$2","$3","$4"],"Shell"]
+6:I[39756,["$2","$3","$4"],"default"]
+7:I[37457,["$2","$3","$4"],"default"]
+8:"/souq-hosh/_next/static/chunks/3f4xsxp6spkjk.js"
+9:I[22016,["$2","$3","$4","$8"],""]
+10:I[50498,["$2","$3","$4","$8"],"Ads"]
+11:I[27387,["$2","$3","$4","$8"],"Street"]
+12:I[24444,["$2","$3","$4","$8"],"Floors"]
+13:I[53299,["$2","$3","$4","$8"],"Spin"]
+14:I[23467,["$2","$3","$4","$8"],"Bi"]
+1b:"ViewportBoundary"
+1c:I[97367,["$2","$3","$4"],"$1b"]
+1d:"MetadataBoundary"
+1e:I[97367,["$2","$3","$4"],"$1d"]
+1f:"$Sreact.suspense"
+20:I[27201,["$2","$3","$4"],"IconMark"]
+:HL["/souq-hosh/_next/static/chunks/09stmwjsf89uv.css","style"]
+b:X
+e:X
+e:C
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[[["$","h1",null,{"className":"vh","children":"ZIRU MALL"}],["$","$L10",null,{}],["$","$L11",null,{}],["$","$L12",null,{}],["$","$L13",null,{}],["$","section",null,{"className":"ways","aria-labelledby":"sv","children":[["$","$L14",null,{"en":"Services","h":2,"id":"sv","children":"خدمات المول"}],["$","ul",null,{"children":[["$","li","studio",{"children":["$","a",null,{"href":"/souq-hosh/studio.html","children":[["$","i",null,{"children":["$","svg",null,{"className":"ic","viewBox":"0 0 24 24","aria-hidden":"true","children":["$","path",null,{"fillRule":"evenodd","d":"M8 4h4l7 8-7 8H8l7-8z"}]}]}],["$","svg",null,{"className":"pt","viewBox":"0 0 32 32","aria-hidden":"true","children":["$","path",null,{"fillRule":"evenodd","d":"M2 2h9v3.500H5.500V11H2zM21 2h9v9h-3.500V5.500H21zM2 21h3.500v5.500H11V30H2zM26.500 21H30v9h-9v-3.500h5.500zM11.500 15a4.500 4.500 0 0 1 9 0v1h-9zM8.500 16.500h2V19h11v-2.500h2V23h-15z"}]}],["$","b",null,{"children":["الاستوديو",["$","span",null,{"lang":"en","dir":"ltr","children":"Studio"}]]}],["$","small",null,{"children":"صوّر غرفتك، ونزّل بيها الأرضية والأثاث بمقاسهم."}]]}]}],["$","li","calc",{"children":["$","$L9",null,{"href":"/calculator/","children":[["$","i",null,{"children":["$","svg",null,{"className":"ic","viewBox":"0 0 24 24","aria-hidden":"true","children":["$","path",null,{"fillRule":"evenodd","d":"M8 4h4l7 8-7 8H8l7-8z"}]}]}],["$","svg",null,{"className":"pt","viewBox":"0 0 32 32","aria-hidden":"true","children":["$","path",null,{"fillRule":"evenodd","d":"M2.500 29.500V4l25.500 25.500zM8 24h7.500L8 16.500zM14 2.500h15.500v4.800h-2V5h-2v2.300h-2V5h-2v2.300h-2V5h-2v2.300H14z"}]}],["$","b",null,{"children":["الحاسبة",["$","span",null,{"lang":"en","dir":"ltr","children":"Calculator"}]]}],["$","small",null,{"children":"اكتب قياس الغرفة، تطلعلك الكميات وكلفتها من محلات المول."}]]}]}],["$","li","atelier",{"children":["$","$L9",null,{"href":"/atelier/","children":[["$","i",null,{"children":["$","svg",null,{"className":"ic","viewBox":"0 0 24 24","aria-hidden":"true","children":["$","path",null,{"fillRule":"evenodd","d":"M8 4h4l7 8-7 8H8l7-8z"}]}]}],["$","svg",null,{"className":"pt","viewBox":"0 0 32 32","aria-hidden":"true","children":["$","path",null,{"fillRule":"evenodd","d":"M3 3h9v21.500a4.500 4.500 0 0 1-9 0zM6 23.500v2.500h3v-2.500zM14 9.500 20 3.500l6.500 6.500L14 22.500zM16.500 29 25.500 20H30v9z"}]}],"$L15","$L16"]}]}],"$L17"]}]]}]],["$L18"],"$L19"]}],"p":"$@1a","v":null,"s":"$b"}}]]
+c:[["children",{"s":"home","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}],"p":"$@d","v":"$e","s":"$b"},"c":"$Qf"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/souq-hosh/_next/static/chunks/09stmwjsf89uv.css","precedence":"next"}],["$","script","script-0",{"src":"/souq-hosh/_next/static/chunks/22ng9rks_i3yt.js","async":true}],["$","script","script-1",{"src":"/souq-hosh/_next/static/chunks/1frriseqqiu2t.js","async":true}],["$","script","script-2",{"src":"/souq-hosh/_next/static/chunks/09dm91-_1xmo3.js","async":true}]],["$","html",null,{"lang":"ar","dir":"rtl","className":"GRSeHW_variable l6aJBG_variable","children":["$","body",null,{"children":["$","$L5",null,{"children":["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}],"notFound":[["$","section",null,{"className":"empty","children":[["$","svg",null,{"className":"mark","viewBox":"0 0 76.25 100","aria-hidden":"true","children":[["$","path","M16.66 90.6C13.68 92.96 ",{"d":"M16.66 90.6C13.68 92.96 9.01 96.18 12.28 99.98L0.02 100L0.01 79.13L4.83 75.41L40.91 48.16L56.54 36.04L67.74 27.02L72.9 22.63C75.28 27.7 76.25 33.15 76.19 38.69L76.13 43.17L66.24 51.2L39.66 72.26L24.58 84.31ZM16.66 90.6"}],["$","path","M0.04 70.11L0 52.42C1.96",{"d":"M0.04 70.11L0 52.42C1.96 50.44 3.69 48.73 5.69 47.03L19.17 35.55L0.08 35.41C0.46 31.69 1.11 28.21 2.46 24.82L58.95 24.84L29.42 47.8L18.58 56ZM0.04 70.11"}],["$","path","M76.14 83.45L76.18 93.64",{"d":"M76.14 83.45L76.18 93.64L37.24 93.62C33.11 93.62 29.33 93.68 25.04 93.35L73.73 54.5L76.15 52.62L76.18 73.17L68.87 80.01C67.77 81.05 66.99 81.87 65.68 83.33ZM76.14 83.45"}],["$","path","M69.99 17.38L6.22 17.37C",{"d":"M69.99 17.38L6.22 17.37C13.31 6.4 25.35 0.09 37.95 0.04C50.63 0 62.91 6.25 69.99 17.38"}],["$","path","M19.37 97.73L16.48 100L7",{"d":"M19.37 97.73L16.48 100L76.19 100L76.19 97.73ZM19.37 97.73"}]]}],["$","h1",null,{"children":"هذا الباب ما يودّي لمكان"}],["$","p",null,{"children":"الرابط قديم أو ناقص."}],["$","$L9",null,{"className":"btn y","href":"/home/","children":"ارجع للمول"}]]}],[]]}]}]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#0b0b0b"}]]}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"المول، ZIRU MALL"}],["$","meta","1",{"name":"description","content":"محلات بغداد للكاشي والأصباغ والأثاث والإنارة والصحيات بمكان واحد. قارن الأسعار، احسب كمياتك، وجرّب القطع بصورة غرفتك."}],["$","meta","2",{"name":"referrer","content":"strict-origin-when-cross-origin"}],["$","meta","3",{"property":"og:title","content":"ZIRU MALL، مول تجهيز البيوت والمشاريع ببغداد"}],["$","meta","4",{"property":"og:description","content":"محلات بغداد للكاشي والأصباغ والأثاث والإنارة والصحيات بمكان واحد. قارن الأسعار، احسب كمياتك، وجرّب القطع بصورة غرفتك."}],["$","meta","5",{"property":"og:url","content":"https://xhhh55.github.io/souq-hosh/"}],["$","meta","6",{"property":"og:site_name","content":"ZIRU MALL"}],["$","meta","7",{"property":"og:locale","content":"ar_IQ"}],["$","meta","8",{"property":"og:image","content":"https://xhhh55.github.io/souq-hosh/thumb.jpg"}],["$","meta","9",{"property":"og:image:width","content":"1200"}],["$","meta","10",{"property":"og:image:height","content":"630"}],["$","meta","11",{"property":"og:type","content":"website"}],["$","meta","12",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","13",{"name":"twitter:title","content":"ZIRU MALL، مول تجهيز البيوت والمشاريع ببغداد"}],["$","meta","14",{"name":"twitter:description","content":"محلات بغداد للكاشي والأصباغ والأثاث والإنارة والصحيات بمكان واحد. قارن الأسعار، احسب كمياتك، وجرّب القطع بصورة غرفتك."}],["$","meta","15",{"name":"twitter:image","content":"https://xhhh55.github.io/souq-hosh/thumb.jpg"}],["$","link","16",{"rel":"icon","href":"/souq-hosh/icon.svg"}],["$","link","17",{"rel":"apple-touch-icon","href":"/souq-hosh/icon.png"}],["$","$L20","18",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@21","v":null,"s":"$b"}},"u":"$@22","b":"yJeBJ89b8Nv2MthgfYpyL"}
+23:I[97367,["$2","$3","$4"],"OutletBoundary"]
+15:["$","b",null,{"children":["الأتيليه",["$","span",null,{"lang":"en","dir":"ltr","children":"Atelier"}]]}]
+16:["$","small",null,{"children":"اجمع الخامات والقطع على لوحة وحدة قبل ما تشتري."}]
+17:["$","li","business",{"children":["$","$L9",null,{"href":"/business/","children":[["$","i",null,{"children":["$","svg",null,{"className":"ic","viewBox":"0 0 24 24","aria-hidden":"true","children":["$","path",null,{"fillRule":"evenodd","d":"M8 4h4l7 8-7 8H8l7-8z"}]}]}],["$","svg",null,{"className":"pt","viewBox":"0 0 32 32","aria-hidden":"true","children":["$","path",null,{"fillRule":"evenodd","d":"M5 2h22v28l-3.670-3-3.660 3L16 27l-3.670 3-3.660-3L5 30zM9 7v3h14V7zM9 13v3h8v-3zM20 13v3h3v-3zM9 19v3h8v-3zM20 19v3h3v-3z"}]}],["$","b",null,{"children":["للأعمال",["$","span",null,{"lang":"en","dir":"ltr","children":"Business"}]]}],["$","small",null,{"children":"عندك محل؟ واجهة باسمك، وطلبات ومخزون ومبيعات بمكان واحد."}]]}]}]
+18:["$","script","script-0",{"src":"/souq-hosh/_next/static/chunks/3f4xsxp6spkjk.js","async":true}]
+19:["$","$L23",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@24"}]}]
+b:300
+24:null
+22:true
+b:C
+d:"$undefined"
+a:"$undefined"
+21:"$undefined"
+1a:"$undefined"

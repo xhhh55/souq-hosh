@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import localFont from 'next/font/local';
 import { Shell } from '@/ui/Shell';
 import './globals.css';
+
+/* بيروتي: خط متغيّر مرسوم من لافتات الشوارع. الحروف العربية بملف، واللاتينية والأرقام بملف */
+const ar = localFont({ src: './fonts/bei-ar.woff2', weight: '400 800', display: 'swap', variable: '--ar', adjustFontFallback: false });
+const la = localFont({ src: './fonts/bei-la.woff2', weight: '400 800', display: 'swap', variable: '--la', adjustFontFallback: 'Arial' });
 
 const SITE = 'https://xhhh55.github.io/souq-hosh/';
 const title = 'ZIRU MALL، مول تجهيز البيوت والمشاريع ببغداد';
@@ -20,7 +25,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" className={`${ar.variable} ${la.variable}`}>
       <body>
         <Shell>{children}</Shell>
       </body>

@@ -96,12 +96,14 @@ export function Cart() {
               <dd>{fee ? fmt(fee) : 'مجاني'}</dd>
             </div>
           </dl>
-          <p className="tot">
-            <Price n={sub + fee} />
-          </p>
-          <Link className="btn y wide" href="/checkout/">
-            كمّل الطلب
-          </Link>
+          <div className="payup">
+            <p className="tot">
+              <Price n={sub + fee} />
+            </p>
+            <Link className="btn y wide" href="/checkout/">
+              كمّل الطلب
+            </Link>
+          </div>
           <p className="note">تدفع نقداً لكل محل من يوصلك طلبه.</p>
         </aside>
       </div>

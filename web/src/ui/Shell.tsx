@@ -1,21 +1,24 @@
 'use client';
-// إطار الموقع: الشريط واللافتة المعلّقة، لوحة الطوابق، التذييل، وتبويبات الموبايل
+// إطار الموقع: الشريط، القائمة، التذييل، وتبويبات الموبايل
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { asset } from '@/lib/base';
 import { lines, start, useMall, useToast } from '@/lib/engine';
 import { Board } from './bits';
 import { Icon, type IconName } from './Icon';
 import { Mark, Word } from './Logo';
-import { Search } from './Search';
+import { Finder, openFind, Seek } from './Search';
 
-export const NAV: [string, string][] = [
-  ['/walk/', 'امشي بالمول'],
+const NAV: [string, string][] = [
   ['/market/', 'السوق'],
   ['/stores/', 'المحلات'],
+  ['/walk/', 'امشي بالمول'],
+];
+const TOOLS: [string, string][] = [
   ['/calculator/', 'الحاسبة'],
   ['/atelier/', 'الأتيليه'],
+  ['/business/', 'للأعمال'],
 ];
 
 function ToastBar() {
@@ -45,9 +48,22 @@ function ToastBar() {
   );
 }
 
+/** الشريط شفاف فوگ شاشة الإعلانات، ويصير أبيض أول ما تنزل */
+function useOver(path: string): boolean {
+  const [over, setOver] = useState(true);
+  useEffect(() => {
+    const on = (): void => setOver(scrollY < 24);
+    on();
+    addEventListener('scroll', on, { passive: true });
+    return () => removeEventListener('scroll', on);
+  }, []);
+  return path === '/home/' && over;
+}
+
 function Header({ path }: { path: string }) {
   const { acct, notes, home } = useMall();
   const [menu, setMenu] = useState(false);
+  const over = useOver(path);
   useEffect(() => setMenu(false), [path]);
   useEffect(() => {
     document.documentElement.toggleAttribute('data-menu', menu);
@@ -65,7 +81,7 @@ function Header({ path }: { path: string }) {
   );
   return (
     <>
-      <header className="top">
+      <header className="top" data-over={(over && !menu) || undefined}>
         <Link className="brand" href="/home/" aria-label="ZIRU MALL، الرئيسية">
           <Mark />
           <Word />
@@ -73,16 +89,16 @@ function Header({ path }: { path: string }) {
         <nav className="nav" aria-label="أقسام المول">
           {NAV.map(link)}
           <a href={asset('studio.html')}>الاستوديو</a>
-          {link(['/business/', 'للأعمال'])}
+          {TOOLS.map(link)}
         </nav>
-        <Search />
+        <Seek />
         <div className="acts">
-          <Link className="ico seek" href="/market/?find=1" aria-label="بحث">
+          <button type="button" className="ico seek1" aria-label="بحث" aria-haspopup="dialog" onClick={() => openFind()}>
             <Icon n="find" />
-          </Link>
+          </button>
           <Link className="ico me" href="/account/" aria-label={acct ? 'حسابي' : 'دخول'} data-dot={notes.some((x) => !x.read) || undefined}>
             <Icon n="me" />
-            <span>{acct?.name ? acct.name.split(' ')[0] : 'دخول'}</span>
+            {acct?.name ? <span>{acct.name.split(' ')[0]}</span> : null}
           </Link>
           <Link className="ico bag" href="/cart/" aria-label={n ? `السلة، ${n}` : 'السلة'}>
             <Icon n="cart" />
@@ -95,16 +111,13 @@ function Header({ path }: { path: string }) {
       </header>
       <div id="menu" className="menu" hidden={!menu}>
         <nav aria-label="القائمة">
-          <Board />
-          <div>
-            {link(['/walk/', 'امشي بالمول'])}
-            {link(['/stores/', 'المحلات'])}
+          <div className="names">
+            {NAV.map(link)}
             <a href={asset('studio.html')}>الاستوديو</a>
-            {link(['/calculator/', 'الحاسبة'])}
-            {link(['/atelier/', 'الأتيليه'])}
+            {TOOLS.map(link)}
             {link(['/orders/', 'طلباتي'])}
-            {link(['/business/', 'للأعمال'])}
           </div>
+          <Board />
         </nav>
       </div>
     </>
@@ -118,16 +131,15 @@ const DOCK: [string, string, IconName][] = [
   ['/cart/', 'السلة', 'cart'],
   ['/account/', 'حسابي', 'me'],
 ];
+/** جزيرة سودة عايمة: المختار بس ينكتب اسمه */
 function Dock({ path }: { path: string }) {
   const { home } = useMall();
   const n = lines(home).length;
   return (
     <nav className="dock" aria-label="تنقل سريع">
       {DOCK.map(([h, t, i]) => (
-        <Link key={h} href={h} aria-current={path === h ? 'page' : undefined}>
-          <i>
-            <Icon n={i} />
-          </i>
+        <Link key={h} href={h} aria-label={i === 'cart' && n ? `${t}، ${n}` : t} aria-current={path === h ? 'page' : undefined}>
+          <Icon n={i} />
           <span>{t}</span>
           {i === 'cart' && n ? <b key={n}>{n}</b> : null}
         </Link>
@@ -138,21 +150,26 @@ function Dock({ path }: { path: string }) {
 
 const Footer = () => (
   <footer className="foot">
-    <div>
-      <Mark />
-      <Word />
-    </div>
-    <nav aria-label="روابط المول">
+    <nav aria-label="تسوّق">
+      <h2>تسوّق</h2>
       <Link href="/market/">السوق</Link>
       <Link href="/stores/">المحلات</Link>
+      <Link href="/walk/">امشي بالمول</Link>
+    </nav>
+    <nav aria-label="جهّز بيتك">
+      <h2>جهّز بيتك</h2>
       <a href={asset('studio.html')}>الاستوديو</a>
       <Link href="/calculator/">الحاسبة</Link>
       <Link href="/atelier/">الأتيليه</Link>
+    </nav>
+    <nav aria-label="حسابك">
+      <h2>حسابك</h2>
       <Link href="/orders/">طلباتي</Link>
       <Link href="/account/?t=saved">محفوظاتي</Link>
       <Link href="/business/">افتح محلك بالمول</Link>
     </nav>
     <p>بغداد، العراق. كل الأسعار بالدينار، والدفع نقداً لكل محل من يوصلك طلبه.</p>
+    <Word />
   </footer>
 );
 
@@ -174,6 +191,9 @@ export function Shell({ children }: { children: ReactNode }) {
       <main id="main">{children}</main>
       <Footer />
       {buy ? null : <Dock path={path} />}
+      <Suspense>
+        <Finder />
+      </Suspense>
       <ToastBar />
     </>
   );

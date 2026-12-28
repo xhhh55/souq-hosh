@@ -4,12 +4,12 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAbout } from '@/lib/about';
 import { asset, fmt, nShops } from '@/lib/base';
-import { canTry, DEPTS, facade, groupOf, height, place, SPACES, tall, uniq } from '@/lib/catalog';
+import { canTry, DEPTS, facade, groupOf, height, place, shade, SPACES, tall, uniq } from '@/lib/catalog';
 import { add, inCart, reviews, useMall } from '@/lib/engine';
 import { TIPS } from '@/lib/tips';
 import type { Offer, SpaceKey } from '@/lib/types';
 import { Back, Empty, Fav, Grid, Pic, Price, Stepper } from './bits';
-import { Icon, Pict } from './Icon';
+import { Icon } from './Icon';
 
 interface Review {
   id: number;
@@ -89,8 +89,8 @@ export function Product() {
   );
   return (
     <div className="prod">
-      <Back />
-      <div className="pmain">
+      <div className="pmain" data-g={g.k} data-v={shade(x)}>
+        <Back />
         <figure className={x.ph ? 'ph' : undefined} data-p={place(x)} style={{ '--h': tall(x) } as React.CSSProperties}>
           <span>
             <Pic x={x} big alt={x.n} eager />
@@ -105,9 +105,11 @@ export function Product() {
           </span>
         </figure>
         <div className="pinfo">
-          <h1>{x.n}</h1>
-          <Fav id={x.id} name={x.n} />
-          <Price n={x.p} u={x.u} tag />
+          <div className="phead">
+            <h1>{x.n}</h1>
+            <Fav id={x.id} name={x.n} />
+          </div>
+          <Price n={x.p} u={x.u} />
           {best > x.p ? <p className="less">أقل سعر بين {nShops(others.length + 1)} بالمول</p> : null}
           {say ? <p className="lead">{say}</p> : null}
           {x.st !== undefined ? <p className="left">{x.st === 0 ? 'خلصت من المحل' : `باقي ${fmt(x.st)} ${x.u}`}</p> : null}
@@ -220,7 +222,6 @@ export function Product() {
       {near.length ? (
         <section className="near">
           <h2>
-            <Pict n={g.k} />
             <Link href={`/market/?d=${x.d}`}>بعد من {DEPTS[x.d]}</Link>
           </h2>
           <Grid l={near} />

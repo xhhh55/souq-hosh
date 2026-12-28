@@ -7,7 +7,9 @@ import type { Account } from '@/lib/types';
 import { Icon } from './Icon';
 
 export const AREAS =
-  'الكرادة،المنصور،زيونة،الجادرية،اليرموك،الأعظمية،الكاظمية،الدورة،السيدية،البنوك،الشعب،حي الجامعة،العامرية،الغزالية،بغداد الجديدة،الزعفرانية،البياع،الحارثية،القادسية،شارع فلسطين،مدينة الصدر،الحرية،الشعلة،أبو غريب،التاجي'.split('،');
+  'الكرادة،المنصور،زيونة،الجادرية،اليرموك،الأعظمية،الكاظمية،الدورة،السيدية،البنوك،الشعب،حي الجامعة،العامرية،الغزالية،بغداد الجديدة،الزعفرانية،البياع،الحارثية،القادسية،شارع فلسطين،مدينة الصدر،الحرية،الشعلة،أبو غريب،التاجي'.split(
+    '،',
+  );
 const MSG: Record<string, string> = {
   phone: 'الرقم لازم 11 رقم ويبدي بـ07',
   wait: 'انتظر دقيقة قبل ما تطلب كود ثاني',
@@ -111,7 +113,19 @@ export function Auth({ done, guest }: { done: () => void; guest?: boolean }) {
         </p>
         <label>
           الكود
-          <input className="otp" name="code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} disabled={busy} aria-invalid={err?.k === 'code' || undefined} onChange={(e) => void check(digits(e.target.value).slice(0, 6))} />
+          <input
+            className="otp"
+            name="code"
+            dir="ltr"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            autoFocus
+            value={code}
+            disabled={busy}
+            aria-invalid={err?.k === 'code' || undefined}
+            onChange={(e) => void check(digits(e.target.value).slice(0, 6))}
+          />
           {err ? <em role="alert">{err.t}</em> : null}
         </label>
         <div className="arow">

@@ -7,7 +7,7 @@ import { ABOUT_MAX } from '@/lib/catalog';
 import { cleanOrder, STAGES, toast } from '@/lib/engine';
 import type { Trade } from '@/lib/live';
 import type { Order, Status } from '@/lib/types';
-import { Bi, Price, Sheet } from './bits';
+import { Price, Sheet } from './bits';
 import { slotText } from './Checkout';
 import { Icon } from './Icon';
 import { Mark, Word } from './Logo';
@@ -172,7 +172,12 @@ function printBill(o: Order): void {
     el('h1', o.shopName),
     el('p', `فاتورة ${o.id}، ${when(o.created)}`),
     el('p', [o.cust?.name, o.cust?.phone, o.cust?.addr, o.cust?.floor && `الطابق ${o.cust.floor}`].filter(Boolean).join('، ')),
-    el('table', '', [row('th', ['المادة', 'الكمية', 'السعر', 'المجموع']), ...o.items.map((i) => row('td', [i.n, `${fmt(i.q)} ${i.u}`, fmt(i.p), fmt(i.p * i.q)])), row('td', ['التوصيل', '', '', fmt(o.fee)]), row('th', ['المجموع بالدينار', '', '', fmt(o.total)])]),
+    el('table', '', [
+      row('th', ['المادة', 'الكمية', 'السعر', 'المجموع']),
+      ...o.items.map((i) => row('td', [i.n, `${fmt(i.q)} ${i.u}`, fmt(i.p), fmt(i.p * i.q)])),
+      row('td', ['التوصيل', '', '', fmt(o.fee)]),
+      row('th', ['المجموع بالدينار', '', '', fmt(o.total)]),
+    ]),
     el('p', 'ZIRU MALL'),
   ]);
   b.id = 'bill';
@@ -212,7 +217,19 @@ function Tell({ x, set }: { x: Good; set: (ab: string) => void }) {
 
 function Stock({ t, row, reload }: { t: Trade; row: Record<string, unknown>; reload: () => Promise<void> }) {
   const base = useMemo(() => arr(row.items).map(obj), [row]);
-  const first = useMemo<Good[]>(() => base.map((x) => ({ id: str(x.id, 60), n: str(x.n, 70), u: str(x.u, 14), p: String(num(x.p)), st: x.st == null ? '' : String(num(x.st)), ab: str(x.ab, ABOUT_MAX), im: x.ph ? null : str(x.im, 30) || null })), [base]);
+  const first = useMemo<Good[]>(
+    () =>
+      base.map((x) => ({
+        id: str(x.id, 60),
+        n: str(x.n, 70),
+        u: str(x.u, 14),
+        p: String(num(x.p)),
+        st: x.st == null ? '' : String(num(x.st)),
+        ab: str(x.ab, ABOUT_MAX),
+        im: x.ph ? null : str(x.im, 30) || null,
+      })),
+    [base],
+  );
   const [l, setL] = useState(first);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
@@ -229,7 +246,19 @@ function Stock({ t, row, reload }: { t: Trade; row: Record<string, unknown>; rel
     addEventListener('beforeunload', ask);
     return () => removeEventListener('beforeunload', ask);
   }, [changed]);
-  const edit = (id: string, k: 'p' | 'st', v: string): void => setL(l.map((x) => (x.id === id ? { ...x, [k]: latin(v).replace(/[^\d.]/g, '').slice(0, 10) } : x)));
+  const edit = (id: string, k: 'p' | 'st', v: string): void =>
+    setL(
+      l.map((x) =>
+        x.id === id
+          ? {
+              ...x,
+              [k]: latin(v)
+                .replace(/[^\d.]/g, '')
+                .slice(0, 10),
+            }
+          : x,
+      ),
+    );
   const tell = (id: string, ab: string): void => setL(l.map((x) => (x.id === id ? { ...x, ab } : x)));
   const save = async (): Promise<void> => {
     if (l.some((x) => !(Number(x.p) > 0))) return toast('كل مادة لازم إلها سعر');
@@ -473,7 +502,7 @@ export function Business() {
     <div className="biz">
       <section className="bhero">
         <div>
-          <Bi en="Business">محلك بالمول</Bi>
+          <h1>محلك بالمول</h1>
           <p>واجهة باسمك بشارع المحلات، وحساب خاص بيك تشوف منه طلباتك وحدها.</p>
           <ul>
             <li>

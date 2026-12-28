@@ -27,7 +27,23 @@ export const RULES: Rules = { waste: 10, glue: 5, grout: 0.5, paint: 10, coats: 
 export const DOOR = 0.9 * 2.1;
 export const WIN = 1.2 * 1.2;
 
-export const FLOOR = ['porc_grey', 'porc_beige', 'woodtile', 'cotto', 'terrazzo', 'marble_mosul', 'marble_beige', 'marble_carrara', 'granite', 'parq_oak', 'parq_walnut', 'parq_smoked', 'parq_herring', 'microcement', 'interlock'];
+export const FLOOR = [
+  'porc_grey',
+  'porc_beige',
+  'woodtile',
+  'cotto',
+  'terrazzo',
+  'marble_mosul',
+  'marble_beige',
+  'marble_carrara',
+  'granite',
+  'parq_oak',
+  'parq_walnut',
+  'parq_smoked',
+  'parq_herring',
+  'microcement',
+  'interlock',
+];
 export const WALL = ['paint_white', 'paint_color', 'cer_white', 'glaze', 'zellige', 'brick', 'slats', 'stone', 'microcement'];
 export const CEIL = ['', 'paint_white', 'ceiling'];
 

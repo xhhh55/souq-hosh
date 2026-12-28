@@ -3,10 +3,10 @@ import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { asset, cnt, nItems } from '@/lib/base';
-import { DEPTS, GROUPS, look, shopKind } from '@/lib/catalog';
+import { DEPTS, groupOf, GROUPS, look, shopKind } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import type { DeptKey } from '@/lib/types';
-import { Back, Bi, Empty, Grid } from './bits';
+import { Back, Empty, Grid } from './bits';
 import { Icon } from './Icon';
 import { Front } from './Stores';
 
@@ -18,8 +18,9 @@ export function Stores() {
   return (
     <div className="allst">
       <header className="hd">
-        <Bi en="Stores">محلات</Bi>
-        <p>{cnt(cat.shops.length, 'محل واحد', 'محلين', 'محلات', 'محل')} ببغداد. كل محل واجهته وبضاعته وأسعاره.</p>
+        <h1>
+          المحلات <small>{cnt(cat.shops.length, 'محل واحد', 'محلين', 'محلات', 'محل')}</small>
+        </h1>
         <Link className="btn k" href="/walk/">
           امشي بيناتهم
         </Link>
@@ -51,10 +52,13 @@ export function Store() {
   const deps = useMemo(() => [...new Set(s?.items.map((x) => x.d) ?? [])], [s]);
   if (!s) return mode === 'wait' && id ? <p className="load">يفتح المحل…</p> : <Empty title="ما لكينا هذا المحل" text="يمكن غيّر اسمه أو سد. باقي المحلات مفتوحة." href="/stores/" cta="كل المحلات" />;
   const l = cat.items.filter((x) => x.shop.id === s.id && (!d || x.d === d));
+  const m = new Map<string, number>();
+  for (const x of s.items) m.set(groupOf(x.d).k, (m.get(groupOf(x.d).k) ?? 0) + 1);
+  const hue = [...m].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'base';
   const tel = s.phone.replace(/[^\d+]/g, '');
   return (
     <div className="store">
-      <header className="sth">
+      <header className="sth" data-g={hue}>
         <div className="stt">
           <Back />
           <h1>{s.name}</h1>
@@ -69,7 +73,7 @@ export function Store() {
               اتصل بالمحل
             </a>
           ) : null}
-          <Link className="lnk" href={`/walk/?at=${s.id}`}>
+          <Link className="btn k" href={`/walk/?at=${s.id}`}>
             وين مكانه بالمول؟
           </Link>
         </div>

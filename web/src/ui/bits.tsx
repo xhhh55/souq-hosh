@@ -1,29 +1,15 @@
 'use client';
-// قطع مشتركة: اللافتة، بطاقة السعر، الرف، العداد، النافذة
+// قطع مشتركة: بلاطة المنتج، السعر، العداد، النافذة
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { fmt, latin } from '@/lib/base';
-import { dims, floorNo, FLOORS, photo, place, srcSet, tall, thumb } from '@/lib/catalog';
+import { asset, fmt, latin } from '@/lib/base';
+import { dims, groupOf, GROUPS, photo, place, shade, srcSet, tall, thumb } from '@/lib/catalog';
 import { add, inCart, toggleFav, useMall } from '@/lib/engine';
 import type { Offer } from '@/lib/types';
-import { Icon, Pict } from './Icon';
+import { Icon } from './Icon';
 
-/** عنوان بلغتين مثل لافتات المولات: العربي كبير، والإنگليزي جواه */
-export const Bi = ({ en, children, h = 1, id }: { en: string; children: ReactNode; h?: 1 | 2; id?: string }) => {
-  const H = h === 1 ? 'h1' : 'h2';
-  return (
-    <H className="bi" id={id}>
-      {children}
-      <span lang="en" dir="ltr">
-        {en}
-      </span>
-    </H>
-  );
-};
-
-/** السعر. tag: بطاقة صفرة مقصوصة مايل */
-export const Price = ({ n, u, tag }: { n: number; u?: string; tag?: boolean }) => (
-  <span className={tag ? 'price tkt' : 'price'}>
+export const Price = ({ n, u }: { n: number; u?: string }) => (
+  <span className="price">
     <b>{fmt(Math.round(n))}</b> د.ع{u && u !== 'قطعة' ? <small> / {u}</small> : null}
   </span>
 );
@@ -32,6 +18,14 @@ export function Pic({ x, big, alt = '', eager }: { x: Pick<Offer, 'im' | 'ph'>; 
   const [w, h] = dims(x.im);
   return <img src={big ? photo(x) : thumb(x)} srcSet={big ? undefined : srcSet(x)} width={w} height={h} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />;
 }
+
+/** صورة القسم: عريضة للشاشات الكبيرة وطولية للموبايل، ومصوّرة بلون القسم نفسه */
+export const Scene = ({ k, eager, tallAt = '(max-width: 640px)', alt = '' }: { k: string; eager?: boolean; tallAt?: string; alt?: string }) => (
+  <picture>
+    <source media={tallAt} srcSet={asset(`img/c/${k}-t.webp`)} width={1080} height={1440} />
+    <img src={asset(`img/c/${k}-w.webp`)} width={1920} height={1080} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async" />
+  </picture>
+);
 
 export function Fav({ id, name }: { id: string; name: string }) {
   const { fav } = useMall();
@@ -53,43 +47,38 @@ export function Plus({ x }: { x: Offer }) {
   );
 }
 
-/** القطعة واگفة على الرف بارتفاعها، والمعلّقة تتدلى من السقف */
-const Stage = ({ x }: { x: Offer }) => (
-  <Link className={x.ph ? 'shot ph' : 'shot'} data-p={place(x)} style={{ '--h': tall(x) } as React.CSSProperties} href={`/product/?id=${x.id}`} tabIndex={-1} aria-hidden="true">
-    <Pic x={x} />
-  </Link>
-);
-
+/** بلاطة: لونها من لون القسم، والدرجة من المنتج نفسه */
 export const Card = ({ x }: { x: Offer }) => (
-  <article className="card">
-    <Stage x={x} />
+  <article className="card" data-g={groupOf(x.d).k} data-v={shade(x)}>
+    <Link className={x.ph ? 'shot ph' : 'shot'} data-p={place(x)} style={{ '--h': tall(x) } as React.CSSProperties} href={`/product/?id=${x.id}`} tabIndex={-1} aria-hidden="true">
+      <Pic x={x} />
+    </Link>
     <h3>
       <Link href={`/product/?id=${x.id}`}>{x.n}</Link>
     </h3>
-    <Price n={x.p} u={x.u} tag />
+    <Price n={x.p} u={x.u} />
     <small>{x.st === 0 ? 'خلصت من المحل' : x.shop.name}</small>
     <Plus x={x} />
     <Fav id={x.id} name={x.n} />
   </article>
 );
-export const Grid = ({ l }: { l: Offer[] }) => (
+export const Grid = ({ l, children }: { l: Offer[]; children?: ReactNode }) => (
   <div className="cards">
+    {children}
     {l.map((x) => (
       <Card key={x.id} x={x} />
     ))}
   </div>
 );
 
-/** لوحة الطوابق: نفسها بالسوق وبقائمة الموبايل */
-export const Board = ({ now }: { now?: string }) => (
+/** شريط الأقسام: نفسه بالسوق وبقائمة الموبايل */
+export const Board = ({ now, done }: { now?: string; done?: () => void }) => (
   <ul className="board">
-    {FLOORS.map((g) => (
+    {GROUPS.map((g) => (
       <li key={g.k}>
-        <Link href={`/market/?g=${g.k}`} aria-current={now === g.k || undefined}>
-          <i>{floorNo(g.f)}</i>
-          <Pict n={g.k} />
+        <Link onClick={done} href={`/market/?g=${g.k}`} data-g={g.k} aria-current={now === g.k || undefined}>
+          <img src={asset(`img/c/${g.k}-s.webp`)} width={480} height={640} alt="" loading="lazy" decoding="async" />
           <b>{g.n}</b>
-          <small>{g.t}</small>
         </Link>
       </li>
     ))}
@@ -132,18 +121,20 @@ export function Sheet({ title, close, children }: { title: string; close: () => 
 }
 
 export const Back = () => (
-  <button type="button" className="back" onClick={() => (history.length > 1 ? history.back() : location.assign(`${process.env.NEXT_PUBLIC_BASE}/home/`))}>
+  <button type="button" className="back" aria-label="رجوع" onClick={() => (history.length > 1 ? history.back() : location.assign(`${process.env.NEXT_PUBLIC_BASE}/home/`))}>
     <Icon n="next" />
-    رجوع
   </button>
 );
 
 export const Empty = ({ title, text, href = '/market/', cta = 'افتح السوق' }: { title: string; text: string; href?: string; cta?: string }) => (
-  <section className="empty">
-    <h1>{title}</h1>
-    <p>{text}</p>
-    <Link className="btn y" href={href}>
-      {cta}
-    </Link>
-  </section>
+  <>
+    <section className="empty">
+      <h1>{title}</h1>
+      <p>{text}</p>
+      <Link className="btn y" href={href}>
+        {cta}
+      </Link>
+    </section>
+    <Board />
+  </>
 );

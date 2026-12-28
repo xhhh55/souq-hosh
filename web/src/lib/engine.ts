@@ -134,15 +134,17 @@ export function cleanOrder(v: unknown): Order | null {
     items: arr(o.items)
       .slice(0, 100)
       .map(obj)
-      .map((i): OrderLine => ({
-        n: str(i.n, 70),
-        u: str(i.u, 14),
-        p: num(i.p),
-        q: num(i.q),
-        d: isDept(i.d) ? i.d : 'decor',
-        i: str(i.i, 60),
-        r: str(i.r, 24),
-      })),
+      .map(
+        (i): OrderLine => ({
+          n: str(i.n, 70),
+          u: str(i.u, 14),
+          p: num(i.p),
+          q: num(i.q),
+          d: isDept(i.d) ? i.d : 'decor',
+          i: str(i.i, 60),
+          r: str(i.r, 24),
+        }),
+      ),
     fee: num(o.fee),
     total: num(o.total),
     status: okStatus(o.status),
@@ -169,8 +171,7 @@ export const cleanAddr = (v: unknown): Address => {
     floor: FLOORS.includes(String(a.floor)) ? String(a.floor) : FLOORS[0]!,
   };
 };
-export const addrLine = (a: Address): string =>
-  [a.gov !== 'بغداد' ? a.gov : '', a.area, a.st, a.house && `دار ${a.house}`, a.mark].filter(Boolean).join('، ').slice(0, 190);
+export const addrLine = (a: Address): string => [a.gov !== 'بغداد' ? a.gov : '', a.area, a.st, a.house && `دار ${a.house}`, a.mark].filter(Boolean).join('، ').slice(0, 190);
 export const okMail = (m: string): boolean => /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(m);
 function cleanAcct(phone: string, ok: boolean, v: unknown): Account {
   const { name, email, phone2, kind, addrs, phone: _p, ...rest } = obj(v);
@@ -244,9 +245,7 @@ export interface Line {
   s: Space;
 }
 export const lines = (home: Home = S.home): Line[] =>
-  home.spaces
-    .filter((s) => !s.off)
-    .flatMap((s) => Object.entries(s.items).flatMap(([id, q]) => (S.cat.byId.has(id) ? [{ x: S.cat.byId.get(id)!, q, s }] : [])));
+  home.spaces.filter((s) => !s.off).flatMap((s) => Object.entries(s.items).flatMap(([id, q]) => (S.cat.byId.has(id) ? [{ x: S.cat.byId.get(id)!, q, s }] : [])));
 export const inCart = (id: string, home: Home = S.home): number => home.spaces.reduce((a, s) => a + (s.items[id] ?? 0), 0);
 export interface Basket {
   shop: Shop;
@@ -467,8 +466,7 @@ export async function signOut(): Promise<void> {
     await pushCart();
     await live?.out(true);
   }
-  for (const k of ['tsh_acct', 'tsh_cust', 'tsh_addrs', 'zm_in', ...(a?.ok ? ['tsh_home', 'tsh_fav', 'tsh_favp', 'tsh_favu', 'tsh_myorders', 'tsh_info'] : [])])
-    store.del(k);
+  for (const k of ['tsh_acct', 'tsh_cust', 'tsh_addrs', 'zm_in', ...(a?.ok ? ['tsh_home', 'tsh_fav', 'tsh_favp', 'tsh_favu', 'tsh_myorders', 'tsh_info'] : [])]) store.del(k);
 }
 export async function deleteAccount(): Promise<void> {
   await live?.drop();
@@ -576,17 +574,15 @@ async function pullOrders(): Promise<void> {
 }
 async function loadNotes(): Promise<void> {
   if (!live?.me) return;
-  S.notes = (await live.notes())
-    .map(obj)
-    .map((n) => ({
-      id: num(n.id),
-      kind: str(n.kind, 20),
-      ref: str(n.ref, 60),
-      title: str(n.title, 120),
-      body: str(n.body, 300),
-      read: !!n.read,
-      created_at: str(n.created_at, 40),
-    }));
+  S.notes = (await live.notes()).map(obj).map((n) => ({
+    id: num(n.id),
+    kind: str(n.kind, 20),
+    ref: str(n.ref, 60),
+    title: str(n.title, 120),
+    body: str(n.body, 300),
+    read: !!n.read,
+    created_at: str(n.created_at, 40),
+  }));
   emit();
 }
 export async function readNotes(): Promise<void> {
@@ -606,8 +602,7 @@ function cleanAd(v: unknown, media: string): Ad | null {
   const up = typeof a.up === 'string' && /^[\w-]{6,80}$/.test(a.up) ? `${media}ads/${a.up}` : null;
   const go = HREF.exec(String(a.go ?? ''));
   const [, t, id] = go ?? [];
-  const href =
-    t === 'item' ? `/product/?id=${id}` : t === 'shop' ? `/store/?id=${id}` : t === 'dept' ? `/market/?d=${id}` : a.go === 'studio' ? 'studio.html' : '/stores/';
+  const href = t === 'item' ? `/product/?id=${id}` : t === 'shop' ? `/store/?id=${id}` : t === 'dept' ? `/market/?d=${id}` : a.go === 'studio' ? 'studio.html' : '/stores/';
   const pieces = arr(a.p)
     .filter((k): k is string => typeof k === 'string' && /^\w+$/.test(k))
     .slice(0, 4);

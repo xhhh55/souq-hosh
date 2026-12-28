@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { asset, still } from '@/lib/base';
-import { height, photo } from '@/lib/catalog';
+import { groupOf, height, photo } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
-import { Bi, Plus, Price } from './bits';
+import { Plus, Price } from './bits';
 
 const N = 24;
 interface Piece {
@@ -103,7 +103,7 @@ export function Spin() {
   }, []);
   const h = x ? height(x) : null;
   return (
-    <section className="spin" ref={root} aria-labelledby="sp">
+    <section className="spin" data-g={x ? groupOf(x.d).k : undefined} ref={root} aria-labelledby="sp">
       <div
         className="turn"
         onPointerDown={(e) => {
@@ -117,9 +117,7 @@ export function Spin() {
         <canvas ref={cv} width={760} height={760} data-hang={s.im === 'chand2' || undefined} aria-hidden="true" />
       </div>
       <div className="side">
-        <Bi en="All around" h={2} id="sp">
-          شوفها من كل جهة
-        </Bi>
+        <h2 id="sp">شوفها من كل جهة</h2>
         <div className="line" role="group" aria-label="اختار قطعة">
           {PIECES.map((p, i) => (
             <button
@@ -147,7 +145,7 @@ export function Spin() {
               {h ? `، ارتفاعها ${h} سم` : ''}
             </small>
             <div className="pay">
-              <Price n={x.p} u={x.u} tag />
+              <Price n={x.p} u={x.u} />
               <Plus x={x} />
             </div>
           </div>

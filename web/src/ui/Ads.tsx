@@ -1,5 +1,5 @@
 'use client';
-// شاشة المول: فيديو لحد دقيقة، رسوم متحركة، وصور ثابتة
+// شاشة الإعلانات: فيديو لحد دقيقة، رسوم متحركة، وصور ثابتة
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { MAX_AD, STILL_AD } from '@/lib/ads';
@@ -9,18 +9,16 @@ import { useMall } from '@/lib/engine';
 import type { Ad } from '@/lib/types';
 import { Pic } from './bits';
 import { Icon } from './Icon';
-import { Mark } from './Logo';
 
 /** الاستوديو صفحة برّا التطبيق، فرابطه عادي */
 const Go = ({ href, ...p }: { href: string } & Omit<ComponentProps<'a'>, 'href'>) => (href.endsWith('.html') ? <a href={asset(href)} {...p} /> : <Link href={href} {...p} />);
 
-/** قطع حقيقية تتجمع قدام الشعار */
+/** قطع حقيقية تنزل وحدة ورا الثانية */
 function Motion({ a }: { a: Ad }) {
   const h = a.pieces.map((im) => height({ id: '', n: '', d: 'cafe', p: 0, u: '', im, ph: null }) ?? 90);
   const top = Math.max(1, ...h);
   return (
     <div className="motion" aria-hidden="true">
-      <Mark />
       {a.pieces.map((im, i) => (
         <span key={im} style={{ '--i': i, '--h': Math.max(0.34, h[i]! / top) } as React.CSSProperties}>
           <Pic x={{ im, ph: null }} big eager />
@@ -36,7 +34,8 @@ export function Ads() {
   const [on, setOn] = useState(true);
   /** الفيديو ينشاف بس بعد ما تمشي لقطاته. لحد هذاك الوقت الصورة هي اللي تنشاف */
   const [live, setLive] = useState(false);
-  const [film, setFilm] = useState(false);
+  /** أي قص من الفيديو: عريض أو طولي. فارغ يعني الجهاز يوفّر بالنت أو يوقّف الحركة */
+  const [film, setFilm] = useState<'' | 'w' | 't'>('');
   const vid = useRef<HTMLVideoElement>(null);
   const bar = useRef<HTMLElement>(null);
   const root = useRef<HTMLElement>(null);
@@ -46,7 +45,7 @@ export function Ads() {
 
   useEffect(() => {
     if (still()) setOn(false);
-    else setFilm(!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+    else if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) setFilm(matchMedia('(max-width: 640px)').matches ? 't' : 'w');
     const io = new IntersectionObserver(([e]) => (seen.current = !!e?.isIntersecting), { threshold: 0.25 });
     if (root.current) io.observe(root.current);
     return () => io.disconnect();
@@ -95,31 +94,41 @@ export function Ads() {
   }, [at, on, go, a.id, film]);
 
   const pic = a.kind === 'image' ? a.src : a.kind === 'video' ? a.poster : null;
+  /* لون الشريط فوگ الإعلان من لون الإعلان نفسه */
+  const ink = a.ink ?? (a.kind === 'motion' ? 'w' : 'k');
+  useEffect(() => {
+    document.documentElement.dataset.ink = ink;
+  }, [ink]);
   return (
-    <section className="ads" ref={root} aria-roledescription="عارض" aria-label="إعلانات المول">
+    <section className="ads" ref={root} data-ink={ink} data-plate={(!a.ink && a.kind !== 'motion') || undefined} aria-roledescription="عارض" aria-label="إعلانات المول">
       <div className="screen" key={a.id} data-kind={a.kind}>
-        {pic ? <img src={pic} alt={a.title} width={1440} height={810} fetchPriority={at ? 'auto' : 'high'} /> : <Motion a={a} />}
-        {a.kind === 'video' && a.src && film ? <video ref={vid} src={a.src} data-live={live || undefined} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} /> : null}
+        {pic ? (
+          <picture>
+            {a.tall ? <source media="(max-width: 640px)" srcSet={a.tall} width={1080} height={1440} /> : null}
+            <img src={pic} alt="" width={1920} height={1080} fetchPriority={at ? 'auto' : 'high'} />
+          </picture>
+        ) : (
+          <Motion a={a} />
+        )}
+        {a.kind === 'video' && a.src && film ? <video ref={vid} src={film === 't' && a.tallSrc ? a.tallSrc : a.src} data-live={live || undefined} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} /> : null}
         <Go className="hit" href={a.href} tabIndex={-1} aria-hidden="true" />
       </div>
-      <div className="adt">
-        <div key={a.id}>
-          <h2>{a.title}</h2>
-          {a.shop ? <p>إعلان من {a.shop}</p> : null}
-          <Go className="btn y big" href={a.href}>
-            {a.cta}
-          </Go>
-        </div>
-        <div className="adc">
-          {ads.map((x, i) => (
-            <button type="button" key={x.id} aria-label={`إعلان ${i + 1}: ${x.title}`} aria-current={i === at % ads.length || undefined} onClick={() => setAt(i)}>
-              <i ref={i === at % ads.length ? bar : undefined} />
-            </button>
-          ))}
-          <button type="button" className="pp" aria-label={on ? 'وقّف الإعلانات' : 'شغّل الإعلانات'} onClick={() => setOn(!on)}>
-            <Icon n={on ? 'pause' : 'play'} />
+      <div className="adt" key={a.id + at}>
+        <h2>{a.title}</h2>
+        {a.shop ? <p>إعلان من {a.shop}</p> : null}
+        <Go className="btn y big" href={a.href}>
+          {a.cta}
+        </Go>
+      </div>
+      <div className="adc">
+        {ads.map((x, i) => (
+          <button type="button" key={x.id} aria-label={`إعلان ${i + 1}: ${x.title}`} aria-current={i === at % ads.length || undefined} onClick={() => setAt(i)}>
+            <i ref={i === at % ads.length ? bar : undefined} />
           </button>
-        </div>
+        ))}
+        <button type="button" className="pp" aria-label={on ? 'وقّف الإعلانات' : 'شغّل الإعلانات'} onClick={() => setOn(!on)}>
+          <Icon n={on ? 'pause' : 'play'} />
+        </button>
       </div>
     </section>
   );

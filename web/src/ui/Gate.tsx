@@ -8,7 +8,7 @@ import { Auth } from './Auth';
 import { Mark, Word } from './Logo';
 
 type Step = 'out' | 'walk' | 'in';
-/** ورا البوابة الصالة نفسها. الجهاز اللي يوفّر بالنت أو يوقّف الحركة يروح للرئيسية */
+/** الجهاز اللي يوفّر بالنت أو يوقّف الحركة يدخل بلا فيديو */
 const lean = (): boolean => still() || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 export function Gate() {
   const router = useRouter();
@@ -22,7 +22,7 @@ export function Gate() {
 
   useEffect(() => {
     known.current = wasInside();
-    router.prefetch(lean() ? '/home/' : '/walk/');
+    router.prefetch('/home/');
     if (lean()) return;
     /* الفيديو ينزل بعد ما تكمل الصفحة، حتى ما يثقّلها */
     const load = (): void => setSrc(asset(`vid/walk-${matchMedia('(max-aspect-ratio: 1/1)').matches ? 't' : 'w'}.mp4`));
@@ -34,10 +34,10 @@ export function Gate() {
     };
   }, [router]);
 
-  const hall = (): void => router.push(lean() ? '/home/' : '/walk/');
+  const home = (): void => router.push('/home/');
   const inside = (): void => {
     clearInterval(watch.current);
-    if (known.current || mall().acct?.name) hall();
+    if (known.current || mall().acct?.name) home();
     else setStep('in');
   };
   const enter = (): void => {
@@ -87,7 +87,7 @@ export function Gate() {
               <Mark />
               <Word />
             </header>
-            <Auth guest done={hall} />
+            <Auth guest done={home} />
           </div>
         </section>
       ) : (

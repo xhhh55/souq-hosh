@@ -3,11 +3,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { asset, fmt, nItems, num, obj, store } from '@/lib/base';
 import { areas, CEIL, FLOOR, plan, RULES, WALL, WIN, type Room, type Rules } from '@/lib/calc';
 import { add, toast, useMall } from '@/lib/engine';
-import { Bi, Pic, Price, Stepper } from './bits';
+import { Pic, Price, Stepper } from './bits';
 import { Icon } from './Icon';
 
 const NONE = 'خليه مثل ما هو';
-const SW = new Set('cer_white concrete cotto glaze granite interlock marble_beige marble_carrara marble_green marble_mosul microcement parq_herring parq_oak parq_smoked parq_walnut porc_beige porc_grey slats stone terrazzo woodtile brick'.split(' '));
+const SW = new Set(
+  'cer_white concrete cotto glaze granite interlock marble_beige marble_carrara marble_green marble_mosul microcement parq_herring parq_oak parq_smoked parq_walnut porc_beige porc_grey slats stone terrazzo woodtile brick'.split(
+    ' ',
+  ),
+);
 const swatch = (im: string): string => (SW.has(im) ? `url(${asset(im === 'brick' ? 'img/x/brick.webp' : `img/x/${im}.webp`)})` : im === 'paint_color' ? 'none' : 'none');
 
 /** رسم الغرفة بمنظور متوازي وبنفس النسب، والخامة على الأرضية والحيطان */
@@ -100,7 +104,20 @@ export function Calculator() {
   const live = rows.filter((x) => !off.has(x.key)).map((x) => ({ ...x, at: x.offers.find((o) => o.id === shop[x.key]) ?? x.offers[0]! }));
   const total = live.reduce((s, x) => s + x.at.p * x.q, 0);
   const names = (list: string[]): [string, string][] =>
-    list.filter((im) => !im || cat.items.some((x) => x.im === im)).map((im) => [im, im ? (im === 'paint_white' ? 'صبغ أبيض' : im === 'paint_color' ? 'صبغ ملون' : im === 'ceiling' ? 'سقف ثانوي جبسم' : cat.items.find((x) => x.im === im)!.n.replace(/ \d+×\d+| \d+ ملم/, '')) : NONE]);
+    list
+      .filter((im) => !im || cat.items.some((x) => x.im === im))
+      .map((im) => [
+        im,
+        im
+          ? im === 'paint_white'
+            ? 'صبغ أبيض'
+            : im === 'paint_color'
+              ? 'صبغ ملون'
+              : im === 'ceiling'
+                ? 'سقف ثانوي جبسم'
+                : cat.items.find((x) => x.im === im)!.n.replace(/ \d+×\d+| \d+ ملم/, '')
+          : NONE,
+      ]);
   const mat = (key: 'floor' | 'wall' | 'ceil', label: string, list: string[]) => (
     <fieldset className="mats">
       <legend>{label}</legend>
@@ -117,7 +134,7 @@ export function Calculator() {
   return (
     <div className="calc">
       <header className="ph1">
-        <Bi en="Calculator">الحاسبة</Bi>
+        <h1>الحاسبة</h1>
         <p>اكتب قياس الغرفة، واختار الخامات. نطلعلك الكميات بأسعار محلات المول.</p>
       </header>
       <div className="cgrid">

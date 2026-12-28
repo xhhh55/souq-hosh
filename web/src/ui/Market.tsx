@@ -2,14 +2,14 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { asset, cnt } from '@/lib/base';
-import { DEPTS, floorNo, groupOf, GROUPS, inSpace, isDept, isSpace, lookOf, SPACES, uniq } from '@/lib/catalog';
+import { cnt } from '@/lib/base';
+import { DEPTS, groupOf, GROUPS, inSpace, isDept, isSpace, SPACES, uniq } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import { find } from '@/lib/find';
 import type { Offer, SpaceKey } from '@/lib/types';
-import { Bi, Board, Grid } from './bits';
+import { Board, Grid, Scene } from './bits';
 import { Icon } from './Icon';
-import { Search } from './Search';
+import { Seek } from './Search';
 
 const SORT: [string, string][] = [
   ['', 'بلا ترتيب'],
@@ -34,7 +34,7 @@ export function Market() {
   useEffect(() => setN(PAGE), [here, sort]);
   /* التبويب المختار ينشاف وحده بالموبايل */
   useEffect(() => {
-    const on = document.querySelector('.market .line [aria-current]');
+    const on = document.querySelector('.market .chips [aria-current]');
     const row = on?.parentElement;
     if (!on || !row) return;
     const a = on.getBoundingClientRect();
@@ -50,7 +50,7 @@ export function Market() {
           cat,
           cat.items.filter((x) => (space ? inSpace(x, space) : dept ? x.d === dept : group ? group.l.includes(x.d) : true)),
         );
-    /* السوق كله بلا اختيار: من كل طابق قطعة بالدور، حتى أول شاشة تبيّن التنوع */
+    /* السوق كله بلا اختيار: من كل قسم قطعة بالدور، حتى أول شاشة تبيّن التنوع */
     if (!sort && !word && !space && !group) {
       const by = GROUPS.map((g) => l.filter((x) => g.l.includes(x.d)));
       return Array.from({ length: Math.max(...by.map((b) => b.length)) }, (_, i) => by.map((b) => b[i]))
@@ -63,63 +63,42 @@ export function Market() {
   const title = word ? `نتائج «${word}»` : space ? SPACES[space].n : dept ? DEPTS[dept] : group ? group.n : 'السوق';
   const blank = !word && !space && !dept && !group;
 
+  const pills = (l: [string, string, boolean][], label: string) => (
+    <nav className="chips" aria-label={label}>
+      {l.map(([h, t, on]) => (
+        <Link key={h + t} href={h} aria-current={on || undefined}>
+          {t}
+        </Link>
+      ))}
+    </nav>
+  );
   return (
     <div className="market">
       {group && !word ? (
-        /* واجهة القسم من جوّا، نفس اللي تنشاف من الصالة */
-        <header className="dh">
+        <header className="dh" data-g={group.k}>
+          <Scene k={group.k} eager />
           <h1>
-            <i aria-hidden="true">{floorNo(group.f)}</i>
-            <span>
-              {title}
-              {dept ? <small>{group.n}</small> : null}
-            </span>
+            {title}
+            {dept ? <small>{group.n}</small> : null}
           </h1>
-          <img src={asset(`img/360/in-${lookOf(dept ?? group.l[0])}.webp`)} width={1024} height={951} alt="" fetchPriority="high" />
         </header>
       ) : (
-        <header className="mh">
-          {blank ? <Bi en="Market">السوق</Bi> : <h1>{title}</h1>}
-          <Search start={word} key={word} hints={q.has('find')} focus={q.has('find')} />
+        <header className="mh" data-w={word || undefined}>
+          <h1>{title}</h1>
+          <Seek word={word} />
         </header>
       )}
       {found?.un.length ? <p className="und">فهمنا: {found.un.join('، ')}</p> : null}
-      {blank ? (
-        <nav aria-label="الطوابق">
-          <Board />
-        </nav>
-      ) : (
-        <nav className="line" aria-label="الطوابق">
-          <Link href="/market/">كل السوق</Link>
-          {GROUPS.map((g) => (
-            <Link key={g.k} href={`/market/?g=${g.k}`} aria-current={group?.k === g.k || undefined}>
-              {g.n}
-            </Link>
-          ))}
-        </nav>
-      )}
-      {group && !word ? (
-        <div className="chips">
-          {group.l.map((k) => (
-            <Link key={k} href={dept === k ? `/market/?g=${group.k}` : `/market/?d=${k}`} aria-current={dept === k || undefined}>
-              {DEPTS[k]}
-            </Link>
-          ))}
-        </div>
-      ) : null}
-      {space || blank ? (
-        <div className="by">
-          <h2>أو دوّر حسب المكان</h2>
-          <div className="chips" role="group" aria-label="حسب المكان">
-            {(Object.keys(SPACES) as SpaceKey[]).map((k) => (
-              <Link key={k} href={space === k ? '/market/' : `/market/?s=${k}`} aria-current={space === k || undefined}>
-                {SPACES[k].n}
-              </Link>
-            ))}
-          </div>
-        </div>
-      ) : null}
+      {blank ? <Board /> : null}
       <div className="bar">
+        {group && !word
+          ? pills([[`/market/?g=${group.k}`, 'الكل', !dept], ...group.l.map((k): [string, string, boolean] => [`/market/?d=${k}`, DEPTS[k], dept === k])], group.n)
+          : space || blank
+            ? pills(
+                (Object.keys(SPACES) as SpaceKey[]).map((k) => [space === k ? '/market/' : `/market/?s=${k}`, SPACES[k].n, space === k]),
+                'حسب المكان',
+              )
+            : null}
         <p aria-live="polite">{cnt(list.length, 'مادة وحدة', 'مادتين', 'مواد', 'مادة')}</p>
         <label>
           <span className="vh">الترتيب</span>
@@ -148,6 +127,12 @@ export function Market() {
           شوف أكثر
         </button>
       ) : null}
+      {blank ? null : (
+        <section className="rest" aria-labelledby="rs">
+          <h2 id="rs">باقي الأقسام</h2>
+          <Board now={group?.k} />
+        </section>
+      )}
     </div>
   );
 }

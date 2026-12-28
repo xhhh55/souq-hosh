@@ -6,8 +6,22 @@ export const MAX_AD = 60;
 /** الصورة والحركة تبقى هذا الوقت قبل ما يجي اللي بعدها */
 export const STILL_AD = 7;
 
+/** صورة قسم بمقاسين */
+const scene = (k: string): { src: string; tall: string } => ({ src: asset(`img/c/${k}-w.webp`), tall: asset(`img/c/${k}-t.webp`) });
+
 /** إعلانات المول نفسه: فيديو، حركة، وصورة ثابتة. إعلانات المحلات تجي من لوحة الإدارة وتنعرض قبلها */
 export const HOUSE_ADS: Ad[] = [
+  {
+    id: 'zero',
+    kind: 'image',
+    title: 'بيتك كامل، من\u00a0مكان\u00a0واحد',
+    href: '/market/',
+    cta: 'افتح السوق',
+    ...scene('zero'),
+    ink: 'k',
+    pieces: [],
+  },
+  { id: 'home', kind: 'image', title: 'لوّن الصالة بلون واحد', href: '/market/?g=home', cta: 'شوف الأثاث', ...scene('home'), ink: 'w', pieces: [] },
   {
     id: 'walk',
     kind: 'video',
@@ -18,27 +32,7 @@ export const HOUSE_ADS: Ad[] = [
     poster: asset('vid/hall.webp'),
     pieces: [],
   },
-  {
-    id: 'ziru',
-    kind: 'video',
-    title: 'كل محلات التجهيز بمكان واحد',
-    href: '/stores/',
-    cta: 'ادخل المحلات',
-    src: asset('vid/ziru.mp4'),
-    poster: asset('vid/ziru.webp'),
-    pieces: [],
-  },
-  {
-    id: 'tile',
-    kind: 'video',
-    title: 'قاشاني يلبس حمامك',
-    href: '/product/?id=s1p9',
-    cta: 'شوف القاشاني',
-    src: asset('vid/adtile.mp4'),
-    poster: asset('vid/adtile.webp'),
-    pieces: [],
-    shop: 'بيت الكاشي',
-  },
+  { id: 'tile', kind: 'image', title: 'مرمر وكاشي وباركيه', href: '/market/?g=surface', cta: 'شوف الأرضيات', ...scene('surface'), ink: 'w', pieces: [] },
   {
     id: 'cafe',
     kind: 'motion',
@@ -49,25 +43,5 @@ export const HOUSE_ADS: Ad[] = [
     pieces: ['coffeebar', 'espresso', 'stool4', 'menub'],
     shop: 'محمصة للتجهيزات',
   },
-  {
-    id: 'paint',
-    kind: 'video',
-    title: 'لوّنها بيوم واحد',
-    href: '/product/?id=s2p7',
-    cta: 'شوف الصبغ',
-    src: asset('vid/adpaint.mp4'),
-    poster: asset('vid/adpaint.webp'),
-    pieces: [],
-    shop: 'أصباغ النخبة',
-  },
-  {
-    id: 'hall',
-    kind: 'image',
-    title: 'صالة كاملة، وكل قطعة بسعرها',
-    href: '/market/?s=living',
-    cta: 'شوف القطع',
-    src: asset('img/r/beit_w.webp'),
-    pieces: [],
-    shop: 'معرض البيت للأثاث',
-  },
+  { id: 'yard', kind: 'image', title: 'الحديقة صارت صالة ثانية', href: '/market/?g=yard', cta: 'شوف الجلسات', ...scene('yard'), ink: 'k', pieces: [] },
 ];

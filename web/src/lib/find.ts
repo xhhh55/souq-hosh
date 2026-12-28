@@ -148,17 +148,15 @@ const near = (a: string, b: string): boolean => {
 };
 /* الجمع يرجع لمفرده */
 const ONE: Record<string, string> = {};
-'كراسي كرسيين:كرسي ابواب:باب شبابيك:شباك مغاسل:مغسله اسره:سرير نخيل:نخله رفوف:رف مكائن مكاين ماكنات:ماكنه كاميرات:كاميرا اقفال:قفل ميوزه ميوز:ميز لوحات:لوحه عده:عدد'
-  .split(' ')
-  .forEach((x, i, a) => {
-    const [k, v] = x.split(':') as [string, string | undefined];
-    ONE[k] =
-      v ||
-      a
-        .slice(i)
-        .find((z) => z.includes(':'))!
-        .split(':')[1]!;
-  });
+'كراسي كرسيين:كرسي ابواب:باب شبابيك:شباك مغاسل:مغسله اسره:سرير نخيل:نخله رفوف:رف مكائن مكاين ماكنات:ماكنه كاميرات:كاميرا اقفال:قفل ميوزه ميوز:ميز لوحات:لوحه عده:عدد'.split(' ').forEach((x, i, a) => {
+  const [k, v] = x.split(':') as [string, string | undefined];
+  ONE[k] =
+    v ||
+    a
+      .slice(i)
+      .find((z) => z.includes(':'))!
+      .split(':')[1]!;
+});
 const words = (t: string): string[] =>
   norm(t)
     .split(/[^\p{L}\p{N}_@.]+/u)
@@ -290,8 +288,7 @@ export function find(cat: Catalog, q: string, lim = 60): Found {
       hit = 0;
     for (const k of T) {
       let b = hitB(k, d);
-      if (!b && k.fz)
-        for (const [e, v] of d) if (e.length > 3 && ((k.w.length > 3 && e.startsWith(k.w)) || k.c.some((c) => near(c, e)))) b = Math.max(b, v * 0.6);
+      if (!b && k.fz) for (const [e, v] of d) if (e.length > 3 && ((k.w.length > 3 && e.startsWith(k.w)) || k.c.some((c) => near(c, e)))) b = Math.max(b, v * 0.6);
       if (k.pl) sc += b * 0.35;
       else if (b) {
         hit++;

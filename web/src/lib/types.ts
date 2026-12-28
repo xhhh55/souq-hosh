@@ -52,6 +52,12 @@ export interface Ad {
   cta: string;
   src: string | null;
   poster?: string;
+  /** نفس الصورة بالطول، للموبايل */
+  tall?: string;
+  /** نفس الفيديو بالطول */
+  tallSrc?: string;
+  /** لون الكتابة فوگ الصورة. إذا ماكو، الكتابة على لوحة بيضة */
+  ink?: 'k' | 'w';
   /** قطع الإعلان المتحرك */
   pieces: string[];
   shop?: string;

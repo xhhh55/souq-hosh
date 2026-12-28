@@ -123,28 +123,16 @@ export class Live {
   cancel = async (id: string): Promise<unknown> => this.rpc('cancel_order', { oid: id, secret: this.key() });
   rate = async (oid: string, pid: string, n: number, txt: string): Promise<unknown> => this.rpc('add_review', { oid, pid, n, txt, secret: this.secret });
   reviews = async (product: string): Promise<{ id: number; name: string; stars: number; body: string; reply: string }[]> =>
-    arr(
-      must(
-        await this.c
-          .from('reviews')
-          .select('id,name,stars,body,reply')
-          .eq('product_id', product)
-          .eq('hidden', false)
-          .order('created_at', { ascending: false })
-          .limit(20),
-      ),
-    )
+    arr(must(await this.c.from('reviews').select('id,name,stars,body,reply').eq('product_id', product).eq('hidden', false).order('created_at', { ascending: false }).limit(20)))
       .map(obj)
       .map((r) => ({ id: num(r.id), name: str(r.name, 40), stars: num(r.stars, 1, 5), body: str(r.body, 300), reply: str(r.reply, 300) }));
-  notes = async (): Promise<unknown[]> =>
-    arr(must(await this.c.from('notifications').select('id,kind,ref,title,body,read,created_at').order('id', { ascending: false }).limit(30)));
+  notes = async (): Promise<unknown[]> => arr(must(await this.c.from('notifications').select('id,kind,ref,title,body,read,created_at').order('id', { ascending: false }).limit(30)));
   seen = async (top: number): Promise<void> => {
     must(await this.c.from('notifications').update({ read: true }).eq('read', false).lte('id', top));
   };
   favs = async (): Promise<string[]> => arr(must(await this.c.from('favorites').select('product_id'))).map((r) => str(obj(r).product_id, 60));
   fav = async (id: string, on: boolean): Promise<void> => {
-    if (on)
-      must(await this.c.from('favorites').upsert({ user_id: this.user!.id, product_id: id }, { onConflict: 'user_id,product_id', ignoreDuplicates: true }));
+    if (on) must(await this.c.from('favorites').upsert({ user_id: this.user!.id, product_id: id }, { onConflict: 'user_id,product_id', ignoreDuplicates: true }));
     else must(await this.c.from('favorites').delete().eq('product_id', id));
   };
   smsOn = async (): Promise<boolean> => (await invoke(this.c, 'otp', { do: 'ready' })).sms === true;
@@ -208,8 +196,7 @@ export class Trade {
     return t;
   }
   private rpc = async (f: string, a: Record<string, unknown>): Promise<unknown> => must((await this.c.rpc(f, a)) as Res<unknown>);
-  orders = async (): Promise<unknown[]> =>
-    arr(must(await this.c.from('orders').select('id,shop_id,status,hist,data,created_at').order('created_at', { ascending: false }).limit(500))).map(orderRow);
+  orders = async (): Promise<unknown[]> => arr(must(await this.c.from('orders').select('id,shop_id,status,hist,data,created_at').order('created_at', { ascending: false }).limit(500))).map(orderRow);
   status = async (id: string, st: string): Promise<unknown> => this.rpc('set_status', { oid: id, st });
   catalog = async (): Promise<Record<string, unknown> | null> => {
     const r = obj(await this.rpc('catalog', { v: 0 }));

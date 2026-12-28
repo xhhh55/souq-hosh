@@ -182,7 +182,16 @@ export function Me() {
       {ask ? (
         <Sheet title="تحذف حسابك؟" close={() => setAsk(false)}>
           <p>ينحذف اسمك وعناوينك ومحفوظاتك وتصاميمك، وما ترجع.</p>
-          <button type="button" className="btn y wide" onClick={() => void deleteAccount().then(() => location.assign(`${process.env.NEXT_PUBLIC_BASE}/`), () => toast('ما انحذف، جرّب مرة ثانية'))}>
+          <button
+            type="button"
+            className="btn y wide"
+            onClick={() =>
+              void deleteAccount().then(
+                () => location.assign(`${process.env.NEXT_PUBLIC_BASE}/`),
+                () => toast('ما انحذف، جرّب مرة ثانية'),
+              )
+            }
+          >
             احذف الحساب
           </button>
         </Sheet>

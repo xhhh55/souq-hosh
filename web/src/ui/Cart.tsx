@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { fmt, nItems, nShops } from '@/lib/base';
+import { groupOf } from '@/lib/catalog';
 import { applySaving, byShop, saver, setQty, toast, useMall } from '@/lib/engine';
 import { Empty, Pic, Price, Stepper } from './bits';
 import { Icon } from './Icon';
@@ -56,7 +57,7 @@ export function Cart() {
               <ul>
                 {b.l.map(({ x, q, s }) => (
                   <li key={s.id + x.id}>
-                    <Link href={`/product/?id=${x.id}`} className="bp" tabIndex={-1} aria-hidden="true">
+                    <Link href={`/product/?id=${x.id}`} className="bp" data-g={groupOf(x.d).k} tabIndex={-1} aria-hidden="true">
                       <Pic x={x} />
                     </Link>
                     <div>

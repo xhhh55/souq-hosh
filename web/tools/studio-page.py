@@ -35,8 +35,14 @@ csp = '; '.join([
 t = 'الاستوديو، ZIRU MALL'
 d = 'صوّر غرفتك أو محلك وجرّب عليه الأرضيات والجدران والأثاث بمقاسها الحقيقي.'
 url = 'https://xhhh55.github.io/souq-hosh/'
-nav = [('market/', 'السوق'), ('stores/', 'المحلات'), ('calculator/', 'الحاسبة'), ('atelier/', 'الأتيليه'), ('studio.html', 'الاستوديو'), ('business/', 'للأعمال')]
+nav = [('market/', 'السوق'), ('stores/', 'المحلات'), ('walk/', 'امشي بالمول'), ('studio.html', 'الاستوديو'), ('calculator/', 'الحاسبة'), ('atelier/', 'الأتيليه'), ('business/', 'للأعمال')]
 dock = [('home/', 'المول', 'home'), ('market/', 'السوق', 'grid'), ('stores/', 'المحلات', 'store'), ('cart/', 'السلة', 'cart'), ('account/', 'حسابي', 'me')]
+
+foot = [
+    ('تسوّق', [('market/', 'السوق'), ('stores/', 'المحلات'), ('walk/', 'امشي بالمول')]),
+    ('جهّز بيتك', [('studio.html', 'الاستوديو'), ('calculator/', 'الحاسبة'), ('atelier/', 'الأتيليه')]),
+    ('حسابك', [('orders/', 'طلباتي'), ('account/?t=saved', 'محفوظاتي'), ('business/', 'افتح محلك بالمول')]),
+]
 
 
 def here(h):
@@ -54,8 +60,8 @@ head = [
     '<link rel="icon" type="image/svg+xml" href="icon.svg">',
     '<link rel="canonical" href="%sstudio.html">' % url,
     '<meta property="og:type" content="website"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="%sthumb.jpg"><meta name="twitter:card" content="summary_large_image">' % (t, d, url),
-    '<meta name="theme-color" content="#0b0b0b">',
-    *['<link rel="preload" href="font/%s.woff2" as="font" type="font/woff2" crossorigin>' % f for f in ('beiruti-arabic', 'beiruti-latin')],
+    '<meta name="theme-color" content="#ffffff">',
+    *['<link rel="preload" href="font/%s.woff2" as="font" type="font/woff2" crossorigin>' % f for f in ('fustat-arabic', 'fustat-latin')],
     *['<link rel="stylesheet" href="css/%s.css">' % c for c in ('ui', 'room', 'rooms', 'shop', 'flow', 'studio', 'hosh', 'ziru')],
     '<script type="importmap">%s</script>' % importmap,
     *['<link rel="modulepreload" href="js/%s.js">' % m for m in ('studio-main', 'core', 'data', 'paint', 'room', 'rooms', 'looks', 'sets', 'pages', 'glass', 'studio')],
@@ -68,7 +74,8 @@ body = [
     '<nav class="znav" aria-label="أقسام المول">%s</nav>' % ''.join('<a href="%s"%s>%s</a>' % (h, here(h), n) for h, n in nav),
     '<div class="zacts"><a href="market/?find=1" aria-label="بحث">%s</a><a class="zme" href="account/" data-me>%s<span>دخول</span></a><a class="zbag" href="cart/" aria-label="السلة">%s%s</a></div></header>' % (ic('find'), ic('me'), ic('cart'), count),
     '<main id="app"><p class="load">لحظة…</p></main>',
-    '<div class="zfoot">%s<nav aria-label="المول">%s<a href="orders/">طلباتي</a></nav></div>' % (word, ''.join('<a href="%s">%s</a>' % (h, n) for h, n in nav if h != 'studio.html')),
+    '<div class="zfoot" role="contentinfo">%s<p>بغداد، العراق. كل الأسعار بالدينار، والدفع نقداً لكل محل من يوصلك طلبه.</p>%s</div>'
+    % (''.join('<nav aria-label="%s"><h2>%s</h2>%s</nav>' % (g, g, ''.join('<a href="%s">%s</a>' % x for x in l)) for g, l in foot), word),
     '<nav class="zdock" aria-label="تنقل سريع">%s</nav>' % ''.join('<a href="%s"%s><i>%s</i><span>%s</span>%s</a>' % (h, here(h), ic(i), n, count if i == 'cart' else '') for h, n, i in dock),
     '<div id="toast" role="status" aria-live="polite"></div>',
     '<noscript><p class="load">الموقع يحتاج جافاسكربت حتى يشتغل.</p></noscript>',

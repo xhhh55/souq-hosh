@@ -5,8 +5,7 @@ export const asset = (p: string): string => `${BASE}/${p}`;
 export const fmt = (n: number): string => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 1 });
 
 /** العدد بالعربي: واحد، اثنين، 3-10، فوق */
-export const cnt = (n: number, one: string, two: string, few: string, many: string): string =>
-  n === 1 ? one : n === 2 ? two : `${fmt(n)} ${n > 2 && n < 11 ? few : many}`;
+export const cnt = (n: number, one: string, two: string, few: string, many: string): string => (n === 1 ? one : n === 2 ? two : `${fmt(n)} ${n > 2 && n < 11 ? few : many}`);
 export const nShops = (n: number): string => cnt(n, 'محل واحد', 'محلين', 'محلات', 'محل');
 export const nItems = (n: number): string => cnt(n, 'مادة وحدة', 'مادتين', 'مواد', 'مادة');
 
@@ -15,7 +14,11 @@ export const day = (t: number): string => new Date(t).toLocaleDateString(LATN, {
 export const when = (t: number | string): string => new Date(t).toLocaleString(LATN, { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
 
 /** أرقام الكيبورد العربي والفارسي تصير لاتينية */
-export const latin = (v: string): string => v.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776)).replace(/٫/g, '.');
+export const latin = (v: string): string =>
+  v
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776))
+    .replace(/٫/g, '.');
 export const digits = (v: string): string => latin(v).replace(/\D/g, '');
 
 /** الأرقام العربية و+964 تنكتب مثل 07 */

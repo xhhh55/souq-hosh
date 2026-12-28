@@ -35,7 +35,8 @@ export const GROUPS: Group[] = [
     n: 'أرضيات وجدران',
     t: 'كاشي، مرمر، باركيه، صبغ، وتكسية',
     l: ['tiles', 'marble', 'clad', 'paint'],
-    c: ['glaze', 'marble_carrara', 'paint_color'], f: 1,
+    c: ['glaze', 'marble_carrara', 'paint_color'],
+    f: 1,
   },
   { k: 'water', n: 'صحيات وحمامات', t: 'بواري، خلاطات، مغاسل، وشاورات', l: ['plumb', 'bath'], c: ['vanity', 'faucet_brass', 'shower'], f: 2 },
   { k: 'power', n: 'كهرباء وإنارة', t: 'تأسيس، إنارة، طاقة شمسية، وأمان', l: ['elec', 'light', 'power', 'smart'], c: ['chand2', 'solar', 'cctv'], f: 3 },
@@ -48,13 +49,10 @@ export const GROUPS: Group[] = [
     n: 'تجهيز مشاريع',
     t: 'كافيه، محل، مكتب، صالون، ونادي',
     l: ['cafe', 'shopfit', 'office', 'salon', 'gym'],
-    c: ['coffeebar', 'gondola', 'barber2'], f: 7,
+    c: ['coffeebar', 'gondola', 'barber2'],
+    f: 7,
   },
 ];
-/** من السطح لحد الأرضي، مثل ما ينشاف المبنى */
-export const FLOORS: Group[] = [...GROUPS].sort((a, b) => b.f - a.f);
-export const floorNo = (f: number): string => (f ? String(f) : 'G');
-export const FLOOR_NAME = ['الطابق الأرضي', 'الطابق الأول', 'الطابق الثاني', 'الطابق الثالث', 'الطابق الرابع', 'الطابق الخامس', 'الطابق السادس', 'الطابق السابع', 'السطح'];
 export const groupOf = (d: DeptKey): Group => GROUPS.find((g) => g.l.includes(d)) ?? GROUPS[0]!;
 
 /** أطول وصف للمادة، نفس حد القاعدة */
@@ -66,8 +64,7 @@ export function cleanShop(v: unknown, media: string): Shop | null {
   const s = obj(v);
   const id = str(s.id, 40);
   if (!/^[\w-]{1,40}$/.test(id) || !s.name) return null;
-  const okPhoto = (p: unknown): string | null =>
-    typeof p === 'string' && media !== '' && p.startsWith(media) && /^shops\/[\w-]+\/[\w-]+$/.test(p.slice(media.length)) ? p : null;
+  const okPhoto = (p: unknown): string | null => (typeof p === 'string' && media !== '' && p.startsWith(media) && /^shops\/[\w-]+\/[\w-]+$/.test(p.slice(media.length)) ? p : null);
   return {
     id,
     name: str(s.name, 50),
@@ -190,10 +187,27 @@ export function tall(x: Item): number {
   const h = height(x);
   return h ? Math.round(100 * Math.max(0.42, Math.min(1, (h / 215) ** 0.42))) / 100 : 0.52;
 }
+/** درجة البلاطة: كل منتج ياخذ وحدة من ثلاث درجات من لون قسمه، وتبقى نفسها دائماً */
+export function shade(x: { im: string | null; id: string }): number {
+  let h = 7;
+  for (const c of x.im ?? x.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 3;
+}
 export const facade = (s: Shop): string => asset(`img/f/${s.sample ? s.id : 'new'}.webp`);
 /** شكل المحل من جوّا: محلات العرض إلها صورتها، والمحل الجديد ياخذ شكل أكثر قسم يبيعه */
 const LOOK = new Map<DeptKey, string>(SAMPLES.map((s) => [s.items[0]!.d, s.id]));
-for (const [d, k] of [['clad', 's8'], ['insul', 's4'], ['gyps', 's4'], ['tools', 's4'], ['bath', 's5'], ['light', 's3'], ['kitchen', 's6'], ['textile', 's9'], ['art', 's9'], ['plants', 's10']] as [DeptKey, string][])
+for (const [d, k] of [
+  ['clad', 's8'],
+  ['insul', 's4'],
+  ['gyps', 's4'],
+  ['tools', 's4'],
+  ['bath', 's5'],
+  ['light', 's3'],
+  ['kitchen', 's6'],
+  ['textile', 's9'],
+  ['art', 's9'],
+  ['plants', 's10'],
+] as [DeptKey, string][])
   if (!LOOK.has(d)) LOOK.set(d, k);
 export const lookOf = (d: DeptKey | undefined): string => (d && LOOK.get(d)) || 'new';
 export function look(s: Shop): string {

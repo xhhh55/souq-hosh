@@ -4,9 +4,9 @@ import localFont from 'next/font/local';
 import { Shell } from '@/ui/Shell';
 import './globals.css';
 
-/* بيروتي: خط متغيّر مرسوم من لافتات الشوارع. الحروف العربية بملف، واللاتينية والأرقام بملف */
-const ar = localFont({ src: './fonts/bei-ar.woff2', weight: '400 800', display: 'swap', variable: '--ar', adjustFontFallback: false });
-const la = localFont({ src: './fonts/bei-la.woff2', weight: '400 800', display: 'swap', variable: '--la', adjustFontFallback: 'Arial' });
+/* فسطاط: خط متغيّر هندسي حديث، برخصة مفتوحة. الحروف العربية بملف، واللاتينية والأرقام بملف */
+const ar = localFont({ src: './fonts/fus-ar.woff2', weight: '200 800', display: 'swap', variable: '--ar', adjustFontFallback: false });
+const la = localFont({ src: './fonts/fus-la.woff2', weight: '200 800', display: 'swap', variable: '--la', adjustFontFallback: 'Arial' });
 
 const SITE = 'https://xhhh55.github.io/souq-hosh/';
 const title = 'ZIRU MALL، مول تجهيز البيوت والمشاريع ببغداد';
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', images: [`${SITE}thumb.jpg`] },
   referrer: 'strict-origin-when-cross-origin',
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0b0b0b' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#ffffff' };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

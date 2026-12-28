@@ -1,0 +1,236 @@
+'use client';
+import { useEffect, useMemo, useState } from 'react';
+import { asset, fmt, nItems, num, obj, store } from '@/lib/base';
+import { areas, CEIL, FLOOR, plan, RULES, WALL, WIN, type Room, type Rules } from '@/lib/calc';
+import { add, toast, useMall } from '@/lib/engine';
+import { Pic, Price, Stepper } from './bits';
+import { Icon } from './Icon';
+
+const NONE = 'خليه مثل ما هو';
+const SW = new Set('cer_white concrete cotto glaze granite interlock marble_beige marble_carrara marble_green marble_mosul microcement parq_herring parq_oak parq_smoked parq_walnut porc_beige porc_grey slats stone terrazzo woodtile brick'.split(' '));
+const swatch = (im: string): string => (SW.has(im) ? `url(${asset(im === 'brick' ? 'img/x/brick.webp' : `img/x/${im}.webp`)})` : im === 'paint_color' ? 'none' : 'none');
+
+/** رسم الغرفة بمنظور متوازي وبنفس النسب، والخامة على الأرضية والحيطان */
+function Drawing({ r, floor, wall }: { r: Room; floor: string; wall: string }) {
+  const c = Math.cos(Math.PI / 6);
+  const s = 0.5;
+  const w = (r.l + r.w) * c;
+  const h = (r.l + r.w) * s + r.h;
+  const k = Math.min(520 / w, 360 / h);
+  const p = (x: number, y: number, z: number): string => `${(260 + ((x - y) * c - ((r.l - r.w) * c) / 2) * k).toFixed(1)},${(20 + ((x + y) * s + r.h - z) * k).toFixed(1)}`;
+  const m = (dx: string, dy: string, o: string): string => {
+    const [ox, oy] = o.split(',').map(Number) as [number, number];
+    const [ax, ay] = dx.split(',').map(Number) as [number, number];
+    const [bx, by] = dy.split(',').map(Number) as [number, number];
+    return `matrix(${ax - ox} ${ay - oy} ${bx - ox} ${by - oy} ${ox} ${oy})`;
+  };
+  /* بلاطة الصورة تغطي 1.6 متر، فالخامة تبقى بقياسها الحقيقي */
+  const T = 1.6;
+  const face = (id: string, im: string, a: string, b: string, o: string, pts: string, shade: number, col: string) => (
+    <>
+      {SW.has(im) ? (
+        <defs>
+          <pattern id={id} width={T} height={T} patternUnits="userSpaceOnUse" patternTransform={m(a, b, o)}>
+            <image href={asset(`img/x/${im}.webp`)} width={T} height={T} preserveAspectRatio="none" />
+          </pattern>
+        </defs>
+      ) : null}
+      <polygon points={pts} fill={SW.has(im) ? `url(#${id})` : col} />
+      <polygon points={pts} fill="#000" opacity={shade} />
+    </>
+  );
+  const col = wall === 'paint_color' ? '#e9c9a8' : '#f4f4f2';
+  const win = (i: number) => {
+    const x = (r.l * (i + 1)) / (r.wins + 1);
+    const a = Math.sqrt(WIN) / 2;
+    if (x - a < 0 || x + a > r.l || r.h < 2) return null;
+    return <polygon key={i} points={[p(x - a, 0, 0.9), p(x + a, 0, 0.9), p(x + a, 0, 2.1), p(x - a, 0, 2.1)].join(' ')} fill="#cfe0ea" stroke="#0b0b0b" strokeWidth="2" />;
+  };
+  const door = (i: number) => {
+    const y = (r.w * (i + 1)) / (r.doors + 1);
+    if (y - 0.45 < 0 || y + 0.45 > r.w || r.h < 2.1) return null;
+    return <polygon key={i} points={[p(0, y - 0.45, 0), p(0, y + 0.45, 0), p(0, y + 0.45, 2.1), p(0, y - 0.45, 2.1)].join(' ')} fill="#ffffff" stroke="#0b0b0b" strokeWidth="2" />;
+  };
+  return (
+    <svg className="iso" viewBox={`0 0 520 ${(40 + h * k).toFixed(0)}`} role="img" aria-label={`غرفة ${fmt(r.l)} في ${fmt(r.w)} متر، ارتفاعها ${fmt(r.h)}`}>
+      {face('fl', floor, p(1, 0, 0), p(0, 1, 0), p(0, 0, 0), [p(0, 0, 0), p(r.l, 0, 0), p(r.l, r.w, 0), p(0, r.w, 0)].join(' '), 0, '#d9d9d6')}
+      {face('wa', wall, p(1, 0, r.h), p(0, 0, r.h - 1), p(0, 0, r.h), [p(0, 0, 0), p(r.l, 0, 0), p(r.l, 0, r.h), p(0, 0, r.h)].join(' '), 0.05, col)}
+      {face('wb', wall, p(0, 1, r.h), p(0, 0, r.h - 1), p(0, 0, r.h), [p(0, 0, 0), p(0, r.w, 0), p(0, r.w, r.h), p(0, 0, r.h)].join(' '), 0.16, col)}
+      {Array.from({ length: Math.min(4, r.wins) }, (_, i) => win(i))}
+      {Array.from({ length: Math.min(4, r.doors) }, (_, i) => door(i))}
+    </svg>
+  );
+}
+
+const LIM: Record<keyof Room, [string, string, number, number, number]> = {
+  l: ['الطول', 'متر', 0.5, 1, 40],
+  w: ['العرض', 'متر', 0.5, 1, 40],
+  h: ['الارتفاع', 'متر', 0.1, 2, 8],
+  doors: ['الأبواب', '', 1, 0, 10],
+  wins: ['الشبابيك', '', 1, 0, 20],
+};
+const RL: [keyof Rules, string, string, number, number][] = [
+  ['waste', 'الزايد للقص والكسر', '%', 0, 30],
+  ['coats', 'عدد وجوه الصبغ', 'وجه', 1, 4],
+  ['paint', 'اللتر يغطي', 'م²', 4, 16],
+  ['glue', 'لاصق للمتر', 'كغم', 2, 10],
+  ['grout', 'ترويبة للمتر', 'كغم', 0.1, 3],
+  ['putty', 'معجون للمتر', 'كغم', 0, 4],
+];
+
+export function Calculator() {
+  const { cat } = useMall();
+  const [r, setR] = useState<Room>({ l: 5, w: 4, h: 3, doors: 1, wins: 1 });
+  const [k, setK] = useState({ floor: 'porc_grey', wall: 'paint_white', ceil: 'paint_white' });
+  const [u, setU] = useState<Rules>(RULES);
+  const [shop, setShop] = useState<Record<string, string>>({});
+  const [off, setOff] = useState(new Set<string>());
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const s = obj(store.get('zm_calc'));
+    const a = obj(s.r);
+    if (a.l) setR({ l: num(a.l, 1, 40), w: num(a.w, 1, 40), h: num(a.h, 2, 8), doors: num(a.doors, 0, 10), wins: num(a.wins, 0, 20) });
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (ready) store.set('zm_calc', { r });
+  }, [r, ready]);
+  const a = areas(r);
+  const rows = useMemo(() => plan(cat, r, k, u), [cat, r, k, u]);
+  const live = rows.filter((x) => !off.has(x.key)).map((x) => ({ ...x, at: x.offers.find((o) => o.id === shop[x.key]) ?? x.offers[0]! }));
+  const total = live.reduce((s, x) => s + x.at.p * x.q, 0);
+  const names = (list: string[]): [string, string][] =>
+    list.filter((im) => !im || cat.items.some((x) => x.im === im)).map((im) => [im, im ? (im === 'paint_white' ? 'صبغ أبيض' : im === 'paint_color' ? 'صبغ ملون' : im === 'ceiling' ? 'سقف ثانوي جبسم' : cat.items.find((x) => x.im === im)!.n.replace(/ \d+×\d+| \d+ ملم/, '')) : NONE]);
+  const mat = (key: 'floor' | 'wall' | 'ceil', label: string, list: string[]) => (
+    <fieldset className="mats">
+      <legend>{label}</legend>
+      <div>
+        {names(list).map(([im, n]) => (
+          <button type="button" key={im} aria-pressed={k[key] === im} onClick={() => setK({ ...k, [key]: im })}>
+            <i data-c={im.startsWith('paint') || im === 'ceiling' ? im : undefined} style={{ backgroundImage: swatch(im) }} />
+            {n}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+  return (
+    <div className="calc">
+      <header className="ph1">
+        <h1>
+          <span lang="en">Calculator</span>
+          الحاسبة
+        </h1>
+        <p>اكتب قياس الغرفة، واختار الخامات. نطلعلك الكميات بأسعار محلات المول.</p>
+      </header>
+      <div className="cgrid">
+        <section className="dims" aria-label="قياس الغرفة">
+          {(Object.keys(LIM) as (keyof Room)[]).map((x) => {
+            const [t, un, st, lo, hi] = LIM[x];
+            return (
+              <div key={x}>
+                <span>
+                  {t}
+                  {un ? <small> {un}</small> : null}
+                </span>
+                <Stepper v={r[x]} step={st} label={t} set={(n) => setR({ ...r, [x]: num(n, lo, hi) })} />
+              </div>
+            );
+          })}
+        </section>
+        <figure className="draw">
+          <Drawing r={r} floor={k.floor} wall={k.wall} />
+          <figcaption>
+            <span>
+              الأرضية <b>{fmt(a.floor)}</b> م²
+            </span>
+            <span>
+              الحيطان <b>{fmt(a.walls)}</b> م²
+            </span>
+          </figcaption>
+        </figure>
+      </div>
+      {mat('floor', 'الأرضية', FLOOR)}
+      {mat('wall', 'الحيطان', WALL)}
+      {mat('ceil', 'السقف', CEIL)}
+      <details className="rules">
+        <summary>أرقام الحساب</summary>
+        <p>معدلات شائعة، والشغل يختلف من أسطة لأسطة. عدّلها إذا يعرف أسطتك أدق.</p>
+        <div className="dims">
+          {RL.map(([x, t, un, lo, hi]) => (
+            <div key={x}>
+              <span>
+                {t} <small>{un}</small>
+              </span>
+              <Stepper v={u[x]} step={x === 'grout' ? 0.1 : x === 'putty' ? 0.5 : 1} label={t} set={(n) => setU({ ...u, [x]: num(n, lo, hi) })} />
+            </div>
+          ))}
+        </div>
+      </details>
+      <section className="bill" aria-labelledby="bl">
+        <h2 id="bl">قائمة المواد</h2>
+        <ul>
+          {rows.map((x) => {
+            const at = x.offers.find((o) => o.id === shop[x.key]) ?? x.offers[0]!;
+            const no = off.has(x.key);
+            return (
+              <li key={x.key} data-off={no || undefined}>
+                <Pic x={at} />
+                <div>
+                  <b>{at.n}</b>
+                  <small>
+                    {x.why}: {x.need}
+                  </small>
+                  <label>
+                    <span className="vh">المحل</span>
+                    <select value={at.id} onChange={(e) => setShop({ ...shop, [x.key]: e.target.value })}>
+                      {x.offers.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.shop.name}، {fmt(o.p)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <p>
+                  <b>{fmt(x.q)}</b> {at.u}
+                </p>
+                <Price n={at.p * x.q} />
+                <button
+                  type="button"
+                  className="x"
+                  aria-label={no ? `رجّع ${at.n}` : `شيل ${at.n}`}
+                  onClick={() => {
+                    const s = new Set(off);
+                    if (!s.delete(x.key)) s.add(x.key);
+                    setOff(s);
+                  }}
+                >
+                  <Icon n={no ? 'plus' : 'x'} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <footer>
+          <p>
+            المواد بلا أجور عمل ولا توصيل
+            <Price n={total} />
+          </p>
+          <button
+            type="button"
+            className="btn y big"
+            disabled={!live.length}
+            onClick={() => {
+              for (const x of live) add(x.at.id, x.q, true);
+              toast(`${nItems(live.length)} صارت بالسلة`, { label: 'افتح السلة', run: () => location.assign(asset('cart/')) });
+            }}
+          >
+            <Icon n="cart" />
+            ضيفها كلها للسلة
+          </button>
+        </footer>
+      </section>
+    </div>
+  );
+}

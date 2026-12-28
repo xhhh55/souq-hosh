@@ -1,3 +1,3 @@
-// خريطة الموقع: كل مسار وملفه
-export const FILE={home:'store',find:'store',depts:'departments',dept:'departments',space:'departments',item:'product',shops:'shops',shop:'shops',studio:'studio',cart:'cart',order:'cart',list:'cart',orders:'orders',done:'orders',account:'login',saved:'login'};
-export const fileOf=h=>{const a=h.split('-')[0];return Object.hasOwn(FILE,a)?FILE[a]+'.html'+location.search+'#'+h:null};
+// كل مسار من الاستوديو لصفحته بالمول. القيمة تنكتب مرمّزة، حتى ما تكدر تغيّر وجهة الرابط
+const TO={home:()=>'home/',depts:()=>'market/',dept:k=>'market/?d='+k,space:k=>'market/?s='+k,find:k=>'market/?q='+k,item:k=>'product/?id='+k,shops:()=>'stores/',shop:k=>'store/?id='+k,cart:()=>'cart/',order:()=>'checkout/',orders:()=>'orders/',done:()=>'orders/',account:()=>'account/',saved:()=>'account/?t=saved'};
+export const pageOf=h=>{const i=h.indexOf('-'),a=i<0?h:h.slice(0,i);let v=i<0?'':h.slice(i+1);try{v=decodeURIComponent(v)}catch{/* رابط ناقص: يبقى مثل ما هو */}return Object.hasOwn(TO,a)?TO[a](encodeURIComponent(v)):null};

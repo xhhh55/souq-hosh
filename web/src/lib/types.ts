@@ -1,0 +1,145 @@
+import type raw from '@/data/catalog.json';
+
+export type DeptKey = keyof typeof raw.depts;
+export type SpaceKey = keyof typeof raw.spaces;
+
+export interface Item {
+  id: string;
+  /** الاسم */
+  n: string;
+  d: DeptKey;
+  p: number;
+  u: string;
+  /** اسم صورة من صور السوق */
+  im: string | null;
+  /** صورة رفعها المحل */
+  ph: string | null;
+  /** الارتفاع بالسنتيمتر */
+  h?: number;
+  /** الباقي بالمحل. بلا قيمة = ما محدد */
+  st?: number;
+  r?: number;
+  rn?: number;
+}
+
+export interface Shop {
+  id: string;
+  name: string;
+  area: string;
+  phone: string;
+  hours: string;
+  fee: number;
+  min: number;
+  created: number;
+  sample: boolean;
+  items: Item[];
+}
+
+export interface Offer extends Item {
+  shop: Shop;
+}
+
+export type Tags = 'video' | 'image' | 'motion';
+
+export interface Ad {
+  id: string;
+  kind: Tags;
+  title: string;
+  /** وين يودّي */
+  href: string;
+  cta: string;
+  src: string | null;
+  poster?: string;
+  /** قطع الإعلان المتحرك */
+  pieces: string[];
+  shop?: string;
+}
+
+export interface Space {
+  id: string;
+  k: SpaceKey;
+  n: string;
+  c: string;
+  off: boolean;
+  b: number;
+  items: Record<string, number>;
+}
+
+export interface Home {
+  name: string;
+  wall: string;
+  spaces: Space[];
+}
+
+export type Status = 'new' | 'ok' | 'prep' | 'ship' | 'done' | 'cancel';
+
+export interface OrderLine {
+  n: string;
+  u: string;
+  p: number;
+  q: number;
+  d: DeptKey;
+  /** رقم المنتج */
+  i: string;
+  /** المكان */
+  r: string;
+}
+
+export interface Customer {
+  name: string;
+  phone: string;
+  addr: string;
+  floor: string;
+  day: number;
+  slot: '' | 'am' | 'pm' | 'ev';
+  note: string;
+}
+
+export interface Order {
+  id: string;
+  shopId: string;
+  shopName: string;
+  items: OrderLine[];
+  fee: number;
+  total: number;
+  status: Status;
+  created: number;
+  hist: { s: Status; t: number }[];
+  cust: Customer | null;
+  rv: Record<string, number>;
+  /** ما طلع من هذا الجهاز */
+  local: boolean;
+}
+
+export interface Address {
+  n: string;
+  gov: string;
+  area: string;
+  st: string;
+  house: string;
+  mark: string;
+  floor: string;
+}
+
+export interface Account {
+  phone: string;
+  /** الرقم مأكد بكود */
+  ok: boolean;
+  name: string;
+  email: string;
+  phone2: string;
+  kind: string;
+  addrs: Address[];
+  /** حقول ثانية يستعملها الاستوديو، نحافظ عليها */
+  rest: Record<string, unknown>;
+}
+
+export interface Notice {
+  id: number;
+  kind: string;
+  ref: string;
+  title: string;
+  body: string;
+  read: boolean;
+  created_at: string;
+}

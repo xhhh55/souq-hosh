@@ -1,0 +1,183 @@
+// الكتالوج: محلات العرض، الأقسام بترتيب البناء، والصور والمقاسات
+import pieces from '@/data/pieces.json';
+import raw from '@/data/catalog.json';
+import { arr, asset, num, obj, str } from './base';
+import type { DeptKey, Item, Offer, Shop, SpaceKey } from './types';
+
+/** القطع اللي يكدر الاستوديو ينزّلها بالصورة */
+const PIECES = new Set<string>(pieces);
+export const canTry = (x: { im: string | null }): boolean => !!x.im && PIECES.has(x.im);
+export const DEPTS = raw.depts;
+export const SPACES = raw.spaces as Record<SpaceKey, { n: string; im: string[] }>;
+const COVER = raw.cover as Record<string, string>;
+const WH = raw.wh as unknown as Record<string, [number, number]>;
+const CM = raw.cm as Record<string, string>;
+export const isDept = (k: unknown): k is DeptKey => typeof k === 'string' && Object.hasOwn(DEPTS, k);
+export const isSpace = (k: unknown): k is SpaceKey => typeof k === 'string' && Object.hasOwn(SPACES, k);
+
+export interface Group {
+  k: string;
+  n: string;
+  /** جملة وحدة: شنو بيه */
+  t: string;
+  l: DeptKey[];
+  /** صور الغلاف */
+  c: string[];
+}
+
+/** الأقسام بنفس ترتيب شغل البيت: من الأساس لحد الأثاث */
+export const GROUPS: Group[] = [
+  { k: 'base', n: 'بناء وعزل', t: 'أسمنت، لبخ، عزل، جبس، وعدد الشغل', l: ['plaster', 'insul', 'gyps', 'tools'], c: ['cement', 'bitumen', 'toolbox'] },
+  {
+    k: 'surface',
+    n: 'أرضيات وجدران',
+    t: 'كاشي، مرمر، باركيه، صبغ، وتكسية',
+    l: ['tiles', 'marble', 'clad', 'paint'],
+    c: ['glaze', 'marble_carrara', 'paint_color'],
+  },
+  { k: 'water', n: 'صحيات وحمامات', t: 'بواري، خلاطات، مغاسل، وشاورات', l: ['plumb', 'bath'], c: ['vanity', 'faucet_brass', 'shower'] },
+  { k: 'power', n: 'كهرباء وإنارة', t: 'تأسيس، إنارة، طاقة شمسية، وأمان', l: ['elec', 'light', 'power', 'smart'], c: ['chand2', 'solar', 'cctv'] },
+  { k: 'open', n: 'أبواب ومطابخ', t: 'أبواب، شبابيك، خشب، ومطابخ', l: ['wood', 'alum', 'kitchen'], c: ['door2', 'kitchen', 'window'] },
+  { k: 'air', n: 'تبريد وأجهزة', t: 'سبالت، سخانات، وأجهزة المطبخ', l: ['cool', 'appl'], c: ['fridge', 'cooker', 'ac'] },
+  { k: 'home', n: 'أثاث وديكور', t: 'قنفات، غرف نوم، زوالي، وتحف', l: ['decor', 'textile', 'art', 'kids'], c: ['sofa4', 'arm4', 'rug2'] },
+  { k: 'yard', n: 'خارجي وحدائق', t: 'جلسات، مظلات، ونباتات', l: ['out', 'plants'], c: ['swing', 'palm', 'gset'] },
+  {
+    k: 'pro',
+    n: 'تجهيز مشاريع',
+    t: 'كافيه، محل، مكتب، صالون، ونادي',
+    l: ['cafe', 'shopfit', 'office', 'salon', 'gym'],
+    c: ['coffeebar', 'gondola', 'barber2'],
+  },
+];
+export const groupOf = (d: DeptKey): Group => GROUPS.find((g) => g.l.includes(d)) ?? GROUPS[0]!;
+
+const isIm = (k: unknown): k is string => typeof k === 'string' && Object.hasOwn(WH, k);
+
+/** كل محل ينقرا من القاعدة ينظّف حقل حقل قبل ما ينعرض */
+export function cleanShop(v: unknown, media: string): Shop | null {
+  const s = obj(v);
+  const id = str(s.id, 40);
+  if (!/^[\w-]{1,40}$/.test(id) || !s.name) return null;
+  const okPhoto = (p: unknown): string | null =>
+    typeof p === 'string' && media !== '' && p.startsWith(media) && /^shops\/[\w-]+\/[\w-]+$/.test(p.slice(media.length)) ? p : null;
+  return {
+    id,
+    name: str(s.name, 50),
+    area: str(s.area, 40),
+    phone: str(s.phone, 24),
+    hours: str(s.hours, 30),
+    fee: num(s.fee),
+    min: num(s.min),
+    created: num(s.created),
+    sample: false,
+    items: arr(s.items)
+      .map(obj)
+      .filter((x) => isDept(x.d))
+      .slice(0, 500)
+      .map((x, i): Item => {
+        const it: Item = {
+          id: str(x.id || `${id}p${i}`, 60),
+          n: str(x.n, 70),
+          d: x.d as DeptKey,
+          p: num(x.p),
+          u: str(x.u || 'قطعة', 14),
+          im: isIm(x.im) ? x.im : null,
+          ph: okPhoto(x.ph),
+        };
+        if (num(x.h) > 0) it.h = num(x.h, 1, 600);
+        if (x.st != null && x.st !== '') it.st = num(x.st);
+        if (num(x.rn) > 0) {
+          it.r = num(x.r, 0, 5);
+          it.rn = num(x.rn);
+        }
+        return it;
+      }),
+  };
+}
+
+export const SAMPLES: Shop[] = raw.shops.map((s) => ({
+  ...s,
+  created: 0,
+  sample: true,
+  items: (s.items as unknown as [string, DeptKey, number, string, string][]).map(([n, d, p, u, im], i) => ({ id: `${s.id}p${i}`, n, d, p, u, im, ph: null })),
+}));
+
+export interface Catalog {
+  shops: Shop[];
+  items: Offer[];
+  byId: Map<string, Offer>;
+  /** نفس المادة عند كل المحلات، من الأقل سعراً */
+  same: (x: Offer) => Offer[];
+}
+
+const nums = (n: string): string => (n.match(/\d+([./×]\d+)*/g) ?? []).join();
+const key = (x: Item): string => (x.im ? `${x.im}|${x.u}|${nums(x.n)}` : x.id);
+
+export function build(live: Shop[], hideSamples: boolean): Catalog {
+  const shops = [...[...live].sort((a, b) => b.created - a.created), ...(hideSamples ? [] : SAMPLES)];
+  const items: Offer[] = shops.flatMap((shop) => shop.items.map((x) => ({ ...x, shop })));
+  const groups = new Map<string, Offer[]>();
+  for (const x of items) {
+    const g = groups.get(key(x));
+    if (g) g.push(x);
+    else groups.set(key(x), [x]);
+  }
+  for (const g of groups.values()) g.sort((a, b) => a.p - b.p);
+  return { shops, items, byId: new Map(items.map((x) => [x.id, x])), same: (x) => groups.get(key(x)) ?? [x] };
+}
+
+/** قائمة بلا تكرار: كل مادة مرة وحدة وبأقل سعر */
+export function uniq(cat: Catalog, list: Offer[]): Offer[] {
+  const seen = new Set<string>();
+  return list.flatMap((x) => {
+    const best = cat.same(x)[0] ?? x;
+    if (seen.has(best.id)) return [];
+    seen.add(best.id);
+    return [best];
+  });
+}
+
+const DS: Partial<Record<SpaceKey, DeptKey[]>> = {
+  living: ['decor', 'wood', 'paint', 'textile', 'light'],
+  kitchen: ['kitchen'],
+  bath: ['plumb'],
+  garden: ['out'],
+  roof: ['out'],
+  facade: ['marble', 'alum'],
+  structure: ['plaster', 'insul', 'tools'],
+  cafe: ['cafe'],
+  rest: ['cafe'],
+  store: ['shopfit'],
+  office: ['office'],
+  salon: ['salon'],
+};
+export const inSpace = (x: Item, k: SpaceKey): boolean => (x.im ? SPACES[k].im.includes(x.im) : (DS[k] ?? []).includes(x.d));
+export function guessSpace(x: Item): SpaceKey {
+  const keys = Object.keys(SPACES) as SpaceKey[];
+  const near = keys.find((k) => ['structure', 'garden', 'bath', 'kitchen', 'facade'].includes(k) && inSpace(x, k) && !['decor', 'elec', 'wood'].includes(x.d));
+  return near ?? keys.find((k) => inSpace(x, k)) ?? 'living';
+}
+
+/* الصور: img/q كاملة، img/s نص الحجم للقوائم */
+export const photo = (x: { im: string | null; ph?: string | null }): string => x.ph ?? asset(`img/q/${x.im ?? 'cement'}.webp`);
+export const thumb = (x: { im: string | null; ph?: string | null }): string => x.ph ?? asset(`img/s/${x.im ?? 'cement'}.webp`);
+export const srcSet = (x: { im: string | null; ph?: string | null }): string | undefined => (x.ph ? undefined : `${thumb(x)} 1x, ${photo(x)} 2x`);
+export const dims = (im: string | null): [number, number] => (im && WH[im]) || [400, 400];
+export const cover = (d: DeptKey): string => COVER[d] ?? 'cement';
+/** ارتفاع القطعة بالسنتيمتر، والمواد اللي تنباع بالمتر أو الكيس ما الها ارتفاع */
+export function height(x: Item): number | null {
+  if (x.h) return x.h;
+  const t = x.im ? CM[x.im] : undefined;
+  return t && !t.endsWith('s') ? parseInt(t, 10) : null;
+}
+export const facade = (s: Shop): string => asset(`img/f/${s.sample ? s.id : 'new'}.webp`);
+/** أكثر قسمين بالمحل، حتى ينعرف شنو يبيع */
+export function shopKind(s: Shop): string {
+  const m = new Map<DeptKey, number>();
+  for (const x of s.items) m.set(x.d, (m.get(x.d) ?? 0) + 1);
+  return [...m]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([d]) => DEPTS[d])
+    .join('، ');
+}

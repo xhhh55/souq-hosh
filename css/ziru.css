@@ -1,0 +1,34 @@
+/* الاستوديو بهوية زيرو: أسود وأبيض، والأصفر تعبئة بس وعليه أسود. الحروف والزوايا مثل باقي المول */
+@font-face{font-family:Markazi;font-weight:400 700;font-display:swap;src:url(../font/markazi-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Markazi;font-weight:400 700;font-display:swap;src:url(../font/markazi-latin.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2013-2026,U+2212}
+:root{--k:#0b0b0b;--y:#fff000;--night:#0b0b0b;--marble:#fff;--ink:#0b0b0b;--mut:#55555a;--dust:#f1f1f1;--floor:#e4e4e4;--hair:#d9d9d9;--act:#0b0b0b!important;--act2:#0b0b0b;--tint:#f1f1f1!important;--fr:Markazi,Plex,Tahoma,serif;--pill:0px;--r1:0px;--r2:0px;--r3:0px;--top:72px}
+body{background:#fff}h1,h2{font-weight:600}
+/* الشريط: نفس شريط المول */
+.ztop{position:fixed;z-index:15;inset:0 0 auto;height:72px;display:flex;align-items:center;gap:28px;padding-inline:clamp(16px,3.4vw,64px);background:var(--k);color:#fff}
+.ztop a{color:inherit;text-decoration:none}.zbrand{display:flex;align-items:center;gap:14px;min-height:48px;direction:ltr}.zmark{height:40px;width:auto;fill:var(--y)}.zword{height:19px;width:auto;fill:currentColor}
+.znav{display:flex;gap:4px;margin-inline:auto}.znav a{display:flex;align-items:center;min-height:48px;padding-inline:14px;font-size:17px;font-weight:500;box-shadow:inset 0 0 0 var(--y);transition:box-shadow .2s}.znav [aria-current]{background:var(--y);color:var(--k)}
+.zacts{display:flex;gap:2px}.zacts a{position:relative;display:flex;align-items:center;gap:8px;min-width:46px;min-height:48px;justify-content:center;padding-inline:8px;font-size:17px}.zic{width:23px;height:23px;fill:currentColor;flex:none}
+.zacts b,.zdock b{position:absolute;top:3px;inset-inline-end:2px;min-width:21px;height:21px;padding-inline:5px;display:grid;place-items:center;background:var(--y);color:var(--k);font-size:15px;line-height:1;font-weight:700}:is(.zacts,.zdock) b[hidden]{display:none}
+@media(hover:hover){.znav a:not([aria-current]):hover,.zacts a:hover{color:var(--y)}}
+:is(.ztop,.zfoot,.zdock) a:focus-visible{outline:3px solid var(--y);outline-offset:-3px}
+.zfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 40px;padding:46px clamp(16px,3.4vw,64px);background:var(--k);color:#fff}.zfoot .zword{height:30px}.zfoot nav{display:flex;flex-wrap:wrap;gap:4px 22px}.zfoot a{color:#fff;text-decoration:none;min-height:46px;display:flex;align-items:center;font-size:17px}@media(hover:hover){.zfoot a:hover{color:var(--y)}}
+.zdock{display:none}
+html[data-studio] :is(.ztop,.zfoot,.zdock){display:none}
+/* المدخل */
+.s0 .cmp h1{font-weight:600;letter-spacing:0;max-width:46%}.s0 .cmp i{border-radius:0;background:var(--y);color:var(--k)}
+.btn{border-radius:0;font-weight:700}.btn:not(.lt,.gh2,.gh,.ln){background:var(--k);color:#fff}.s0a .btn:not(.lt){background:var(--y);color:var(--k)}
+@media(hover:hover){.btn:not(.lt,.gh2,.gh,.ln):hover:not(:disabled){background:var(--y);color:var(--k)}.s0a .btn:hover:not(:disabled){background:var(--k)!important;color:#fff!important}}
+/* الغرف الجاهزة: أبواب ZIRU، عگد أسود مو طابوق */
+.rms.walk{background:none!important;padding:0 var(--px)!important;gap:14px!important}.rms a{border-radius:0;overflow:visible!important;background:none!important;-webkit-mask:none!important;mask:none!important}
+.rms a::before,.rms a::after{content:none!important}.rms img{border-radius:999px 999px 0 0;-webkit-mask:none!important;mask:none!important;clip-path:none!important}
+.rms b{position:static!important;display:block;color:var(--k)!important;mix-blend-mode:normal!important;font-size:30px!important;font-weight:600!important;padding:12px 0 0;text-align:center!important}
+/* المحرر */
+.ib{border-radius:0}.tabs i,.cx0>i .ic{border-radius:0!important}.tabs [aria-selected=true] i{background:var(--y);color:var(--k)}
+.emz [aria-pressed=true]{background:var(--k);color:#fff}.sbar .btn{background:var(--y)!important;color:var(--k)!important}
+.hands button::before{background:var(--y);outline-color:var(--k)}#toast{border-radius:0!important}
+@media(max-width:1160px){.znav{display:none}.zacts{margin-inline-start:auto}}
+@media(max-width:1000px){:root{--top:62px}.ztop{height:62px;gap:10px;padding-inline:14px 6px}.zmark{height:34px}.zword{height:16px}.zme span{display:none}
+.zdock{position:fixed;z-index:15;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--k);color:#fff;padding-bottom:env(safe-area-inset-bottom)}.zdock a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:62px;color:inherit;text-decoration:none;font-size:15px;font-weight:500}.zdock [aria-current]{background:var(--y);color:var(--k)}.zdock b{top:5px;inset-inline-end:calc(50% - 24px)}
+.zfoot{padding-bottom:100px}.pn{border-radius:0!important}.s0 .cmp h1{max-width:52%;font-size:11.4vw!important;line-height:1.1!important}.s0 .cmp{height:calc(100svh - 190px)!important}}
+/* المول صفحاته بلا انتقال متصفح، فلا نطلبه من هنا */
+@view-transition{navigation:none}

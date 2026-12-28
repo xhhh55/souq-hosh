@@ -13,11 +13,14 @@ const scene = (k: string): { src: string; tall: string } => ({ src: asset(`img/c
 export const HOUSE_ADS: Ad[] = [
   {
     id: 'zero',
-    kind: 'image',
+    kind: 'video',
     title: 'بيتك كامل، من\u00a0مكان\u00a0واحد',
     href: '/market/',
     cta: 'افتح السوق',
-    ...scene('zero'),
+    src: asset('vid/sun-w.mp4'),
+    tallSrc: asset('vid/sun-t.mp4'),
+    poster: scene('zero').src,
+    tall: scene('zero').tall,
     ink: 'k',
     pieces: [],
   },

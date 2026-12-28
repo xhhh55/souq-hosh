@@ -3,4 +3,4 @@
 :HL["/souq-hosh/_next/static/media/fus_la-s.p.1vsglry7qe239.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"calculator","h":96,"c":"$Q2"}]]
-0:{"b":"ttJW48YsEEmO-phPp8LHz","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"Ro8YGNHjjbElt3eBsKeiw","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

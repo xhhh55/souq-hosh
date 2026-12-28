@@ -41,7 +41,7 @@ precision highp float;precision highp sampler2DArray;
 in vec2 uv;out vec4 o;
 uniform vec3 P;uniform mat3 M;uniform vec2 F;uniform float C;
 uniform sampler2D A,B;uniform vec3 PA,PB;uniform float K;
-uniform sampler2DArray W,S,D;uniform float L[${SLOTS}],G[${SLOTS}];uniform float HOT,LIT,PX;
+uniform sampler2DArray W,S,D;uniform float L[${SLOTS}],G[${SLOTS}];uniform float HOT,LIT,PX,GO;
 const float PI=3.14159265;
 // أول شي يصدمه النظر: أرضية، جدار، ممر فوگ، لو القبو
 float side(vec3 p,vec3 d){
@@ -104,10 +104,33 @@ vec3 fronts(vec3 p,vec3 d){
   float k=max(max(max(bar(abs(w.x),2.015,9.),bar(w.y,-1.,.09)),max(bar(w.y,3.85,9.),bar(w.y,2.86,2.96))),max(bar(w.x,-1.05,-.965),bar(w.x,1.0075,1.0925)*step(w.y,2.9)));
   return mix(c,vec3(.045),k);
 }
+// النخل والمصاطب يم الأعمدة: كل عمود زوجي نخلة بحوضها، والفردي مصطبة
+float thing(vec3 p,vec3 d,float s,float e){
+  float t=1e5;vec3 m=1./(d+vec3(1e-6));
+  for(int i=0;i<7;i++){
+    bool palm=(i&1)==0;vec3 at=vec3(s*(palm?5.75:5.65),8.6+5.*float(i),0.),h=palm?vec3(.62,.62,.5):vec3(.3,1.,.46);
+    vec3 a=(at-vec3(h.xy+e,.01)-p)*m,b=(at+vec3(h.xy+e,h.z+e*.5)-p)*m,lo=min(a,b),hi=max(a,b);
+    float n=max(max(lo.x,lo.y),lo.z);if(n<min(min(hi.x,hi.y),hi.z)&&n>1e-3)t=min(t,n);
+    if(palm){
+      vec2 q=p.xy-at.xy;float r=.3+e,A=dot(d.xy,d.xy),H=dot(q,d.xy),D=H*H-A*(dot(q,q)-r*r);
+      if(D>0.){float k=(-H-sqrt(D))/A,z=p.z+k*d.z;if(k>1e-3&&z>.4&&z<6.3)t=min(t,k);}
+    }
+  }
+  return t;
+}
 void main(){
-  vec3 d=M*vec3(uv.x*F.x,1.,(uv.y-C)*F.y);vec3 x=P+d*hit(P,d);
-  vec3 f=fronts(P,d);vec4 a=pano(A,PA,x);vec3 c=a.rgb+f*(1.-a.a);
-  if(K>0.){vec4 b=pano(B,PB,x);c=mix(c,b.rgb+f*(1.-b.a),K);}
+  vec3 d=M*vec3(uv.x*F.x,1.,(uv.y-C)*F.y);float t=hit(P,d),k=K;
+  vec3 f=fronts(P,d);
+  if(GO>0.){
+    // وهو يمشي: القطعة اللي گدام تنرسم بمكانها، واللي وراها تنوخذ من الصورة اللي تشوفها
+    float s=d.x<0.?-1.:1.;t=min(t,thing(P,d,s,0.));vec3 x=P+d*t;
+    if(K>0.&&abs(x.x)>2.){
+      bool a=thing(PA,x-PA,s,.07)<.97,b=thing(PB,x-PB,s,.07)<.97;
+      if(a&&!b)k=1.;if(b&&!a)k=0.;
+    }
+  }
+  vec3 x=P+d*t;vec4 a=pano(A,PA,x);vec3 c=a.rgb+f*(1.-a.a);
+  if(k>0.){vec4 b=pano(B,PB,x);c=mix(c,b.rgb+f*(1.-b.a),k);}
   o=vec4(c,1.);
 }`;
 
@@ -159,7 +182,7 @@ export interface WalkEvents {
   ready: () => void;
   fail: () => void;
   /** وين واگف ووين يباوع، بس إذا تغيّرت المحطة أو الواجهة اللي گدامه */
-  at: (node: number, facing: number | null) => void;
+  at: (node: number, facing: number | null, back: boolean) => void;
   hover: (slot: number | null) => void;
   pick: (hit: Hit) => void;
   busy: (on: boolean) => void;
@@ -242,7 +265,7 @@ export class Walker {
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
     gl.useProgram(p);
-    for (const n of ['P', 'M', 'F', 'C', 'A', 'B', 'PA', 'PB', 'K', 'W', 'S', 'D', 'L', 'G', 'HOT', 'LIT', 'PX']) this.u[n] = gl.getUniformLocation(p, n);
+    for (const n of ['P', 'M', 'F', 'C', 'A', 'B', 'PA', 'PB', 'K', 'W', 'S', 'D', 'L', 'G', 'HOT', 'LIT', 'PX', 'GO']) this.u[n] = gl.getUniformLocation(p, n);
     gl.uniform1i(this.u.A!, 0);
     gl.uniform1i(this.u.B!, 1);
     gl.uniform1i(this.u.W!, 2);
@@ -540,6 +563,8 @@ export class Walker {
   }
   /** واگف گدامه ويباوع عليه؟ */
   facing(i: number): boolean {
+    /* ضغطة ثانية على نفس المحل وهو بعده رايح عليه: يعني يريد يدخل */
+    if (this.aim === i) return true;
     return this.node === slotNode(i) && cast(this.eye(), this.dir(0, this.c)).slot === i;
   }
   setHot(i: number | null): void {
@@ -556,6 +581,8 @@ export class Walker {
   private want = 0;
   /** المحل اللي رايح عليه: وهو يلتفت ما تطلع بطاقات اللي بالطريق */
   private aim: number | null = null;
+  /** وجهه للباب، فاليمين صار يسار */
+  private back = false;
   /** يقرب للزجاج. يرجع لما يوصل */
   enter(i: number): Promise<void> {
     this.face(i);
@@ -644,10 +671,11 @@ export class Walker {
     const slot = [0, 0.14, -0.14].map((x) => cast(e, this.dir(x, this.c)).slot).find((s) => s !== null) ?? null;
     const there = this.aim === null || slot === this.aim;
     const f = there && slot !== null && Math.abs(Math.sin(this.yaw)) > 0.55 ? slot : null;
-    const k = `${n}|${f}`;
+    this.back = Math.cos(this.yaw) < (this.back ? 0.2 : -0.2);
+    const k = `${n}|${f}|${this.back}`;
     if (k === this.seen) return;
     this.seen = k;
-    this.on.at(n, f);
+    this.on.at(n, f, this.back);
   }
   private fov(): [number, number] {
     const a = this.cv.width / this.cv.height;
@@ -695,6 +723,7 @@ export class Walker {
     gl.uniform3f(this.u.PA!, 0, nodeY(A), EYE);
     gl.uniform3f(this.u.PB!, 0, nodeY(B), EYE);
     gl.uniform1f(this.u.K!, k * k * (3 - 2 * k));
+    gl.uniform1f(this.u.GO!, k > 0 || this.e > 0.002 ? 1 : 0);
     gl.uniform1f(this.u.HOT!, this.hot);
     gl.uniform1f(this.u.LIT!, this.lit);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -796,9 +825,11 @@ export class Walker {
       { passive: false, signal: this.abort.signal },
     );
   }
-  /** خطوة لگدام أو لورا حسب وين يباوع */
+  /** خطوة لگدام أو لورا حسب وين يباوع، ونظره يتعدّل على الممشى */
   step(d: 1 | -1): void {
-    this.goto(this.node + d * (Math.cos(this.yaw) >= -0.2 ? 1 : -1));
+    const n = this.node + d * (this.back ? -1 : 1);
+    this.look(this.back ? Math.PI : 0);
+    this.goto(n);
   }
   dispose(): void {
     this.dead = true;
@@ -810,6 +841,8 @@ export class Walker {
     this.gl.deleteTexture(this.rooms);
     this.gl.deleteTexture(this.signs);
     this.gl.deleteTexture(this.wares);
-    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
+    /* الذاكرة ترجع للجهاز حالاً، بس إذا الصفحة فعلاً انسدت */
+    const { cv, gl } = this;
+    setTimeout(() => cv.isConnected || gl.getExtension('WEBGL_lose_context')?.loseContext());
   }
 }

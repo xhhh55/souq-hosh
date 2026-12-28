@@ -108,10 +108,14 @@ const last = (): Spot | null => {
   }
 };
 
+/** كل رابط محل يفتح الصالة من جديد عند بابه */
 export function Walk() {
+  const want = useSearchParams().get('at');
+  return <Hall key={want ?? ''} want={want} />;
+}
+function Hall({ want }: { want: string | null }) {
   const { cat, mode } = useMall();
   const router = useRouter();
-  const want = useSearchParams().get('at');
   const l = useMemo(() => places(cat, typeof window !== 'undefined' && matchMedia('(max-width: 900px)').matches), [cat]);
   const now = useRef(l);
   now.current = l;
@@ -121,9 +125,12 @@ export function Walk() {
   const [p, setP] = useState(0);
   const [at, setAt] = useState(0);
   const [face, setFace] = useState<number | null>(null);
+  const [back, setBack] = useState(false);
   const [busy, setBusy] = useState(false);
   const [list, setList] = useState(false);
   const [used, setUsed] = useState(false);
+  const touched = useRef(false);
+  touched.current = used;
   const going = useRef(false);
   /** محل مطلوب من الرابط وبعده ما وصل من القاعدة */
   const due = useRef(false);
@@ -153,6 +160,7 @@ export function Walk() {
     const aim = want ? now.current.findIndex((x) => x.shop?.id === want) : (back?.face ?? -1);
     due.current = !!want && aim < 0;
     let hover: number | null = null;
+    let first = 0;
     let k: Walker;
     try {
       k = new Walker(
@@ -163,12 +171,13 @@ export function Walk() {
           ready: () => {
             setSt('in');
             if (aim >= 0) k.face(aim);
-            else if (!still() && !back) setTimeout(() => k.goto(1), 500);
+            else if (!still() && !back) first = window.setTimeout(() => touched.current || k.goto(1), 500);
           },
           fail: () => setSt('bad'),
-          at: (n, f) => {
+          at: (n, f, b) => {
             setAt(n);
             setFace(f);
+            setBack(b);
             k.setHot(hover ?? f);
           },
           hover: (s) => {
@@ -218,6 +227,7 @@ export function Walk() {
     router.prefetch('/store/');
     return () => {
       removeEventListener('keydown', key);
+      clearTimeout(first);
       w.current = null;
       k.dispose();
     };
@@ -262,8 +272,10 @@ export function Walk() {
       </section>
     );
   const f = face === null ? null : l[face];
-  const right = l[PER + at];
-  const left = l[at];
+  const ends = [at === NODES - 1, at === 0];
+  const [ri, li] = back ? [at, PER + at] : [PER + at, at];
+  const right = l[ri];
+  const left = l[li];
   return (
     <section className="walk" data-st={st} aria-label="صالة المول">
       <h1 className="vh">امشي بالمول</h1>
@@ -288,26 +300,26 @@ export function Walk() {
       {busy ? <p className="busy">تنفتح باقي الصالة…</p> : null}
       <div className="hud" ref={hud} inert={st !== 'in' || undefined}>
         {f && face !== null ? (
-          <Facing key={face} f={f} enter={() => enter(face)} back={() => act((k) => k.look(0))} />
+          <Facing key={face} f={f} enter={() => enter(face)} back={() => act((k) => k.look(back ? Math.PI : 0))} />
         ) : (
           <>
             {st === 'in' && !used ? <p className="hint">اسحب حتى تتلفّت، واضغط على أي محل</p> : null}
             {right ? (
-              <button type="button" className="to" onClick={() => act((k) => k.face(PER + at))}>
+              <button type="button" className="to" onClick={() => act((k) => k.face(ri))}>
                 <small>على يمينك</small>
                 <b>{right.label}</b>
               </button>
             ) : null}
             <div className="legs">
-              <button type="button" className="fwd" aria-label="امشي لگدام" disabled={at === NODES - 1} onClick={() => act((k) => (k.look(0), k.goto(k.node + 1)))}>
+              <button type="button" className="fwd" aria-label="امشي لگدام" disabled={ends[back ? 1 : 0]} onClick={() => act((k) => k.step(1))}>
                 <Icon n="next" />
               </button>
-              <button type="button" className="bwd" aria-label="ارجع لورا" disabled={at === 0} onClick={() => act((k) => k.goto(k.node - 1))}>
+              <button type="button" className="bwd" aria-label="ارجع لورا" disabled={ends[back ? 0 : 1]} onClick={() => act((k) => k.step(-1))}>
                 <Icon n="next" />
               </button>
             </div>
             {left ? (
-              <button type="button" className="to" onClick={() => act((k) => k.face(at))}>
+              <button type="button" className="to" onClick={() => act((k) => k.face(li))}>
                 <small>على يسارك</small>
                 <b>{left.label}</b>
               </button>

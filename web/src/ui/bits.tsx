@@ -30,8 +30,8 @@ export function Fav({ id, name }: { id: string; name: string }) {
 }
 
 export function Card({ x }: { x: Offer }) {
-  useMall();
-  const n = inCart(x.id);
+  const { home } = useMall();
+  const n = inCart(x.id, home);
   return (
     <article className="card">
       <Link className={x.ph ? 'shot ph' : 'shot'} href={`/product/?id=${x.id}`} tabIndex={-1} aria-hidden="true">

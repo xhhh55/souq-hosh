@@ -23,7 +23,11 @@ interface State {
 }
 
 const H0 = (): Home => ({ name: 'سلتي', wall: 'brick', spaces: [] });
-const S: State = { mode: 'wait', cat: build([], false), ads: HOUSE_ADS, home: H0(), fav: new Set(), acct: null, guest: false, orders: {}, my: [], notes: [] };
+const cat0 = build([], false);
+const blank = (): State => ({ mode: 'wait', cat: cat0, ads: HOUSE_ADS, home: H0(), fav: new Set(), acct: null, guest: false, orders: {}, my: [], notes: [] });
+const S = blank();
+/** نفس اللي انكتب بالصفحة وقت البناء. أي جزء يصحى متأخر يبدي منه، وبعدها ياخذ بيانات الزبون */
+const S0: Readonly<State> = blank();
 
 let version = 0;
 const subs = new Set<() => void>();
@@ -37,12 +41,12 @@ const subscribe = (f: () => void): (() => void) => {
 };
 /** أي تغيير بالحالة يعيد رسم اللي يستعملها */
 export function useMall(): Readonly<State> {
-  useSyncExternalStore(
+  const v = useSyncExternalStore(
     subscribe,
     () => version,
     () => 0,
   );
-  return S;
+  return v ? S : S0;
 }
 export const mall = (): Readonly<State> => S;
 
@@ -239,11 +243,11 @@ export interface Line {
   q: number;
   s: Space;
 }
-export const lines = (): Line[] =>
-  S.home.spaces
+export const lines = (home: Home = S.home): Line[] =>
+  home.spaces
     .filter((s) => !s.off)
     .flatMap((s) => Object.entries(s.items).flatMap(([id, q]) => (S.cat.byId.has(id) ? [{ x: S.cat.byId.get(id)!, q, s }] : [])));
-export const inCart = (id: string): number => S.home.spaces.reduce((a, s) => a + (s.items[id] ?? 0), 0);
+export const inCart = (id: string, home: Home = S.home): number => home.spaces.reduce((a, s) => a + (s.items[id] ?? 0), 0);
 export interface Basket {
   shop: Shop;
   l: Line[];
@@ -558,6 +562,7 @@ export async function rate(o: Order, product: string, stars: number, text: strin
   S.orders[o.id] = { ...o, rv: { ...S.orders[o.id]?.rv, [product]: stars } };
   emit();
 }
+export const reviews = async (product: string): Promise<Awaited<ReturnType<Live['reviews']>>> => (await ready).reviews(product);
 async function pullOrders(): Promise<void> {
   if (!live?.known) return;
   const l = (await live.mine()).map(cleanOrder).filter((o): o is Order => !!o);

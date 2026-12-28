@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { asset, fmt, nShops } from '@/lib/base';
 import { canTry, DEPTS, facade, groupOf, height, SPACES, uniq } from '@/lib/catalog';
-import { add, useMall } from '@/lib/engine';
+import { add, reviews, useMall } from '@/lib/engine';
 import { TIPS } from '@/lib/tips';
 import type { SpaceKey } from '@/lib/types';
 import { Back, Empty, Fav, Grid, Pic, Price, Stepper } from './bits';
@@ -31,11 +31,7 @@ function Reviews({ id }: { id: string }) {
   const [l, setL] = useState<Review[]>([]);
   useEffect(() => {
     let on = true;
-    void import('@/lib/live').then(async ({ Live }) => {
-      const v = await Live.open();
-      const r = await v.reviews(id);
-      if (on) setL(r);
-    }, console.warn);
+    reviews(id).then((r) => on && setL(r), console.warn);
     return () => {
       on = false;
     };

@@ -44,7 +44,7 @@ function ToastBar() {
 }
 
 function Header({ path }: { path: string }) {
-  const { acct, notes } = useMall();
+  const { acct, notes, home } = useMall();
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [path]);
   useEffect(() => {
@@ -55,7 +55,7 @@ function Header({ path }: { path: string }) {
     addEventListener('keydown', esc);
     return () => removeEventListener('keydown', esc);
   }, [menu]);
-  const n = lines().length;
+  const n = lines(home).length;
   const link = ([h, t]: [string, string]) => (
     <Link key={h} href={h} aria-current={path === h ? 'page' : undefined}>
       {t}
@@ -121,8 +121,8 @@ const DOCK: [string, string, IconName][] = [
   ['/account/', 'حسابي', 'me'],
 ];
 function Dock({ path }: { path: string }) {
-  useMall();
-  const n = lines().length;
+  const { home } = useMall();
+  const n = lines(home).length;
   return (
     <nav className="dock" aria-label="تنقل سريع">
       {DOCK.map(([h, t, i]) => {

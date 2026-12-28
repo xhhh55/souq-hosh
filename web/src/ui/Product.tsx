@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useAbout } from '@/lib/about';
 import { asset, fmt, nShops } from '@/lib/base';
 import { canTry, DEPTS, facade, groupOf, height, place, SPACES, tall, uniq } from '@/lib/catalog';
 import { add, inCart, reviews, useMall } from '@/lib/engine';
@@ -54,21 +55,6 @@ function Reviews({ id }: { id: string }) {
   );
 }
 
-type About = Record<string, [string, string[]]>;
-let book: About | null = null;
-/** الأوصاف تنزل بصفحة المنتج بس، حتى ما تثقّل باقي المول */
-function useAbout(im: string | null): [string, string[]] | null {
-  const [b, setB] = useState(book);
-  useEffect(() => {
-    if (!book)
-      import('@/data/about.json').then((m) => {
-        book = m.default as unknown as About;
-        setB(book);
-      }, console.warn);
-  }, []);
-  return (im && b?.[im]) || null;
-}
-
 export function Product() {
   const id = useSearchParams().get('id') ?? '';
   const { cat, home, mode } = useMall();
@@ -76,6 +62,7 @@ export function Product() {
   const [n, setN] = useState(1);
   /* محل حاط صورته الخاصة: وصف صورتنا ما ينطبق على بضاعته */
   const about = useAbout(x?.ph ? null : (x?.im ?? null));
+  const say = x?.ab ?? about?.[0];
   useEffect(() => setN(1), [id]);
   if (!x) return mode === 'wait' && id ? <p className="load">يفتح…</p> : <Empty title="ما لكينا هذي المادة" text="يمكن المحل شالها. دوّر على بديل بالسوق." />;
   const others = cat.same(x).filter((y) => y.id !== x.id);
@@ -122,7 +109,7 @@ export function Product() {
           <Fav id={x.id} name={x.n} />
           <Price n={x.p} u={x.u} tag />
           {best > x.p ? <p className="less">أقل سعر بين {nShops(others.length + 1)} بالمول</p> : null}
-          {about ? <p className="lead">{about[0]}</p> : null}
+          {say ? <p className="lead">{say}</p> : null}
           {x.st !== undefined ? <p className="left">{x.st === 0 ? 'خلصت من المحل' : `باقي ${fmt(x.st)} ${x.u}`}</p> : null}
           <div className="buy">
             <div className="qrow">

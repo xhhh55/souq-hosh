@@ -396,7 +396,7 @@ h1.fl{display:flex;align-items:center;gap:16px}
 .pinfo .tkt{padding:8px 20px 10px 48px;font-size:22px;clip-path:polygon(30px 0,100% 0,100% 100%,0 100%)}
 .pinfo .tkt b{font-size:46px;line-height:1.05}
 .less{font-weight:700;margin-block-start:-8px}
-.lead{font-size:var(--md);line-height:1.45;max-inline-size:36ch}
+.lead{white-space:pre-line;font-size:var(--md);line-height:1.45;max-inline-size:36ch}
 .left{font-weight:700}
 .buy{display:grid;gap:14px;inline-size:100%;padding-block:20px;border-block:2px solid var(--k)}
 .qrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -587,7 +587,20 @@ summary{min-block-size:46px;display:flex;align-items:center;cursor:pointer;font-
 .track3 button{min-block-size:56px;font-weight:700;padding-inline:20px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%)}
 .track3 [aria-selected=true]{background:var(--k);color:var(--y)}
 .desk .chips{margin-block-end:20px}
+.track3 b{display:inline-block;min-inline-size:28px;margin-inline-start:8px;padding-inline:7px;background:var(--y);color:var(--k);line-height:28px}
+.stock .bar{position:sticky;inset-block-start:var(--top);z-index:3;padding-block:12px;background:var(--w)}
 .stock .bar label{flex:1;max-inline-size:360px}
+.tell{display:flex;align-items:center;min-block-size:44px;font-weight:500;font-size:var(--sm);text-decoration:underline;text-decoration-color:var(--l);text-decoration-thickness:2px;text-underline-offset:6px}
+.tell:hover,.tell[aria-expanded=true]{text-decoration-color:var(--k)}
+.say2 td{padding:0 0 22px;border:0}
+.tellbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;padding:20px 22px;background:var(--s);border-block-end:8px solid var(--k);text-align:start}
+.tellbox>label,.tellbox>div,.tellbox>p{grid-column:1/-1}
+.tellbox>label{font-weight:700}
+.tellbox textarea{margin-block-start:8px;line-height:1.5;resize:vertical}
+.tellbox>small{color:var(--m)}
+.tellbox>div{display:grid;justify-items:start;gap:14px;padding-block-start:12px;border-block-start:1px solid var(--l)}
+.tellbox>div b{display:block}
+.tellbox>p{color:var(--m)}
 .stock td input{max-inline-size:150px;text-align:end}
 .stock [data-low] td:last-child input{border-color:var(--bad);background:#fdeceb}
 .figs{display:grid;grid-template-columns:repeat(3,1fr);margin-block-end:36px;border:2px solid var(--k)}

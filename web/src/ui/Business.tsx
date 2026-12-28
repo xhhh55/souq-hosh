@@ -1,7 +1,9 @@
 'use client';
-// حساب المحل: الطلبات، المخزون والأسعار، والمبيعات. كل محل يشوف طلباته بس (الخادم يمنع غيرها)
+// حساب المحل: الطلبات، البضاعة (سعر ومخزون ووصف)، والمبيعات. كل محل يشوف طلباته بس (الخادم يمنع غيرها)
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useAbout } from '@/lib/about';
 import { arr, cnt, digits, fmt, latin, num, obj, showPhone, str, when } from '@/lib/base';
+import { ABOUT_MAX } from '@/lib/catalog';
 import { cleanOrder, STAGES, toast } from '@/lib/engine';
 import type { Trade } from '@/lib/live';
 import type { Order, Status } from '@/lib/types';
@@ -19,6 +21,10 @@ interface Good {
   u: string;
   p: string;
   st: string;
+  /** وصف المحل للمادة */
+  ab: string;
+  /** صورة السوق، إذا المادة بلا صورة خاصة */
+  im: string | null;
 }
 
 function Login({ done }: { done: (t: Trade) => void }) {
@@ -175,24 +181,71 @@ function printBill(o: Order): void {
   print();
 }
 
+/** وصف المادة: يكتبه المحل، أو ياخذ وصف السوق ويعدّل عليه */
+function Tell({ x, set }: { x: Good; set: (ab: string) => void }) {
+  const mall = useAbout(x.im)?.[0];
+  return (
+    <div className="tellbox">
+      <label>
+        وصف {x.n}
+        <textarea rows={4} maxLength={ABOUT_MAX} autoFocus placeholder="شنو الخامة؟ وين تنفع؟ وشنو يعرف الزبون قبل ما يشتري؟" value={x.ab} onChange={(e) => set(e.target.value)} />
+      </label>
+      <small>
+        {fmt(x.ab.length)} من {fmt(ABOUT_MAX)} حرف
+      </small>
+      {x.ab.trim() ? null : mall ? (
+        <div>
+          <p>
+            <b>هسه الزبون يشوف وصف السوق</b>
+            {mall}
+          </p>
+          <button type="button" className="btn" onClick={() => set(mall)}>
+            انسخه وعدّل عليه
+          </button>
+        </div>
+      ) : (
+        <p>هسه ماكو وصف لهذي المادة عند الزبون.</p>
+      )}
+    </div>
+  );
+}
+
 function Stock({ t, row, reload }: { t: Trade; row: Record<string, unknown>; reload: () => Promise<void> }) {
   const base = useMemo(() => arr(row.items).map(obj), [row]);
-  const first = useMemo<Good[]>(() => base.map((x) => ({ id: str(x.id, 60), n: str(x.n, 70), u: str(x.u, 14), p: String(num(x.p)), st: x.st == null ? '' : String(num(x.st)) })), [base]);
+  const first = useMemo<Good[]>(() => base.map((x) => ({ id: str(x.id, 60), n: str(x.n, 70), u: str(x.u, 14), p: String(num(x.p)), st: x.st == null ? '' : String(num(x.st)), ab: str(x.ab, ABOUT_MAX), im: x.ph ? null : str(x.im, 30) || null })), [base]);
   const [l, setL] = useState(first);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => setL(first), [first]);
-  const changed = l.filter((x, i) => x.p !== first[i]?.p || x.st !== first[i]?.st).length;
+  const [open, setOpen] = useState<string | null>(null);
+  const [bare, setBare] = useState(false);
+  const touched = (x: Good, i: number): boolean => x.p !== first[i]?.p || x.st !== first[i]?.st || x.ab.trim() !== first[i]?.ab;
+  const changed = l.filter(touched).length;
+  const blank = first.filter((x) => !x.ab).length;
+  /* كلام مكتوب وبعده ما انحفظ: المتصفح يسأل قبل ما تنسد الصفحة */
+  useEffect(() => {
+    if (!changed) return;
+    const ask = (e: BeforeUnloadEvent): void => e.preventDefault();
+    addEventListener('beforeunload', ask);
+    return () => removeEventListener('beforeunload', ask);
+  }, [changed]);
   const edit = (id: string, k: 'p' | 'st', v: string): void => setL(l.map((x) => (x.id === id ? { ...x, [k]: latin(v).replace(/[^\d.]/g, '').slice(0, 10) } : x)));
+  const tell = (id: string, ab: string): void => setL(l.map((x) => (x.id === id ? { ...x, ab } : x)));
   const save = async (): Promise<void> => {
     if (l.some((x) => !(Number(x.p) > 0))) return toast('كل مادة لازم إلها سعر');
     setBusy(true);
     /* كل المواد تنرسل كاملة، والمخزون القديم وياها حتى ما ينكتب فوگ طلب وصل هسه */
-    const items = base.map((x, i) => ({ ...x, p: Number(l[i]!.p), st0: x.st ?? null, st: l[i]!.st === '' ? null : Number(l[i]!.st) }));
+    /* والوصف ينرسل بس إذا تغيّر، حتى ما يرجّع كلام قديم فوگ تعديل من جهاز ثاني */
+    const items = base.map(({ ab: _, ...x }, i) => {
+      const g = l[i]!;
+      const say = g.ab.trim();
+      return { ...x, p: Number(g.p), st0: x.st ?? null, st: g.st === '' ? null : Number(g.st), ...(say === first[i]!.ab ? {} : { ab: say }) };
+    });
     try {
       await t.saveShop({ ...row, items });
       await reload();
-      toast('انحفظت الأسعار والمخزون');
+      setOpen(null);
+      toast('انحفظت التعديلات');
     } catch (e) {
       console.warn(e);
       toast('ما انحفظت، جرّب مرة ثانية');
@@ -210,6 +263,13 @@ function Stock({ t, row, reload }: { t: Trade; row: Record<string, unknown>; rel
           {busy ? 'يحفظ…' : changed ? `احفظ ${cnt(changed, 'تعديل واحد', 'تعديلين', 'تعديلات', 'تعديل')}` : 'كلها محفوظة'}
         </button>
       </div>
+      {blank ? (
+        <div className="chips">
+          <button type="button" aria-pressed={bare} onClick={() => setBare(!bare)}>
+            {cnt(blank, 'مادة وحدة بلا وصف منك', 'مادتين بلا وصف منك', 'مواد بلا وصف منك', 'مادة بلا وصف منك')}
+          </button>
+        </div>
+      ) : null}
       <table>
         <thead>
           <tr>
@@ -218,13 +278,15 @@ function Stock({ t, row, reload }: { t: Trade; row: Record<string, unknown>; rel
             <th scope="col">الباقي</th>
           </tr>
         </thead>
-        <tbody>
-          {l
-            .filter((x) => x.n.includes(q.trim()))
-            .map((x) => (
-              <tr key={x.id} data-low={x.st !== '' && Number(x.st) <= 5 ? '' : undefined}>
+        {l.map((x, i) =>
+          x.n.includes(q.trim()) && (!bare || !first[i]?.ab) ? (
+            <tbody key={x.id}>
+              <tr data-low={x.st !== '' && Number(x.st) <= 5 ? '' : undefined}>
                 <th scope="row">
                   {x.n} <small>{x.u}</small>
+                  <button type="button" className="tell" aria-expanded={open === x.id} aria-label={`${x.ab ? 'عدّل وصف' : 'اكتب وصف'} ${x.n}`} onClick={() => setOpen(open === x.id ? null : x.id)}>
+                    {x.ab ? 'عدّل الوصف' : 'اكتب وصف'}
+                  </button>
                 </th>
                 <td>
                   <input inputMode="numeric" dir="ltr" aria-label={`سعر ${x.n}`} value={x.p} onChange={(e) => edit(x.id, 'p', e.target.value)} />
@@ -233,8 +295,16 @@ function Stock({ t, row, reload }: { t: Trade; row: Record<string, unknown>; rel
                   <input inputMode="numeric" dir="ltr" aria-label={`الباقي من ${x.n}`} placeholder="ما محدد" value={x.st} onChange={(e) => edit(x.id, 'st', e.target.value)} />
                 </td>
               </tr>
-            ))}
-        </tbody>
+              {open === x.id ? (
+                <tr className="say2">
+                  <td colSpan={3}>
+                    <Tell x={x} set={(ab) => tell(x.id, ab)} />
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          ) : null,
+        )}
       </table>
     </section>
   );
@@ -364,18 +434,30 @@ function Desk({ t, out }: { t: Trade; out: () => void }) {
       <div className="track3" role="tablist" aria-label="لوحة المحل">
         {(
           [
-            ['orders', fresh ? `الطلبات، ${fresh} جديد` : 'الطلبات'],
-            ['stock', 'المخزون والأسعار'],
+            ['orders', 'الطلبات'],
+            ['stock', 'البضاعة'],
             ['sales', 'المبيعات'],
           ] as const
         ).map(([k, x]) => (
           <button type="button" key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
             {x}
+            {k === 'orders' && fresh ? (
+              <b>
+                {fmt(fresh)}
+                <span className="vh"> طلب جديد</span>
+              </b>
+            ) : null}
           </button>
         ))}
       </div>
       {bad ? <p className="warn">الاتصال مقطوع، نعيد المحاولة وحدنا.</p> : null}
-      {tab === 'orders' ? <OrdersTab l={l} set={set} /> : tab === 'stock' ? row ? <Stock t={t} row={row} reload={shop} /> : <p className="load">يفتح…</p> : <Sales l={l} />}
+      {tab === 'orders' ? <OrdersTab l={l} set={set} /> : tab === 'sales' ? <Sales l={l} /> : row ? null : <p className="load">يفتح…</p>}
+      {/* يبقى مفتوح بالخلفية حتى الكلام المكتوب ما يضيع إذا تنقّل بين التبويبات */}
+      {row ? (
+        <div hidden={tab !== 'stock'}>
+          <Stock t={t} row={row} reload={shop} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -398,7 +480,7 @@ export function Business() {
               <b>الطلبات</b>توصلك أول بأول، وتقبلها وتغيّر حالتها، والزبون يشوف وين وصل طلبه.
             </li>
             <li>
-              <b>المخزون</b>تغيّر السعر والكمية بمكان واحد، واللي يخلص ينوگف بيعه وحده.
+              <b>البضاعة</b>تغيّر السعر والكمية ووصف كل مادة بمكان واحد، واللي يخلص ينوگف بيعه وحده.
             </li>
             <li>
               <b>المبيعات</b>مجموع اليوم والأسبوع والشهر، وأكثر مادة تنباع.

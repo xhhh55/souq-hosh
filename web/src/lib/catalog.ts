@@ -57,6 +57,8 @@ export const floorNo = (f: number): string => (f ? String(f) : 'G');
 export const FLOOR_NAME = ['الطابق الأرضي', 'الطابق الأول', 'الطابق الثاني', 'الطابق الثالث', 'الطابق الرابع', 'الطابق الخامس', 'الطابق السادس', 'الطابق السابع', 'السطح'];
 export const groupOf = (d: DeptKey): Group => GROUPS.find((g) => g.l.includes(d)) ?? GROUPS[0]!;
 
+/** أطول وصف للمادة، نفس حد القاعدة */
+export const ABOUT_MAX = 600;
 const isIm = (k: unknown): k is string => typeof k === 'string' && Object.hasOwn(WH, k);
 
 /** كل محل ينقرا من القاعدة ينظّف حقل حقل قبل ما ينعرض */
@@ -91,6 +93,8 @@ export function cleanShop(v: unknown, media: string): Shop | null {
           ph: okPhoto(x.ph),
         };
         if (num(x.h) > 0) it.h = num(x.h, 1, 600);
+        const ab = str(x.ab, ABOUT_MAX).trim();
+        if (ab) it.ab = ab;
         if (x.st != null && x.st !== '') it.st = num(x.st);
         if (num(x.rn) > 0) {
           it.r = num(x.r, 0, 5);

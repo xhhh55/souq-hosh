@@ -16,6 +16,8 @@ export interface Item {
   ph: string | null;
   /** الارتفاع بالسنتيمتر */
   h?: number;
+  /** وصف كتبه المحل. بلا قيمة = ينعرض وصف صورة السوق */
+  ab?: string;
   /** الباقي بالمحل. بلا قيمة = ما محدد */
   st?: number;
   r?: number;

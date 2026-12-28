@@ -25,7 +25,7 @@ export const SCENES: Scene[] = [
   { id: 's9p45', word: 'قنفات', im: 'sofa4', text: 'جلد وقماش على خشب محفور، بثلاث مقاعد ومخادها وياها. قطعة كبيرة، فقيس الحايط قبل ما تطلبها.', spec: 'ثلاث مقاعد', href: '/market/?d=decor', r: 2.05, f: 30 },
   { id: 's6p0', word: 'أبواب', im: 'door', text: 'باب غرف داخلي وياه الچرچوبة، وسطحه ينصبغ بأي لون. قيس الفتحة من ثلاث أماكن وخذ أصغر رقم.', spec: 'وياه الچرچوبة', href: '/market/?d=wood', r: 0.5, f: 34 },
   { id: 's3p18', word: 'إنارة', im: 'chand2', text: 'ثريا شمعات بأذرع محفورة. تنزل 85 سم من السقف، فتناسب الصالات والمداخل العالية.', spec: 'للسقوف العالية', href: '/market/?d=light', r: 0.75, f: 36 },
-  { id: 's6p4', word: 'مطابخ', im: 'kitchen', text: 'أكريليك أخضر بلا مسكات، وسطح فاتح ينظف بمسحة. السعر للمتر الطولي، فقيس حايطك أول.', spec: 'السعر للمتر الطولي', href: '/market/?d=kitchen', r: 1.02, f: 33 },
+  { id: 's6p4', word: 'مطابخ', im: 'kitchen', text: 'أكريليك أخضر بلا مسكات، وسطح فاتح ينظف بمسحة. السعر للمتر الطولي، فقيس حايطك أول.', spec: 'السعر للمتر الطولي', href: '/market/?d=kitchen', r: 1.02, f: 29 },
   { id: 's15p5', word: 'صالونات', im: 'barber2', text: 'كرسي حلاقة كلاسيك منجّد أسود وأطرافه ذهبية، بمسند راس ومسند قدم. يخلي الكرسي نفسه ديكور المحل.', spec: 'مسند راس وقدم', href: '/market/?d=salon', r: 0.55, f: 22 },
 ];
 const frame = (im: string, i: number): string => asset(`img/t/${im}_${String(i).padStart(2, '0')}.webp`);
@@ -143,7 +143,7 @@ export function BigWord() {
                 onPointerCancel={() => (grab.current = null)}
               >
                 <Turn s={s} live={near && Math.abs(i - at) < 2} spin={Math.max(0, Math.min(1, t + drag))} />
-                <i className="shade" />
+                {s.im === 'chand2' ? null : <i className="shade" />}
               </div>
               {x ? (
                 <>

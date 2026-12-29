@@ -12,14 +12,17 @@ import { Plus, Price, Shot, Stars } from './bits';
 import { Icon } from './Icon';
 
 let show: ((word: string) => void) | null = null;
-export const openFind = (word = ''): void => show?.(word);
+export const openFind = (word = ''): boolean => {
+  show?.(word);
+  return !!show;
+};
 
 /** زر بشكل حقل: يفتح البحث بمكانه */
 export const Seek = ({ word = '' }: { word?: string }) => (
-  <button type="button" className="seek" aria-haspopup="dialog" onClick={() => openFind(word)}>
+  <a className="seek" aria-haspopup="dialog" href={asset('market/?find=1')} onClick={(e) => openFind(word) && e.preventDefault()}>
     <Icon n="find" />
     <span>{word || 'دوّر على مادة، محل، أو قسم'}</span>
-  </button>
+  </a>
 );
 const SEEN = 'zm_find';
 const seen = (): string[] =>

@@ -1312,3 +1312,10 @@ summary{min-block-size:46px;display:flex;align-items:center;cursor:pointer;font-
   .shelf .card .shot{overflow:hidden}
   .shelf .card .shot>span,.shelf .card .dots{display:none}
 }
+/* حركة مطفية: القسم قصير من أول لحظة، قبل ما تصحى الصفحة */
+@media (prefers-reduced-motion:reduce){
+  .film{block-size:auto}
+  .film .stage{position:static}
+}
+@media (prefers-reduced-motion:reduce) and (max-width:900px){.film .stage{block-size:auto;grid-template:auto auto/minmax(0,1fr)}}
+.seek{text-decoration:none}

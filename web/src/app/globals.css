@@ -311,7 +311,7 @@ main:has(>.login,>.biz,>:is(.tools3,.board):last-child)+.foot{margin-block-start
 
 /* من هيكل لبيت: المشهد ثابت والغرفة تنبني ويا النزول، والحساب يكبر يمها */
 .film{position:relative;block-size:660svh;background:var(--w)}
-.stage{position:sticky;inset-block-start:var(--top);display:grid;grid-template-columns:clamp(380px,30vw,540px) minmax(0,1fr);block-size:calc(100svh - var(--top));overflow:hidden}
+.stage{position:sticky;inset-block-start:var(--top);display:grid;grid-template:minmax(0,1fr)/clamp(380px,30vw,540px) minmax(0,1fr);block-size:calc(100svh - var(--top));overflow:hidden}
 .see{order:1;background:#8d877e}
 .see canvas{inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 72%}
 .due{display:flex;flex-direction:column;min-block-size:0;padding:clamp(18px,3.4vh,40px) clamp(20px,2.2vw,40px) clamp(16px,2.6vh,28px) clamp(20px,2.2vw,36px)}
@@ -334,6 +334,7 @@ main:has(>.login,>.biz,>:is(.tools3,.board):last-child)+.foot{margin-block-start
 .due footer .btn{padding-inline:12px}
 .due ul li:nth-last-child(n+6){display:none}
 @media (max-height:860px){.due ul li:nth-last-child(n+4){display:none}.due>ol>li>button{min-block-size:38px}}
+@media (max-height:860px) and (min-width:901px) and (max-width:1200px){.due header p{display:none}}
 @media (max-height:740px) and (min-width:901px){.due ul li:nth-last-child(n+2),.due>ol>li>div>p,.due header p{display:none}}
 .film[data-flat]{block-size:auto}
 .film[data-flat] .stage{position:static}
@@ -814,6 +815,7 @@ summary{min-block-size:46px;display:flex;align-items:center;cursor:pointer;font-
   .due>ol>li{border:0}
   .due>ol>li:not([data-on]){display:none}
   .due ul li:nth-last-child(n+4){display:none}
+  .due>ol>li>div{padding-block-end:4px}
   .due>ol>li>button{min-block-size:46px;pointer-events:none}
   .due footer{padding-block-start:8px}
   .due footer:not([data-done]) .btn{display:none}

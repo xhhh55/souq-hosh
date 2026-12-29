@@ -1,7 +1,7 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { arr, fmt, obj, store, when } from '@/lib/base';
+import { arr, fmt, obj, qty, store, when } from '@/lib/base';
 import { cancelOrder, orderCust, rate, STAGES, toast, useMall } from '@/lib/engine';
 import type { Order } from '@/lib/types';
 import { Empty, Price, Sheet } from './bits';
@@ -78,9 +78,7 @@ function OrderCard({ o }: { o: Order }) {
         {o.items.map((i) => (
           <li key={i.i + i.r}>
             <span>{i.n}</span>
-            <span>
-              {fmt(i.q)} {i.u}
-            </span>
+            <span>{qty(i.q, i.u)}</span>
             <b>{fmt(i.p * i.q)}</b>
             {o.status === 'done' && !o.local ? (
               o.rv[i.i] ? (

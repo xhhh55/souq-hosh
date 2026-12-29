@@ -9,6 +9,23 @@ export const cnt = (n: number, one: string, two: string, few: string, many: stri
 export const nShops = (n: number): string => cnt(n, 'محل واحد', 'محلين', 'محلات', 'محل');
 export const nItems = (n: number): string => cnt(n, 'مادة وحدة', 'مادتين', 'مواد', 'مادة');
 
+const UNIT = new Map([
+  ['قطعة', ['قطعة وحدة', 'قطعتين', 'قطع']],
+  ['طقم', ['طقم واحد', 'طقمين', 'أطقم']],
+  ['سطل', ['سطل واحد', 'سطلين', 'سطول']],
+  ['كيس', ['كيس واحد', 'كيسين', 'أكياس']],
+  ['متر', ['متر واحد', 'مترين', 'أمتار']],
+  ['لفة', ['لفة وحدة', 'لفتين', 'لفات']],
+  ['لوح', ['لوح واحد', 'لوحين', 'ألواح']],
+  ['رول', ['رول واحد', 'رولين', 'رولات']],
+  ['لتر', ['لتر واحد', 'لترين', 'لترات']],
+] as [string, [string, string, string]][]);
+/** الكمية ويا وحدتها مثل ما تنحچي: لفتين، 4 قطع، 20 م² */
+export const qty = (n: number, u: string): string => {
+  const w = UNIT.get(u);
+  return w && Number.isInteger(n) ? cnt(n, ...w, u) : `${fmt(n)} ${u}`;
+};
+
 const LATN = 'ar-IQ-u-nu-latn';
 export const day = (t: number): string => new Date(t).toLocaleDateString(LATN, { weekday: 'long', day: 'numeric', month: 'long' });
 export const when = (t: number | string): string => new Date(t).toLocaleString(LATN, { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });

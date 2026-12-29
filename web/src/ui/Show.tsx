@@ -146,7 +146,7 @@ export function Show() {
       m.setAttribute('cy', d.y.toFixed(1));
     });
     ruler.current?.setAttribute('d', `M${f.side - 6} ${f.top}h12M${f.side} ${f.top}V${f.foot}M${f.side - 6} ${f.foot}h12`);
-    if (tall.current) tall.current.style.transform = `translate(${f.side + 14}px,${(f.top + f.foot) / 2}px) translateY(-50%)`;
+    if (tall.current) tall.current.style.transform = `translate(${f.side + 14}px,${f.top + (f.foot - f.top) * 0.86}px) translateY(-50%)`;
   }, []);
 
   useEffect(() => {

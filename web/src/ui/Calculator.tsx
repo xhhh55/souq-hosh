@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { asset, fmt, nItems, num, obj, store } from '@/lib/base';
+import { asset, fmt, nItems, num, qty, obj, store } from '@/lib/base';
 import { areas, CEIL, FLOOR, plan, RULES, WALL, WIN, type Room, type Rules } from '@/lib/calc';
 import { add, toast, useMall } from '@/lib/engine';
 import { Price, Shot, Stepper } from './bits';
@@ -211,7 +211,7 @@ export function Calculator() {
                   </label>
                 </div>
                 <p>
-                  <b>{fmt(x.q)}</b> {at.u}
+                  <b>{qty(x.q, at.u)}</b>
                 </p>
                 <Price n={at.p * x.q} />
                 <button

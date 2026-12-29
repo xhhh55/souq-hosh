@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import raw from '@/data/build.json';
-import { asset, fmt, still } from '@/lib/base';
+import { asset, fmt, qty, still } from '@/lib/base';
 import { add, toast, useMall } from '@/lib/engine';
 import type { Offer } from '@/lib/types';
 import { Icon } from './Icon';
@@ -183,11 +183,7 @@ export function Film() {
                         {mine.map((l) => (
                           <li key={l.x.id}>
                             <Link href={`/product/?id=${l.x.id}`}>{l.x.n}</Link>
-                            {l.q > 1 ? (
-                              <small>
-                                {fmt(l.q)} {l.x.u}
-                              </small>
-                            ) : null}
+                            {l.q > 1 ? <small>{qty(l.q, l.x.u)}</small> : null}
                             <span>{fmt(Math.round(l.x.p * l.q))}</span>
                           </li>
                         ))}

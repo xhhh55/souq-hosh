@@ -1,5 +1,5 @@
 # GLB الحقيقي المقاس -> USDZ للآيفون: مش مباشر بفهرس واحد، أصغر وأوضح لـ Quick Look
-import sys;B=os.environ.get('ZR_WORK','./')+'ar/';sys.path.insert(0,B+'usdlib')
+import os,sys;B=os.environ.get('ZR_WORK','./')+'ar/';sys.path.insert(0,B+'usdlib')
 from pxr import Usd,UsdGeom,UsdShade,UsdUtils,Sdf,Gf,Vt,UsdValidation
 import json,struct,os,shutil,zipfile,numpy as np
 REG=UsdValidation.ValidationRegistry();CM=json.load(open('/home/user/ziru/src/data/catalog.json'))['cm'];TY=Sdf.ValueTypeNames

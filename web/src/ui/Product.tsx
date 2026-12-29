@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAbout } from '@/lib/about';
-import { asset, fmt, nShops } from '@/lib/base';
+import { asset, fmt, nShops, qty } from '@/lib/base';
 import { canTry, canTurn, DEPTS, facade, groupOf, height, SPACES, uniq } from '@/lib/catalog';
 import { add, inCart, reviews, useMall } from '@/lib/engine';
 import { TIPS } from '@/lib/tips';
@@ -132,14 +132,12 @@ export function Product() {
           {best > x.p ? <p className="less">أقل سعر بين {nShops(others.length + 1)} بالمول</p> : null}
           {say ? <p className="lead">{say}</p> : null}
           {h ? <p className="tallis">الارتفاع {h} سم</p> : null}
-          {x.st !== undefined ? <p className="left">{x.st === 0 ? 'خلصت من المحل' : `باقي ${fmt(x.st)} ${x.u}`}</p> : null}
+          {x.st !== undefined ? <p className="left">{x.st === 0 ? 'خلصت من المحل' : `باقي ${qty(x.st, x.u)}`}</p> : null}
           <div className="buy">
             <div className="qrow">
               <Stepper v={n} set={setN} label={`الكمية بال${x.u}`} />
               <p>
-                <small>
-                  {fmt(n)} {x.u}
-                </small>
+                <small>{qty(n, x.u)}</small>
                 <b>{fmt(Math.round(x.p * n))}</b> د.ع
               </p>
             </div>
@@ -148,9 +146,7 @@ export function Product() {
           {have ? (
             <p className="have" role="status">
               <Icon n="ok" />
-              <span>
-                {fmt(have)} {x.u} بسلتك
-              </span>
+              <span>{qty(have, x.u)} بسلتك</span>
               <Link href="/cart/">افتح السلة</Link>
             </p>
           ) : null}

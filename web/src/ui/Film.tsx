@@ -1,7 +1,7 @@
 'use client';
 // من هيكل لبيت: غرفة وحدة تنبني ويا النزول، والحساب يمشي وياها. كل كادر رندر حقيقي
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import raw from '@/data/build.json';
 import { asset, fmt, qty, still } from '@/lib/base';
 import { add, toast, useMall } from '@/lib/engine';
@@ -21,6 +21,23 @@ const frame = (v: string, i: number): string => asset(`img/b/${v}${String(i).pad
 /** أول وآخر كادر، بعدها النص، بعدها الباقي: أي نقطة بالنزول إلها صورة قريبة من البداية */
 const ORDER = [16, 8, 4, 2, 1].flatMap((s) => Array.from({ length: Math.ceil(N / s) }, (_, i) => i * s)).concat(N - 1);
 const QUEUE = [0, N - 1, ...new Set(ORDER)];
+
+/** قبل وبعد: نفس الغرفة هيكل وكاملة، والزبون يسحب بينهن */
+function Wipe() {
+  const [c, setC] = useState(0.5);
+  return (
+    <div className="wipe" style={{ '--c': c } as CSSProperties}>
+      <picture>
+        <source media="(max-width: 900px)" srcSet={frame('t', 0)} />
+        <img src={frame('w', 0)} alt="" />
+      </picture>
+      <i />
+      <span>هيكل</span>
+      <span>بيت</span>
+      <input type="range" min={0} max={100} value={Math.round(c * 100)} aria-label="قارن قبل وبعد" onChange={(e) => setC(Number(e.target.value) / 100)} />
+    </div>
+  );
+}
 
 export function Film() {
   const { cat } = useMall();
@@ -159,8 +176,22 @@ export function Film() {
   return (
     <section className="film" ref={root} aria-labelledby="fl" data-now={done ? 'end' : now} data-flat={flat || undefined}>
       <div className="stage">
-        <div className="see" role="img" aria-label="غرفة تتحول من طابوق وصب إلى صالة كاملة بأرضيتها وصبغها وأثاثها">
-          <canvas ref={cv} width={1280} height={960} />
+        <div className="see" role="group" aria-label="غرفة تتحول من طابوق وصب إلى صالة كاملة بأرضيتها وصبغها وأثاثها">
+          <canvas ref={cv} role="img" aria-label="الغرفة بهذي المرحلة" width={1280} height={960} />
+          <div className="rail" aria-hidden="true">
+            {stages.map((s, i) => {
+              const end = stages[i + 1]?.t ?? END;
+              return <i key={s.n} style={{ '--p': Math.max(0, Math.min(1, (t - s.t) / (end - s.t))) } as CSSProperties} />;
+            })}
+          </div>
+          {done ? (
+            <Wipe />
+          ) : (
+            <p className="big3" aria-hidden="true">
+              <b key={now}>{stages[now]?.n}</b>
+              <span>{fmt(sum)} د.ع لحد هسه</span>
+            </p>
+          )}
         </div>
         <div className="due">
           <header>

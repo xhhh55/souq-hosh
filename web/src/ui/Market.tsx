@@ -2,20 +2,17 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { cnt } from '@/lib/base';
-import { DEPTS, groupOf, GROUPS, inSpace, isDept, isSpace, SPACES, uniq } from '@/lib/catalog';
+import { cnt, fmt } from '@/lib/base';
+import { DEPTS, groupOf, GROUPS, inSpace, isDept, isSpace, SPACES } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
+import { count, facets, filter, link, NONE, read, sort, SORTS, sorts, type Filt } from '@/lib/filter';
 import { find } from '@/lib/find';
 import type { Offer, SpaceKey } from '@/lib/types';
-import { Board, Grid, Scene } from './bits';
+import { Board, Grid, Scene, Sheet } from './bits';
+import { Active, Filters } from './Filters';
 import { Icon } from './Icon';
 import { Seek } from './Search';
 
-const SORT: [string, string][] = [
-  ['', 'بلا ترتيب'],
-  ['lo', 'السعر من الأقل'],
-  ['hi', 'السعر من الأعلى'],
-];
 const PAGE = 24;
 
 export function Market() {
@@ -28,45 +25,49 @@ export function Market() {
   const dept = isDept(d) ? d : null;
   const space = isSpace(s) ? s : null;
   const group = GROUPS.find((g) => g.k === q.get('g')) ?? (dept ? groupOf(dept) : null);
-  const [sort, setSort] = useState('');
-  const [n, setN] = useState(PAGE);
   const here = q.toString();
-  useEffect(() => setN(PAGE), [here, sort]);
+  const f = useMemo(() => read(new URLSearchParams(here)), [here]);
+  const [n, setN] = useState(PAGE);
+  const [open, setOpen] = useState(false);
+  useEffect(() => setN(PAGE), [here]);
   /* التبويب المختار ينشاف وحده بالموبايل */
   useEffect(() => {
-    const on = document.querySelector('.market .chips [aria-current]');
+    const on = document.querySelector('.market .bar .chips [aria-current]');
     const row = on?.parentElement;
     if (!on || !row) return;
     const a = on.getBoundingClientRect();
     const b = row.getBoundingClientRect();
     row.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2 });
   }, [here]);
+  /** الرابط يتغير بمكانه، بلا تحميل صفحة */
+  const set = (p: Partial<Filt>): void => history.replaceState(null, '', link(new URLSearchParams(here), { ...f, ...p }));
 
-  const found = useMemo(() => (word ? find(cat, word, 120) : null), [cat, word]);
+  const found = useMemo(() => (word ? find(cat, word, 160) : null), [cat, word]);
+  /** كل بضاعة هذا المكان قبل الفلترة */
+  const base = useMemo<Offer[]>(() => {
+    if (found) return found.own ? found.items : found.items.flatMap((x) => cat.same(x));
+    return cat.items.filter((x) => (space ? inSpace(x, space) : dept ? x.d === dept : group ? group.l.includes(x.d) : true));
+  }, [cat, found, space, dept, group]);
+  const c = useMemo(() => facets(base), [base]);
   const list = useMemo<Offer[]>(() => {
-    const l = found
-      ? found.items
-      : uniq(
-          cat,
-          cat.items.filter((x) => (space ? inSpace(x, space) : dept ? x.d === dept : group ? group.l.includes(x.d) : true)),
-        );
+    const l = filter(cat, base, f);
+    if (f.sort) return sort(l, f.sort);
+    if (word || space || group) return l;
     /* السوق كله بلا اختيار: من كل قسم قطعة بالدور، حتى أول شاشة تبيّن التنوع */
-    if (!sort && !word && !space && !group) {
-      const by = GROUPS.map((g) => l.filter((x) => g.l.includes(x.d)));
-      return Array.from({ length: Math.max(...by.map((b) => b.length)) }, (_, i) => by.map((b) => b[i]))
-        .flat()
-        .filter((x): x is Offer => !!x);
-    }
-    if (!sort) return l;
-    return [...l].sort((a, b) => (sort === 'lo' ? a.p - b.p : b.p - a.p));
-  }, [cat, found, word, space, dept, group, sort]);
-  const title = word ? `نتائج «${word}»` : space ? SPACES[space].n : dept ? DEPTS[dept] : group ? group.n : 'السوق';
+    const by = GROUPS.map((g) => l.filter((x) => g.l.includes(x.d)));
+    return Array.from({ length: Math.max(0, ...by.map((b) => b.length)) }, (_, i) => by.map((b) => b[i]))
+      .flat()
+      .filter((x): x is Offer => !!x);
+  }, [cat, base, f, word, space, group]);
+  const on = count(f);
+  const title = word ? `نتائج «${word}»` : space ? SPACES[space].n : dept ? DEPTS[dept] : group ? group.n : f.off ? 'العروض' : 'السوق';
   const blank = !word && !space && !dept && !group;
+  const total = cnt(list.length, 'مادة وحدة', 'مادتين', 'مواد', 'مادة');
 
   const pills = (l: [string, string, boolean][], label: string) => (
     <nav className="chips" aria-label={label}>
-      {l.map(([h, t, on]) => (
-        <Link key={h + t} href={h} aria-current={on || undefined}>
+      {l.map(([h, t, cur]) => (
+        <Link key={h + t} href={h} aria-current={cur || undefined}>
           {t}
         </Link>
       ))}
@@ -75,21 +76,21 @@ export function Market() {
   return (
     <div className="market">
       {group && !word ? (
-        <header className="dh" data-g={group.k}>
+        <header className="dh">
           <Scene k={group.k} eager />
           <h1>
             {title}
-            {dept ? <small>{group.n}</small> : null}
+            <small>{dept ? group.n : group.t}</small>
           </h1>
         </header>
       ) : (
         <header className="mh" data-w={word || undefined}>
           <h1>{title}</h1>
-          <Seek word={word} />
+          {word ? <Seek word={word} /> : null}
         </header>
       )}
       {found?.un.length ? <p className="und">فهمنا: {found.un.join('، ')}</p> : null}
-      {blank ? <Board /> : null}
+      {blank && !on ? <Board /> : null}
       <div className="bar">
         {group && !word
           ? pills([[`/market/?g=${group.k}`, 'الكل', !dept], ...group.l.map((k): [string, string, boolean] => [`/market/?d=${k}`, DEPTS[k], dept === k])], group.n)
@@ -99,33 +100,67 @@ export function Market() {
                 'حسب المكان',
               )
             : null}
-        <p aria-live="polite">{cnt(list.length, 'مادة وحدة', 'مادتين', 'مواد', 'مادة')}</p>
-        <label>
-          <span className="vh">الترتيب</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value)}>
-            {SORT.map(([k, t]) => (
-              <option key={k} value={k}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
-      {list.length ? (
-        <Grid l={list.slice(0, n)} />
-      ) : (
-        <div className="none">
-          <p>ما لكينا شي بهذا الوصف. جرّب كلمة ثانية أو افتح قسم.</p>
-          <button type="button" className="btn k" onClick={() => router.push('/market/')}>
-            <Icon n="grid" />
-            كل الأقسام
-          </button>
+      <div className="mgrid">
+        <aside aria-label="الفلاتر">
+          <Filters c={c} f={f} set={set} />
+        </aside>
+        <div>
+          <div className="tool">
+            <button type="button" className="btn fbtn" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+              <Icon n="tune" />
+              فلترة
+              {on ? <b>{on}</b> : null}
+            </button>
+            <p aria-live="polite">{total}</p>
+            <label>
+              <span className="vh">الترتيب</span>
+              <select value={f.sort} onChange={(e) => set({ sort: e.target.value })}>
+                {sorts(base).map((k) => (
+                  <option key={k} value={k}>
+                    {SORTS[k]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <Active c={c} f={f} set={set} />
+          {list.length ? (
+            <Grid l={list.slice(0, n)} eager={4} />
+          ) : (
+            <div className="none">
+              <p>{on ? 'ماكو مادة تنطبق عليها كل هاي الشروط.' : 'ما لكينا شي بهذا الوصف. جرّب كلمة ثانية أو افتح قسم.'}</p>
+              {on ? (
+                <button type="button" className="btn y" onClick={() => set({ ...NONE, sort: f.sort })}>
+                  شيل الفلاتر
+                </button>
+              ) : (
+                <button type="button" className="btn" onClick={() => router.push('/market/')}>
+                  <Icon n="grid" />
+                  كل الأقسام
+                </button>
+              )}
+            </div>
+          )}
+          {list.length > n ? (
+            <button type="button" className="btn more" onClick={() => setN(n + PAGE)}>
+              شوف أكثر، باقي {fmt(list.length - n)}
+            </button>
+          ) : null}
         </div>
-      )}
-      {list.length > n ? (
-        <button type="button" className="btn k more" onClick={() => setN(n + PAGE)}>
-          شوف أكثر
-        </button>
+      </div>
+      {open ? (
+        <Sheet
+          title="الفلترة"
+          close={() => setOpen(false)}
+          foot={
+            <button type="button" className="btn y wide">
+              شوف {total}
+            </button>
+          }
+        >
+          <Filters c={c} f={f} set={set} />
+        </Sheet>
       ) : null}
       {blank ? null : (
         <section className="rest" aria-labelledby="rs">

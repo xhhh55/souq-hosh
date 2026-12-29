@@ -1,4 +1,4 @@
-import { cnt } from './base';
+import { cnt, qty } from './base';
 import type { Catalog } from './catalog';
 import type { Offer } from './types';
 
@@ -99,4 +99,16 @@ export function plan(cat: Catalog, room: Room, k: { floor: string; wall: string;
     put('roller', 'roller', 'رولة', 'وحدة تكفي', 1);
   }
   return rows;
+}
+
+/** حساب مادة وحدة لمساحة وحدة: بلاط وباركيه ويا الهدر، وصبغ بوجهين. المادة اللي ما تنحسب بالمساحة ترجع فارغة */
+export function need(x: Offer, m: number, waste: number): { kind: 'floor' | 'wall'; q: number; text: string; extra: string } | null {
+  if (x.d === 'paint' && /لتر/.test(x.n)) {
+    const l = (m * RULES.coats) / RULES.paint;
+    const q = Math.max(1, Math.ceil(l / size(x, 'لتر', 9) - 1e-9));
+    return { kind: 'wall', q, text: qty(q, x.u), extra: `بوجهين، يعني ${r1(l)} لتر` };
+  }
+  if (x.u !== 'م²') return null;
+  const q = Math.ceil(m * (1 + waste / 100) - 1e-9);
+  return { kind: ['clad', 'insul'].includes(x.d) || WALL.includes(x.im ?? '') ? 'wall' : 'floor', q, text: qty(q, x.u), extra: `و${waste}% هدر للقص والكسر` };
 }

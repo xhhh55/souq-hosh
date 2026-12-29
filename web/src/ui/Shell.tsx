@@ -4,20 +4,18 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { asset } from '@/lib/base';
+import { DEPTS, GROUPS } from '@/lib/catalog';
 import { lines, start, useMall, useToast } from '@/lib/engine';
-import { Board } from './bits';
 import { Icon, type IconName } from './Icon';
 import { Mark, Word } from './Logo';
-import { Finder, openFind, Seek } from './Search';
+import { Finder, Seek } from './Search';
 
 const NAV: [string, string][] = [
   ['/market/', 'السوق'],
   ['/stores/', 'المحلات'],
-];
-const TOOLS: [string, string][] = [
-  ['/calculator/', 'الحاسبة'],
+  ['/market/?off=1', 'العروض'],
   ['/atelier/', 'الأتيليه'],
-  ['/business/', 'للأعمال'],
+  ['/calculator/', 'الحاسبة'],
 ];
 
 function ToastBar() {
@@ -47,25 +45,54 @@ function ToastBar() {
   );
 }
 
-/** الشريط شفاف فوگ شاشة الإعلانات، ويصير أبيض أول ما تنزل */
-function useOver(path: string): boolean {
-  const [over, setOver] = useState(true);
-  useEffect(() => {
-    const on = (): void => setOver(scrollY < 24);
-    on();
-    addEventListener('scroll', on, { passive: true });
-    return () => removeEventListener('scroll', on);
-  }, []);
-  return path === '/home/' && over;
+/** الأقسام كلها بفروعها: لوحة تحت الشريط بالحاسبة، وصفحة كاملة بالموبايل */
+function Menu({ path, shut }: { path: string; shut: () => void }) {
+  return (
+    <div id="menu" className="menu">
+      <nav aria-label="القائمة">
+        <div className="names">
+          {NAV.map(([h, t]) => (
+            <Link key={h} href={h} aria-current={path === h ? 'page' : undefined} onClick={shut}>
+              {t}
+            </Link>
+          ))}
+          <a href={asset('studio.html')}>صوّر غرفتك</a>
+          <Link href="/orders/" aria-current={path === '/orders/' ? 'page' : undefined} onClick={shut}>
+            طلباتي
+          </Link>
+          <Link href="/business/" aria-current={path === '/business/' ? 'page' : undefined} onClick={shut}>
+            افتح محلك
+          </Link>
+        </div>
+        <ul className="tree">
+          {GROUPS.map((g) => (
+            <li key={g.k}>
+              <Link href={`/market/?g=${g.k}`} onClick={shut}>
+                <img src={asset(`img/c/${g.k}-s.webp`)} width={420} height={560} alt="" loading="lazy" decoding="async" />
+                <b>{g.n}</b>
+              </Link>
+              <div>
+                {g.l.map((d) => (
+                  <Link key={d} href={`/market/?d=${d}`} onClick={shut}>
+                    {DEPTS[d]}
+                  </Link>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
 }
 
 function Header({ path }: { path: string }) {
-  const { acct, notes, home } = useMall();
+  const { acct, notes, home, fav } = useMall();
   const [menu, setMenu] = useState(false);
-  const over = useOver(path);
   useEffect(() => setMenu(false), [path]);
   useEffect(() => {
     document.documentElement.toggleAttribute('data-menu', menu);
+    if (!menu) return;
     const esc = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') setMenu(false);
     };
@@ -73,64 +100,62 @@ function Header({ path }: { path: string }) {
     return () => removeEventListener('keydown', esc);
   }, [menu]);
   const n = lines(home).length;
-  const link = ([h, t]: [string, string]) => (
-    <Link key={h} href={h} aria-current={path === h ? 'page' : undefined}>
-      {t}
-    </Link>
-  );
   return (
     <>
-      <header className="top" data-over={(over && !menu) || undefined}>
+      <header className="top">
         <Link className="brand" href="/home/" aria-label="ZIRU MALL، الرئيسية">
           <Mark />
           <Word />
         </Link>
-        <nav className="nav" aria-label="أقسام المول">
-          {NAV.map(link)}
-          <a href={asset('studio.html')}>الاستوديو</a>
-          {TOOLS.map(link)}
-        </nav>
+        <button type="button" className="burger" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
+          <Icon n={menu ? 'x' : 'menu'} />
+          <span>الأقسام</span>
+        </button>
         <Seek />
         <div className="acts">
-          <button type="button" className="ico seek1" aria-label="بحث" aria-haspopup="dialog" onClick={() => openFind()}>
-            <Icon n="find" />
-          </button>
           <Link className="ico me" href="/account/" aria-label={acct ? 'حسابي' : 'دخول'} data-dot={notes.some((x) => !x.read) || undefined}>
             <Icon n="me" />
-            {acct?.name ? <span>{acct.name.split(' ')[0]}</span> : null}
+            <span>{acct?.name ? acct.name.split(' ')[0] : 'دخول'}</span>
+          </Link>
+          <Link className="ico hrt" href="/account/?t=saved" aria-label={fav.size ? `المفضلة، ${fav.size}` : 'المفضلة'}>
+            <Icon n={fav.size ? 'heart' : 'heart0'} />
+            <span>المفضلة</span>
           </Link>
           <Link className="ico bag" href="/cart/" aria-label={n ? `السلة، ${n}` : 'السلة'}>
             <Icon n="cart" />
             {n ? <b key={n}>{n}</b> : null}
+            <span>السلة</span>
           </Link>
-          <button type="button" className="ico burger" aria-expanded={menu} aria-controls="menu" aria-label="القائمة" onClick={() => setMenu(!menu)}>
-            <Icon n={menu ? 'x' : 'menu'} />
-          </button>
         </div>
       </header>
-      <div id="menu" className="menu" hidden={!menu}>
-        <nav aria-label="القائمة">
-          <div className="names">
-            {NAV.map(link)}
-            <a href={asset('studio.html')}>الاستوديو</a>
-            {TOOLS.map(link)}
-            {link(['/orders/', 'طلباتي'])}
-          </div>
-          <Board />
-        </nav>
-      </div>
+      <nav className="nav" aria-label="أقسام المول">
+        {NAV.map(([h, t]) => (
+          <Link key={h} href={h} aria-current={path === h ? 'page' : undefined}>
+            {t}
+          </Link>
+        ))}
+        <a href={asset('studio.html')}>صوّر غرفتك</a>
+        <Link href="/orders/">تابع طلبك</Link>
+        <Link href="/business/">افتح محلك</Link>
+      </nav>
+      {menu ? (
+        <>
+          <div className="veil" onClick={() => setMenu(false)} />
+          <Menu path={path} shut={() => setMenu(false)} />
+        </>
+      ) : null}
     </>
   );
 }
 
 const DOCK: [string, string, IconName][] = [
-  ['/home/', 'المول', 'home'],
-  ['/market/', 'السوق', 'grid'],
+  ['/home/', 'الرئيسية', 'home'],
+  ['/market/', 'الأقسام', 'grid'],
   ['/stores/', 'المحلات', 'store'],
   ['/cart/', 'السلة', 'cart'],
   ['/account/', 'حسابي', 'me'],
 ];
-/** جزيرة سودة عايمة: المختار بس ينكتب اسمه */
+/** شريط الموبايل: كل شي يم الإبهام، وكل زر مكتوب اسمه */
 function Dock({ path }: { path: string }) {
   const { home } = useMall();
   const n = lines(home).length;
@@ -138,9 +163,11 @@ function Dock({ path }: { path: string }) {
     <nav className="dock" aria-label="تنقل سريع">
       {DOCK.map(([h, t, i]) => (
         <Link key={h} href={h} aria-label={i === 'cart' && n ? `${t}، ${n}` : t} aria-current={path === h ? 'page' : undefined}>
-          <Icon n={i} />
+          <i>
+            <Icon n={i} />
+            {i === 'cart' && n ? <b key={n}>{n}</b> : null}
+          </i>
           <span>{t}</span>
-          {i === 'cart' && n ? <b key={n}>{n}</b> : null}
         </Link>
       ))}
     </nav>
@@ -153,17 +180,18 @@ const Footer = () => (
       <h2>تسوّق</h2>
       <Link href="/market/">السوق</Link>
       <Link href="/stores/">المحلات</Link>
+      <Link href="/market/?off=1">العروض</Link>
     </nav>
     <nav aria-label="جهّز بيتك">
       <h2>جهّز بيتك</h2>
-      <a href={asset('studio.html')}>الاستوديو</a>
+      <Link href="/atelier/">غرف جاهزة</Link>
       <Link href="/calculator/">الحاسبة</Link>
-      <Link href="/atelier/">الأتيليه</Link>
+      <a href={asset('studio.html')}>صوّر غرفتك</a>
     </nav>
     <nav aria-label="حسابك">
       <h2>حسابك</h2>
       <Link href="/orders/">طلباتي</Link>
-      <Link href="/account/?t=saved">محفوظاتي</Link>
+      <Link href="/account/?t=saved">المفضلة</Link>
       <Link href="/business/">افتح محلك بالمول</Link>
     </nav>
     <p>بغداد، العراق. كل الأسعار بالدينار، والدفع نقداً لكل محل من يوصلك طلبه.</p>
@@ -174,9 +202,18 @@ const Footer = () => (
 /** صفحات بيها شريط شراء خاص، فالتبويبات تنزل عنها */
 const BUY = ['/product/', '/checkout/'];
 
+/** ذاكرة الموقع: تتسجل بعد ما تخلص الصفحة، حتى ما تزاحم أول تحميل */
+function keep(): void {
+  if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
+  const go = (): void => void navigator.serviceWorker.register(asset('sw.js'), { scope: asset('') }).catch((e: unknown) => console.warn(e));
+  if (document.readyState === 'complete') go();
+  else addEventListener('load', go, { once: true });
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   useEffect(start, []);
+  useEffect(keep, []);
   const { home } = useMall();
   const buy = BUY.includes(path) || (path === '/cart/' && lines(home).length > 0);
   if (path === '/') return <>{children}</>;

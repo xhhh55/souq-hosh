@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { asset, fmt, nItems, num, qty, obj, store } from '@/lib/base';
 import { areas, CEIL, FLOOR, plan, RULES, WALL, WIN, type Room, type Rules } from '@/lib/calc';
+import { texture } from '@/lib/catalog';
 import { add, toast, useMall } from '@/lib/engine';
 import { PAINT } from '@/lib/room';
 import { Price, Shot, Stepper } from './bits';
@@ -14,7 +15,7 @@ const SW = new Set(
     ' ',
   ),
 );
-const swatch = (im: string): string => (SW.has(im) ? `url(${asset(im === 'brick' ? 'img/x/brick.webp' : `img/x/${im}.webp`)})` : im === 'paint_color' ? 'none' : 'none');
+const swatch = (im: string): string => (SW.has(im) ? `url(${texture(im, true)})` : 'none');
 
 /** رسم الغرفة بمنظور متوازي وبنفس النسب، والخامة على الأرضية والحيطان */
 function Drawing({ r, floor, wall, paint }: { r: Room; floor: string; wall: string; paint: string }) {
@@ -142,11 +143,20 @@ export function Calculator() {
       </div>
     </fieldset>
   );
+  /* الخلاصة: صافي المساحة، الهدر، والمجموع، لكل سطح ينفرش */
+  const main = live.filter((x) => x.key === 'floor' || x.key === 'wall' || x.key === 'ceil');
+  const more = live.filter((x) => !main.includes(x));
+  const put = (l: typeof live, t: string): void => {
+    for (const x of l) add(x.at.id, x.q, true);
+    toast(t, { label: 'افتح السلة', run: () => location.assign(asset('cart/')) });
+  };
+  const m2 = (x: string): number => (x === 'floor' ? a.floor : x === 'wall' ? a.walls : a.ceil);
+  const NAME: Record<string, string> = { floor: 'الأرضية', wall: 'الحيطان', ceil: 'السقف' };
   return (
     <div className="calc">
       <header className="ph1">
         <h1>الحاسبة</h1>
-        <p>اكتب قياس الغرفة، واختار الخامات. نطلعلك الكميات بأسعار محلات المول.</p>
+        <p>اكتب قياس الغرفة، واختار الخامات. الكمية تطلع ويا هدر القص، وتنزل بالسلة بضغطة.</p>
       </header>
       <div className="cgrid">
         <figure className="draw">
@@ -195,6 +205,55 @@ export function Calculator() {
           {mat('ceil', 'السقف', CEIL)}
         </div>
       </div>
+      <section className="res" aria-labelledby="rz">
+        <h2 id="rz">تحتاج</h2>
+        <ul>
+          {main.map((x) => {
+            const area = x.at.u === 'م²';
+            const net = m2(x.key);
+            return (
+              <li key={x.key} data-k={x.key}>
+                <Shot x={x.at} sizes="(max-width: 900px) 34vw, 220px" />
+                <div>
+                  <small>{NAME[x.key]}</small>
+                  <b className="qx">{qty(x.q, x.at.u)}</b>
+                  <p>{x.at.n}</p>
+                  {area && x.key !== 'ceil' ? (
+                    <dl>
+                      <div>
+                        <dt>المساحة</dt>
+                        <dd>{fmt(net)} م²</dd>
+                      </div>
+                      <div>
+                        <dt>هدر القص {u.waste}%</dt>
+                        <dd>{fmt(Math.round((x.q - net) * 10) / 10)} م²</dd>
+                      </div>
+                    </dl>
+                  ) : (
+                    <p className="nd">{x.need}</p>
+                  )}
+                  <Price n={x.at.p * x.q} />
+                  <small>من {x.at.shop.name}</small>
+                  <button type="button" className="btn" onClick={() => put([x], `${qty(x.q, x.at.u)} من ${x.at.n} صارت بالسلة`)}>
+                    <Icon n="cart" />
+                    أضف {qty(x.q, x.at.u)}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <footer>
+          <p>
+            {more.length ? `وياها مواد الشغل: ${more.map((x) => x.why).join('، ')}` : 'المواد كلها'}
+            <Price n={total} />
+          </p>
+          <button type="button" className="btn y big" disabled={!live.length} onClick={() => put(live, `${nItems(live.length)} صارت بالسلة`)}>
+            <Icon n="cart" />
+            ضيف كل الكميات للسلة
+          </button>
+        </footer>
+      </section>
       <details className="rules">
         <summary>أرقام الحساب</summary>
         <p>معدلات شائعة، والشغل يختلف من أسطة لأسطة. عدّلها إذا يعرف أسطتك أدق.</p>
@@ -210,7 +269,7 @@ export function Calculator() {
         </div>
       </details>
       <section className="bill" aria-labelledby="bl">
-        <h2 id="bl">قائمة المواد</h2>
+        <h2 id="bl">القائمة كاملة</h2>
         <ul>
           {rows.map((x) => {
             const at = x.offers.find((o) => o.id === shop[x.key]) ?? x.offers[0]!;
@@ -259,15 +318,7 @@ export function Calculator() {
             المواد بلا أجور عمل ولا توصيل
             <Price n={total} />
           </p>
-          <button
-            type="button"
-            className="btn y big"
-            disabled={!live.length}
-            onClick={() => {
-              for (const x of live) add(x.at.id, x.q, true);
-              toast(`${nItems(live.length)} صارت بالسلة`, { label: 'افتح السلة', run: () => location.assign(asset('cart/')) });
-            }}
-          >
+          <button type="button" className="btn y big" disabled={!live.length} onClick={() => put(live, `${nItems(live.length)} صارت بالسلة`)}>
             <Icon n="cart" />
             ضيفها كلها للسلة
           </button>

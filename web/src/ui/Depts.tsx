@@ -1,5 +1,5 @@
 'use client';
-// الأقسام: تسع مشاهد متلاصقة، وكل قسم إله لونه
+// الأقسام: تسع مشاهد بألوانها الحقيقية على خلفية وحدة
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { nItems } from '@/lib/base';
@@ -38,7 +38,7 @@ export function Depts() {
           ).length;
           return (
             <li key={k} data-s={s}>
-              <Link href={`/market/?g=${k}`} data-g={k}>
+              <Link href={`/market/?g=${k}`}>
                 <Scene k={k} tallAt={s === 't' ? 'all' : '(max-width: 0px)'} />
                 <h3>{g.n}</h3>
                 <small>{nItems(n)}</small>
@@ -92,10 +92,10 @@ export function Wall() {
         </div>
       </header>
       <Grid l={l}>
-        <Link className="lead1" key={k} href={`/market/?g=${k}`} data-g={k}>
+        <Link className="lead1" key={k} href={`/market/?g=${k}`}>
           <Scene k={k} tallAt="all" />
           <h3>{g.n}</h3>
-          <span className="btn">شوف القسم كله</span>
+          <span className="btn y">شوف القسم كله</span>
         </Link>
       </Grid>
     </section>

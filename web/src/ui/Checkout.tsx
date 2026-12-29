@@ -2,10 +2,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { day, fmt, nItems, nShops, phone as readPhone, store } from '@/lib/base';
+import { cnt, day, fmt, nItems, nShops, phone as readPhone, store } from '@/lib/base';
 import { addresses, addrLine, byShop, checkout, cleanAddr, FLOORS, lastCust, saveAccount, useMall } from '@/lib/engine';
 import { AREAS } from './Auth';
-import { Back, Empty, Price } from './bits';
+import { Back, Empty, Price, Shot } from './bits';
+import { Icon } from './Icon';
+import { Cash, Ship } from './Trust';
 
 const SLOT = [
   ['am', 'الصبح', '9 – 12'],
@@ -156,7 +158,7 @@ export function Checkout() {
             <p className="note">كل محل يأكدلك الموعد باتصال.</p>
           </section>
           <section className="box">
-            <h2>{g.length > 1 ? `طلبك يتقسم على ${nShops(g.length)}` : 'طلبك'}</h2>
+            <h2>{g.length > 1 ? `طلبك ${cnt(g.length, 'شحنة وحدة', 'شحنتين', 'شحنات', 'شحنة')}، من كل محل وحدة` : 'طلبك'}</h2>
             {g.map((b) => (
               <article key={b.shop.id} className="split" data-off={skip.has(b.shop.id) || undefined}>
                 <header>
@@ -164,9 +166,15 @@ export function Checkout() {
                   {b.shop.sample ? <small>محل نموذج</small> : null}
                   <span>{fmt(b.sub + b.shop.fee)}</span>
                 </header>
+                <div className="spics" aria-hidden="true">
+                  {b.l.slice(0, 6).map(({ x }) => (
+                    <Shot key={x.id} x={x} sizes="64px" />
+                  ))}
+                </div>
                 <p>
-                  {nItems(b.l.length)}، التوصيل {b.shop.fee ? fmt(b.shop.fee) : 'مجاني'}
+                  {nItems(b.l.length)} بـ{fmt(b.sub)}
                 </p>
+                <Ship s={b.shop} sub={b.sub} />
                 <label>
                   ملاحظة للمحل، اختياري
                   <input maxLength={200} value={notes[b.shop.id] ?? ''} onChange={(e) => setNotes({ ...notes, [b.shop.id]: e.target.value })} />
@@ -201,6 +209,7 @@ export function Checkout() {
               <dd>{fee ? fmt(fee) : 'مجاني'}</dd>
             </div>
           </dl>
+          {picked.length > 1 ? <Cash g={picked} /> : null}
           {fail ? (
             <p className="warn" role="alert">
               {fail}
@@ -214,7 +223,10 @@ export function Checkout() {
               {busy ? 'يرسل…' : 'أرسل الطلب'}
             </button>
           </div>
-          <p className="note">تدفع نقداً لكل محل من يوصلك طلبه.</p>
+          <p className="paid">
+            <Icon n="cash" />
+            الدفع نقداً لكل سائق عند الاستلام. ماكو أي مبلغ تدفعه هسه.
+          </p>
         </aside>
       </div>
     </form>

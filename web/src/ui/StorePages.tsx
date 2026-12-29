@@ -2,20 +2,31 @@
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { asset, cnt, nItems } from '@/lib/base';
-import { DEPTS, groupOf, GROUPS, look, shopKind } from '@/lib/catalog';
+import { DEPTS, GROUPS, look, shopKind } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
-import type { DeptKey } from '@/lib/types';
+import { side, SIDES, type Side } from '@/lib/trust';
+import type { DeptKey, Shop } from '@/lib/types';
 import { Back, Empty, Grid } from './bits';
 import { Icon } from './Icon';
 import { Front, NightButton } from './Stores';
+import { ShopRate } from './Trust';
 
 const PAGE = 24;
+
+/** تحت كل واجهة: وين، وتقييم اللي اشتروا منه */
+const ShopLine = ({ s }: { s: Shop }) => (
+  <p className="shl">
+    <b>{s.area}</b>
+    <ShopRate s={s} small />
+  </p>
+);
 
 export function Stores() {
   const { cat } = useMall();
   const [g, setG] = useState('');
+  const [z, setZ] = useState<Side | ''>('');
   const set = GROUPS.find((x) => x.k === g);
-  const list = set ? cat.shops.filter((s) => s.items.filter((x) => set.l.includes(x.d)).length >= Math.min(3, s.items.length)) : cat.shops;
+  const list = cat.shops.filter((s) => (!set || s.items.filter((x) => set.l.includes(x.d)).length >= Math.min(3, s.items.length)) && (!z || side(s.area) === z));
   return (
     <div className="allst">
       <header className="hd">
@@ -24,6 +35,13 @@ export function Stores() {
         </h1>
         <NightButton />
       </header>
+      <div className="line" role="group" aria-label="وين">
+        {(['r', 'k'] as const).map((k) => (
+          <button type="button" key={k} aria-pressed={z === k} onClick={() => setZ(z === k ? '' : k)}>
+            {SIDES[k]}
+          </button>
+        ))}
+      </div>
       <div className="line" role="group" aria-label="شنو يبيع">
         <button type="button" aria-pressed={!g} onClick={() => setG('')}>
           الكل
@@ -36,7 +54,10 @@ export function Stores() {
       </div>
       <div className="wallst">
         {list.map((s, i) => (
-          <Front key={s.id} s={s} i={i} eager={i < 4} sizes="(max-width:640px) 50vw, (max-width:1280px) 34vw, 26vw" />
+          <div key={s.id}>
+            <Front s={s} i={i} eager={i < 4} sizes="(max-width:640px) 50vw, (max-width:1280px) 34vw, 26vw" />
+            <ShopLine s={s} />
+          </div>
         ))}
       </div>
     </div>
@@ -59,19 +80,17 @@ export function Store() {
   const at = cat.shops.indexOf(s);
   const near = [...cat.shops.slice(at + 1), ...cat.shops.slice(0, at)].slice(0, 4);
   const l = cat.items.filter((x) => x.shop.id === s.id && (!d || x.d === d));
-  const m = new Map<string, number>();
-  for (const x of s.items) m.set(groupOf(x.d).k, (m.get(groupOf(x.d).k) ?? 0) + 1);
-  const hue = [...m].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'base';
   const tel = s.phone.replace(/[^\d+]/g, '');
   return (
     <div className="store">
-      <header className="sth" data-g={hue}>
+      <header className="sth">
         <div className="stt">
           <Back />
           <h1>{s.name}</h1>
           <p>
             {shopKind(s)}، {nItems(s.items.length)}
           </p>
+          <ShopRate s={s} />
           {s.sample ? (
             <p className="demo">محل نموذج حتى تشوف شكل المول. بضاعته وأسعاره ورقمه للعرض.</p>
           ) : tel ? (

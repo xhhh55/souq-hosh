@@ -242,7 +242,10 @@ interface Token {
 export interface Found {
   items: Offer[];
   shops: Shop[];
+  /** الكلام اسم محل، فالمحلات تطلع أول */
   named: boolean;
+  /** البضاعة من محل مكتوب اسمه كامل */
+  own: boolean;
   depts: DeptKey[];
   place: SpaceKey | null;
   un: string[];
@@ -251,7 +254,17 @@ export function find(cat: Catalog, q: string, lim = 60): Found {
   const priced = price(' ' + norm(q) + ' ');
   let t = priced[0];
   const r = priced[1];
-  const same = cat.same;
+  /* مكتوب اسم محل كامل: النتائج من بضاعته بس، وباقي الكلام يدوّر داخلها */
+  const said = new Set(t.split(' ').filter(Boolean));
+  const own = cat.shops.filter((s) => {
+    const n = norm(s.name).split(' ').filter(Boolean);
+    return n.length > 1 && n.every((w) => said.has(w));
+  });
+  if (own.length) {
+    const drop = new Set(own.flatMap((s) => norm(`${s.name} ${s.area}`).split(' ')));
+    t = ` ${[...said].filter((w) => !drop.has(w)).join(' ')} `;
+  }
+  const same = own.length ? (x: Offer): Offer[] => [x] : cat.same;
   for (const [a, b] of PH) t = t.replace(a, b);
   let place: SpaceKey | null = null;
   const T: Token[] = [];
@@ -271,7 +284,7 @@ export function find(cat: Catalog, q: string, lim = 60): Found {
     T.push({ w, c, s: syn(w) });
   }
   const real = T.filter((x) => !x.pl),
-    L = cat.items,
+    L = own.length ? cat.items.filter((x) => own.includes(x.shop)) : cat.items,
     out: { x: Offer; sc: number }[] = [];
   const hitB = (k: Token, d: Map<string, number>): number => {
     let b = 0;
@@ -303,7 +316,7 @@ export function find(cat: Catalog, q: string, lim = 60): Found {
     } else if (place) {
       if (!inP) continue;
       sc = 3 - SPACES[place].im.indexOf(x.im ?? '') * 0.05;
-    } else if (!r.hi && !r.lo && !r.sort) continue;
+    } else if (!own.length && !r.hi && !r.lo && !r.sort) continue;
     if ((x.im === 'glue' || x.im === 'grout' || x.im === 'skirting') && !/لاصق|غرا|صمغ|تروي|فواصل|وزر|حاف|نعل/.test(t)) sc *= 0.5;
     if (inP) sc = sc * 1.35 + 1;
     out.push({ x, sc });
@@ -332,7 +345,7 @@ export function find(cat: Catalog, q: string, lim = 60): Found {
     return k.c.some((c) => W.includes(c) || (c.length > 3 && W.some((z) => near(c, z)))) || !!k.s?.some((z) => W.includes(z));
   };
   const names = T.filter((k) => k.w !== 'محلات' && k.w !== 'محل');
-  const sh = names.length ? cat.shops.filter((s) => names.every((k) => has(s.name + ' ' + s.area, k))) : [];
+  const sh = own.length ? own : names.length ? cat.shops.filter((s) => names.every((k) => has(s.name + ' ' + s.area, k))) : [];
   const by = new Map<string, Shop>();
   l.slice(0, 12).forEach((x) => by.set(x.shop.id, x.shop));
   const dep = (Object.keys(DEPTS) as DeptKey[]).filter((k) => names.length && names.some((q) => has(DEPTS[k], q))).slice(0, 3);
@@ -343,6 +356,6 @@ export function find(cat: Catalog, q: string, lim = 60): Found {
   if (r.lo) un.push('فوق ' + fmtQ(r.lo));
   if (r.hi) un.push('لحد ' + fmtQ(r.hi));
   if (r.sort) un.push('الأرخص أول');
-  return { items: l, shops: sh.length ? sh : [...by.values()].slice(0, 4), named: sh.length > 0, depts: dep, place, un };
+  return { items: l, shops: sh.length ? sh : [...by.values()].slice(0, 4), named: sh.length > 0, own: own.length > 0, depts: dep, place, un };
 }
 export const TRY = ['ضوه هادي لكافيه', 'أرضية حمام ما تنزلق', 'كرسي مريح للدراسة', 'شي يبرّد الغرفة', 'رفوف عرض لمحل ملابس', 'قنفة أقل من 700 ألف'];

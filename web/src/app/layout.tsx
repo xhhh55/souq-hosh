@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: title, template: '%s، ZIRU MALL' },
   description,
+  manifest: `${process.env.NEXT_PUBLIC_BASE}/manifest.webmanifest`,
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE}/icon.svg`, apple: `${process.env.NEXT_PUBLIC_BASE}/icon.png` },
   openGraph: { type: 'website', title, description, url: SITE, locale: 'ar_IQ', siteName: 'ZIRU MALL', images: [{ url: `${SITE}thumb.jpg`, width: 1200, height: 630 }] },
   twitter: { card: 'summary_large_image', images: [`${SITE}thumb.jpg`] },

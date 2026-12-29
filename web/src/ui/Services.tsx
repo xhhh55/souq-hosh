@@ -1,13 +1,12 @@
 'use client';
-// أدوات المول تشتغل بمكانها: الأرضية تنحسب، واللوحة تتبدل، واسم المحل يطلع على واجهته
+// أدوات المول تشتغل بمكانها: الأرضية تنحسب وتنزل بالسلة، واسم المحل يطلع على واجهته
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { arr, asset, fmt, obj, store } from '@/lib/base';
-import { from, SETS, untouched } from '@/lib/board';
+import { fmt, obj, qty, store } from '@/lib/base';
 import { plan, RULES } from '@/lib/calc';
-import { photo } from '@/lib/catalog';
-import { useMall } from '@/lib/engine';
+import { texture } from '@/lib/catalog';
+import { add, toast, useMall } from '@/lib/engine';
 import { Icon } from './Icon';
 import { Building } from './Stores';
 
@@ -37,7 +36,7 @@ function Calc() {
     </label>
   );
   return (
-    <section className="t-calc" data-g="water" aria-labelledby="tc">
+    <section className="t-calc" aria-labelledby="tc">
       <h2 id="tc">
         <Link href="/calculator/">الحاسبة</Link>
       </h2>
@@ -47,7 +46,7 @@ function Calc() {
           style={{
             inlineSize: `${(l / LMAX) * 100}%`,
             blockSize: `${(w / WMAX) * 100}%`,
-            backgroundImage: `url(${asset(`img/x/${im}.webp`)})`,
+            backgroundImage: `url(${texture(im)})`,
             backgroundSize: `${(1.6 / l) * 100}% ${(1.6 / w) * 100}%`,
           }}
         >
@@ -56,7 +55,7 @@ function Calc() {
       </div>
       <div className="mat5" role="group" aria-label="خامة الأرضية">
         {FLOORS.map(([k, n]) => (
-          <button type="button" key={k} aria-label={n} aria-pressed={im === k} onClick={() => setIm(k)} style={{ backgroundImage: `url(${asset(`img/x/${k}.webp`)})` }} />
+          <button type="button" key={k} aria-label={n} aria-pressed={im === k} onClick={() => setIm(k)} style={{ backgroundImage: `url(${texture(k, true)})` }} />
         ))}
         <span>{FLOORS.find(([k]) => k === im)?.[1]}</span>
       </div>
@@ -66,12 +65,27 @@ function Calc() {
       </div>
       <footer>
         <p aria-live="polite">
-          <b>{fmt(sum)}</b> د.ع
-          <small>{rows.length > 1 ? 'الأرضية ومواد تركيبها' : 'الأرضية'}</small>
+          <small>تحتاج، ويا {RULES.waste}% هدر للقص</small>
+          <b>{qty(rows[0]?.q ?? 0, rows[0]?.offers[0]?.u ?? 'م²')}</b>
+          <small>
+            {fmt(sum)} د.ع{rows.length > 1 ? '، ويا مواد تركيبها' : ''}
+          </small>
         </p>
         <button
           type="button"
-          className="btn k"
+          className="btn y"
+          disabled={!rows.length}
+          onClick={() => {
+            for (const x of rows) add(x.offers[0]!.id, x.q, true);
+            toast('الأرضية ومواد تركيبها صارت بالسلة', { label: 'افتح السلة', run: () => router.push('/cart/') });
+          }}
+        >
+          <Icon n="cart" />
+          أضف الكمية للسلة
+        </button>
+        <button
+          type="button"
+          className="btn"
           onClick={() => {
             const s = obj(store.get('zm_calc'));
             store.set('zm_calc', { r: { h: 3, doors: 1, wins: 1, ...obj(s.r), l, w }, k: { ...obj(s.k), floor: im } });
@@ -79,49 +93,6 @@ function Calc() {
           }}
         >
           احسب الغرفة كلها
-        </button>
-      </footer>
-    </section>
-  );
-}
-
-function Board3() {
-  const router = useRouter();
-  const [at, setAt] = useState(0);
-  const s = SETS[at]!;
-  return (
-    <section className="t-board" data-g="home" aria-labelledby="ta">
-      <h2 id="ta">
-        <Link href="/atelier/">الأتيليه</Link>
-      </h2>
-      <div className="mini" key={at} role="img" aria-label={`لوحة ${s.n}`}>
-        {s.b.map(([k, im, x, y, w], i) => {
-          const css = { left: `${x * 100}%`, top: `${y * 150}%`, width: `${w * 100}%`, animationDelay: `${i * 70}ms` };
-          return k === 'mat' ? (
-            <i key={im} style={{ ...css, backgroundImage: `url(${asset(`img/x/${im}.webp`)})` }} />
-          ) : (
-            <img key={im} src={photo({ im })} alt="" loading="lazy" decoding="async" style={css} />
-          );
-        })}
-      </div>
-      <div className="line" role="group" aria-label="لوحات جاهزة">
-        {SETS.map((x, i) => (
-          <button type="button" key={x.n} aria-pressed={i === at} onClick={() => setAt(i)}>
-            {x.n}
-          </button>
-        ))}
-      </div>
-      <footer>
-        <p>خامات وقطع من المحلات على لوحة وحدة، حتى تشوف شنو يلوگ لشنو.</p>
-        <button
-          type="button"
-          className="btn w"
-          onClick={() => {
-            if (untouched(arr(store.get('zm_board')).map(obj))) store.set('zm_board', from(s));
-            router.push('/atelier/');
-          }}
-        >
-          افتح اللوحة
         </button>
       </footer>
     </section>
@@ -159,7 +130,7 @@ export function Mine() {
         }}
       >
         <input value={n} maxLength={28} onChange={(e) => save(e.target.value)} placeholder="اكتب اسم محلك" aria-label="اسم محلك" autoComplete="organization" enterKeyHint="done" />
-        <button className="btn k">
+        <button className="btn y">
           افتحه بالمول
           <Icon n="next" />
         </button>
@@ -169,9 +140,8 @@ export function Mine() {
 }
 
 export const Services = () => (
-  <div className="tools3">
+  <div className="tools2">
     <Calc />
-    <Board3 />
     <Mine />
   </div>
 );

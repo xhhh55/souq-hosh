@@ -22,6 +22,12 @@ export interface Item {
   st?: number;
   r?: number;
   rn?: number;
+  /** وقت الإضافة */
+  c?: number;
+  /** السعر قبل التنزيل. يكتبه الخادم بس إذا السعر القديم بقى أسبوع */
+  w?: number;
+  /** بكم طلب واصل انباعت */
+  so?: number;
 }
 
 export interface Shop {
@@ -32,6 +38,8 @@ export interface Shop {
   hours: string;
   fee: number;
   min: number;
+  /** خلال كم يوم يوصّل. 0 نفس اليوم، وبلا قيمة المحل ما حدد */
+  eta?: number;
   created: number;
   sample: boolean;
   items: Item[];
@@ -47,6 +55,8 @@ export interface Ad {
   id: string;
   kind: Tags;
   title: string;
+  /** سطر واحد تحت العنوان */
+  say?: string;
   /** وين يودّي */
   href: string;
   cta: string;
@@ -58,6 +68,8 @@ export interface Ad {
   tallSrc?: string;
   /** لون الكتابة فوگ الصورة. إذا ماكو، الكتابة على لوحة بيضة */
   ink?: 'k' | 'w';
+  /** غرفة جاهزة: قطعها تنضغط فوگ الصورة */
+  room?: string;
   /** قطع الإعلان المتحرك */
   pieces: string[];
   shop?: string;

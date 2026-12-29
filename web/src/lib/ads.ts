@@ -8,33 +8,23 @@ export const STILL_AD = 7;
 
 /** صورة قسم بمقاسين */
 const scene = (k: string): { src: string; tall: string } => ({ src: asset(`img/c/${k}-w.webp`), tall: asset(`img/c/${k}-t.webp`) });
+/** غرفة كل قطعة بيها تنضغط وتنباع */
+const room = (k: string): { kind: 'image'; src: null; room: string; ink: 'k'; pieces: string[] } => ({ kind: 'image', src: null, room: k, ink: 'k', pieces: [] });
 
-/** إعلانات المول نفسه: فيديو، حركة، وصورة ثابتة. إعلانات المحلات تجي من لوحة الإدارة وتنعرض قبلها */
+/** إعلانات المول نفسه. إعلانات المحلات (فيديو، حركة، أو صورة) تجي من لوحة الإدارة وتنعرض قبلها */
 export const HOUSE_ADS: Ad[] = [
+  { id: 'salon', title: 'بيتك كامل، من\u00a0مكان\u00a0واحد', say: 'كل قطعة بهذي الصالة من محلات بغداد. اضغط عليها وشوف سعرها.', href: '/market/', cta: 'افتح السوق', ...room('salon') },
+  { id: 'cafe', title: 'كافيهك جاهز من الكاونتر للكرسي', say: 'كاونتر، كراسي، وإنارة، من محلات متخصصة بالكافيهات.', href: '/atelier/?r=cafe', cta: 'جهّز كافيهك', ...room('cafe') },
+  { id: 'bed', title: 'غرفة نوم كاملة بضغطة', say: 'السرير والكومدي والإنارة سوا، وكل محل يوصّل قطعه.', href: '/atelier/?r=bed', cta: 'شوف الغرفة', ...room('bed') },
   {
-    id: 'zero',
-    kind: 'video',
-    title: 'بيتك كامل، من\u00a0مكان\u00a0واحد',
-    href: '/market/',
-    cta: 'افتح السوق',
-    src: asset('vid/sun-w.mp4'),
-    tallSrc: asset('vid/sun-t.mp4'),
-    poster: scene('zero').src,
-    tall: scene('zero').tall,
+    id: 'tile',
+    kind: 'image',
+    title: 'مرمر وكاشي وباركيه',
+    say: 'اكتب قياس غرفتك، والحاسبة تطلعلك الكمية ويا الهدر.',
+    href: '/calculator/',
+    cta: 'احسب أرضيتك',
+    ...scene('surface'),
     ink: 'k',
     pieces: [],
   },
-  { id: 'home', kind: 'image', title: 'لوّن الصالة بلون واحد', href: '/market/?g=home', cta: 'شوف الأثاث', ...scene('home'), ink: 'w', pieces: [] },
-  { id: 'tile', kind: 'image', title: 'مرمر وكاشي وباركيه', href: '/market/?g=surface', cta: 'شوف الأرضيات', ...scene('surface'), ink: 'w', pieces: [] },
-  {
-    id: 'cafe',
-    kind: 'motion',
-    title: 'كافيهك جاهز من الماكنة للكرسي',
-    href: '/market/?s=cafe',
-    cta: 'جهّز كافيهك',
-    src: null,
-    pieces: ['coffeebar', 'espresso', 'stool4', 'menub'],
-    shop: 'محمصة للتجهيزات',
-  },
-  { id: 'yard', kind: 'image', title: 'الحديقة صارت صالة ثانية', href: '/market/?g=yard', cta: 'شوف الجلسات', ...scene('yard'), ink: 'k', pieces: [] },
 ];

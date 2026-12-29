@@ -1,4 +1,5 @@
 // الكتالوج: محلات العرض، الأقسام بترتيب البناء، والصور والمقاسات
+import dimsRaw from '@/data/dims.json';
 import pieces from '@/data/pieces.json';
 import raw from '@/data/catalog.json';
 import { arr, asset, num, obj, str } from './base';
@@ -73,6 +74,7 @@ export function cleanShop(v: unknown, media: string): Shop | null {
     hours: str(s.hours, 30),
     fee: num(s.fee),
     min: num(s.min),
+    ...(s.eta == null || s.eta === '' ? {} : { eta: num(s.eta, 0, 30) }),
     created: num(s.created),
     sample: false,
     items: arr(s.items)
@@ -97,16 +99,28 @@ export function cleanShop(v: unknown, media: string): Shop | null {
           it.r = num(x.r, 0, 5);
           it.rn = num(x.rn);
         }
+        if (num(x.c) > 0) it.c = num(x.c);
+        if (num(x.w) > it.p) it.w = num(x.w);
+        if (num(x.so) > 0) it.so = num(x.so);
         return it;
       }),
   };
 }
 
-export const SAMPLES: Shop[] = raw.shops.map((s) => ({
+/* محلات العرض: أسعارها ووقت توصيلها وتنزيلاتها للعرض. التقييم والمبيعات ما تنكتب لها أبداً */
+const ETA = [2, 1, 1, 3, 1, 7, 7, 5, 2, 3, 1, 4, 7, 2, 5, 1, 5, 1, 3, 2];
+const WAS: Record<string, number> = { s9p66: 1.18, s1p9: 1.15, s3p24: 1.25, s6p0: 1.12, s18p0: 1.1, s10p1: 1.15, s9p92: 1.2, s5p8: 1.12, s2p7: 1.1, s9p74: 1.15, s14p0: 1.12, s3p20: 1.2 };
+const round = (n: number): number => Math.round(n / 1000) * 1000;
+export const SAMPLES: Shop[] = raw.shops.map((s, j) => ({
   ...s,
   created: 0,
   sample: true,
-  items: (s.items as unknown as [string, DeptKey, number, string, string][]).map(([n, d, p, u, im], i) => ({ id: `${s.id}p${i}`, n, d, p, u, im, ph: null })),
+  eta: ETA[j] ?? 3,
+  items: (s.items as unknown as [string, DeptKey, number, string, string][]).map(([n, d, p, u, im], i) => {
+    const id = `${s.id}p${i}`;
+    const w = WAS[id] ? round(p * WAS[id]) : 0;
+    return { id, n, d, p, u, im, ph: null, ...(w > p ? { w } : {}) };
+  }),
 }));
 
 export interface Catalog {
@@ -133,6 +147,16 @@ export function build(live: Shop[], hideSamples: boolean): Catalog {
   return { shops, items, byId: new Map(items.map((x) => [x.id, x])), same: (x) => groups.get(key(x)) ?? [x] };
 }
 
+/** نفس المواد من هاي القائمة بس (بعد الفلترة): كل مادة مرة وحدة وبأقل سعر بيها */
+export function lowest(cat: Catalog, list: Offer[]): Offer[] {
+  const best = new Map<string, Offer>();
+  for (const x of list) {
+    const k = cat.same(x)[0]?.id ?? x.id;
+    const b = best.get(k);
+    if (!b || x.p < b.p) best.set(k, x);
+  }
+  return [...best.values()];
+}
 /** قائمة بلا تكرار: كل مادة مرة وحدة وبأقل سعر */
 export function uniq(cat: Catalog, list: Offer[]): Offer[] {
   const seen = new Set<string>();
@@ -170,6 +194,9 @@ export const photo = (x: { im: string | null; ph?: string | null }): string => x
 export const thumb = (x: { im: string | null; ph?: string | null }): string => x.ph ?? asset(`img/s/${x.im ?? 'cement'}.webp`);
 export const srcSet = (x: { im: string | null; ph?: string | null }): string | undefined => (x.ph ? undefined : `${thumb(x)} 1x, ${photo(x)} 2x`);
 export const dims = (im: string | null): [number, number] => (im && WH[im]) || [400, 400];
+/** صورة المنتج بالاستوديو: نفس الخلفية ونفس الضوه لكل البضاعة. ns نص الحجم */
+export const plain = (x: { im: string | null; ph?: string | null }, small = false): string => x.ph ?? asset(`img/${small ? 'ns' : 'n'}/${x.im ?? 'cement'}.webp`);
+export const plainSet = (x: { im: string | null; ph?: string | null }): string | undefined => (x.ph ? undefined : `${plain(x, true)} 360w, ${plain(x)} 720w`);
 /** صورة المنتج بمشهد قسمه: حايط وأرضية وشمس حقيقية. gs نص الحجم */
 export const shot = (x: { im: string | null; ph?: string | null }, small = false): string => x.ph ?? asset(`img/${small ? 'gs' : 'g'}/${x.im ?? 'cement'}.webp`);
 export const shotSet = (x: { im: string | null; ph?: string | null }): string | undefined => (x.ph ? undefined : `${shot(x, true)} 432w, ${shot(x)} 864w`);
@@ -183,6 +210,16 @@ export function height(x: Item): number | null {
   const t = x.im ? CM[x.im] : undefined;
   return t && !t.endsWith('s') ? parseInt(t, 10) : null;
 }
+/** عرض، عمق، ارتفاع بالسنتيمتر، من المجسم نفسه. للقطع بس، والمواد ما الها أبعاد وحدة */
+const BOX = dimsRaw as unknown as Record<string, [number, number, number]>;
+export function box(x: Item): [number, number, number] | null {
+  const b = x.im && !x.ph ? BOX[x.im] : undefined;
+  if (!b) return null;
+  const k = x.h ? x.h / b[2] : 1;
+  return [Math.round(b[0] * k), Math.round(b[1] * k), Math.round(b[2] * k)];
+}
+/** مقاس البلاطة مثل ما مكتوب باسمها: 60×60 */
+export const tileOf = (x: Item): string | null => (x.d === 'tiles' ? (/\d+×\d+/.exec(x.n)?.[0] ?? null) : null);
 /** وين توگف القطعة: معلّقة من السقف، على الحايط، لو على الأرض */
 export function place(x: { im: string | null }): 'hang' | 'wall' | 'floor' {
   const t = x.im ? CM[x.im] : undefined;
@@ -237,7 +274,9 @@ export function front(shops: Shop[], s: Shop): string {
   }
   return m.get(s.id) ?? 'new';
 }
-export const facade = (k: string, night = false, small = false): string => asset(`img/st/${k}${night ? '-n' : ''}${small ? '-s' : ''}.webp`);
+export const facade = (k: string, night = false, size: '' | 's' | 'm' = ''): string => asset(`img/st/${k}${night ? '-n' : ''}${size && `-${size}`}.webp`);
+/** خامة كاملة للأرضيات، وصغيرة للأزرار */
+export const texture = (k: string, small = false): string => asset(`img/x/${k}${small ? '-s' : ''}.webp`);
 /** لافتة كل بناية: خطها، ولونها، ولون ضوّها بالليل إذا حروفها تضوي */
 const SIGN: Record<string, [font: string, ink: string, lit?: string]> = {
   s1: ['ruqaa', '#123a7a'],

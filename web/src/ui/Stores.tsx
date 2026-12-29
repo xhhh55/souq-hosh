@@ -27,7 +27,7 @@ export function Building({ k, name, kind, eager, sizes, i = 0 }: { k: string; na
   const { font, ink, lit } = signOf(k);
   const [one, two] = (kind ?? '').split('، ');
   const on = night ? moon : moon && !day;
-  const set = (n: boolean): { src: string; srcSet: string; sizes: string } => ({ src: facade(k, n), srcSet: `${facade(k, n, true)} 450w, ${facade(k, n)} 900w`, sizes });
+  const set = (n: boolean): { src: string; srcSet: string; sizes: string } => ({ src: facade(k, n), srcSet: `${facade(k, n, 's')} 450w, ${facade(k, n, 'm')} 680w, ${facade(k, n)} 900w`, sizes });
   return (
     <>
       {/* قبل ما تنعرف الساعة تنتظر، حتى الزائر بالليل ما ينزل شارع كامل بالنهار */}

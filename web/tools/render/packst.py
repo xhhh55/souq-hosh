@@ -10,4 +10,5 @@ if __name__=='__main__':
     for f in sys.argv[1:]:
         n=f.endswith('-n');im=grade(Image.open(S+f+'.png').convert('RGB'),n)
         im.filter(ImageFilter.UnsharpMask(1,40,2)).save(D+f+'.webp','WEBP',quality=82,method=6);im.resize((450,675),Image.LANCZOS).filter(ImageFilter.UnsharpMask(.7,45,2)).save(D+f+'-s.webp','WEBP',quality=78,method=6)
+        im.resize((680,1020),Image.LANCZOS).filter(ImageFilter.UnsharpMask(.6,35,2)).save(D+f+'-m.webp','WEBP',quality=74,method=6)
         print(f,os.path.getsize(D+f+'.webp')//1024,os.path.getsize(D+f+'-s.webp')//1024)

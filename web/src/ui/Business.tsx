@@ -216,6 +216,9 @@ function Tell({ x, set }: { x: Good; set: (ab: string) => void }) {
   );
 }
 
+const ETAS = ['نفس اليوم', 'يوم واحد', 'يومين', '3 أيام', '4 أيام', '5 أيام', '6 أيام', 'أسبوع'];
+const money = (v: string): string => latin(v).replace(/\D/g, '').slice(0, 9);
+
 function Stock({ t, row, reload }: { t: Trade; row: Record<string, unknown>; reload: () => Promise<void> }) {
   const base = useMemo(() => arr(row.items).map(obj), [row]);
   const first = useMemo<Good[]>(
@@ -235,10 +238,15 @@ function Stock({ t, row, reload }: { t: Trade; row: Record<string, unknown>; rel
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => setL(first), [first]);
+  /** شروط التوصيل: الزبون يشوفها بالمنتج والسلة قبل ما يطلب */
+  const way0 = useMemo(() => ({ fee: String(num(row.fee)), min: num(row.min) ? String(num(row.min)) : '', eta: row.eta == null ? '' : String(num(row.eta, 0, 30)) }), [row]);
+  const [way, setWay] = useState(way0);
+  useEffect(() => setWay(way0), [way0]);
+  const moved = way.fee !== way0.fee || way.min !== way0.min || way.eta !== way0.eta;
   const [open, setOpen] = useState<string | null>(null);
   const [bare, setBare] = useState(false);
   const touched = (x: Good, i: number): boolean => x.p !== first[i]?.p || x.st !== first[i]?.st || x.ab.trim() !== first[i]?.ab;
-  const changed = l.filter(touched).length;
+  const changed = l.filter(touched).length + (moved ? 1 : 0);
   const blank = first.filter((x) => !x.ab).length;
   /* كلام مكتوب وبعده ما انحفظ: المتصفح يسأل قبل ما تنسد الصفحة */
   useEffect(() => {
@@ -272,7 +280,7 @@ function Stock({ t, row, reload }: { t: Trade; row: Record<string, unknown>; rel
       return { ...x, p: Number(g.p), st0: x.st ?? null, st: g.st === '' ? null : Number(g.st), ...(say === first[i]!.ab ? {} : { ab: say }) };
     });
     try {
-      await t.saveShop({ ...row, items });
+      await t.saveShop({ ...row, fee: Number(way.fee) || 0, min: Number(way.min) || 0, ...(way.eta === way0.eta ? {} : { eta: way.eta === '' ? null : Number(way.eta) }), items });
       await reload();
       setOpen(null);
       toast('انحفظت التعديلات');
@@ -293,6 +301,30 @@ function Stock({ t, row, reload }: { t: Trade; row: Record<string, unknown>; rel
           {busy ? 'يحفظ…' : changed ? `احفظ ${cnt(changed, 'تعديل واحد', 'تعديلين', 'تعديلات', 'تعديل')}` : 'كلها محفوظة'}
         </button>
       </div>
+      <fieldset className="way">
+        <legend>التوصيل</legend>
+        <label>
+          الأجرة، د.ع
+          <input inputMode="numeric" dir="ltr" value={way.fee} placeholder="0 يعني مجاني" onChange={(e) => setWay({ ...way, fee: money(e.target.value) })} />
+        </label>
+        <label>
+          يوصل خلال
+          <select value={way.eta} onChange={(e) => setWay({ ...way, eta: e.target.value })}>
+            <option value="">أتصل بالزبون وأأكده</option>
+            {ETAS.map((n, i) => (
+              <option key={n} value={i}>
+                {n}
+              </option>
+            ))}
+            {Number(way.eta) > 7 ? <option value={way.eta}>{cnt(Number(way.eta), 'يوم', 'يومين', 'أيام', 'يوم')}</option> : null}
+          </select>
+        </label>
+        <label>
+          أقل طلب، د.ع
+          <input inputMode="numeric" dir="ltr" value={way.min} placeholder="بلا حد" onChange={(e) => setWay({ ...way, min: money(e.target.value) })} />
+        </label>
+        <p>الزبون يشوفها بصفحة كل مادة وبالسلة، قبل ما يطلب.</p>
+      </fieldset>
       {blank ? (
         <div className="chips">
           <button type="button" aria-pressed={bare} onClick={() => setBare(!bare)}>

@@ -1,13 +1,16 @@
 'use client';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { from, SETS, type Bit } from '@/lib/board';
-import { arr, asset, BASE, fmt, num, obj, store, str, uid } from '@/lib/base';
-import { dims, GROUPS, photo, thumb, uniq } from '@/lib/catalog';
+import { arr, fmt, num, obj, store, str, uid } from '@/lib/base';
+import { dims, GROUPS, photo, texture, thumb, uniq } from '@/lib/catalog';
 import { add, toast, useMall } from '@/lib/engine';
+import { ROOMS } from '@/lib/rooms';
 import type { Offer } from '@/lib/types';
 import { Price, Shot } from './bits';
 import { Icon } from './Icon';
+import { Rooms } from './Room';
 
 /** الخامة، واسمها، وصورة المنتج اللي تنباع بيها */
 const MATS: [string, string, string | null][] = [
@@ -43,7 +46,7 @@ const hOf = (b: Bit): number => {
   return (b.w * h) / w;
 };
 
-export function Atelier() {
+export function Moodboard() {
   const { cat } = useMall();
   const board = useRef<HTMLDivElement>(null);
   const [bits, setBits] = useState<Bit[]>([]);
@@ -110,7 +113,7 @@ export function Atelier() {
     g.fillRect(0, 0, c.width, c.height);
     for (const b of bits) {
       const im = new Image();
-      im.src = b.k === 'mat' ? asset(`img/x/${b.im}.webp`) : photo({ im: b.im });
+      im.src = b.k === 'mat' ? texture(b.im) : photo({ im: b.im });
       await im.decode().catch(() => undefined);
       if (!im.naturalWidth) continue;
       if (b.k === 'mat') {
@@ -140,9 +143,9 @@ export function Atelier() {
   const cur = bits.find((b) => b.id === sel);
   const label = (b: Bit): string => (b.k === 'mat' ? (MATS.find((m) => m[0] === b.im)?.[1] ?? 'خامة') : (cat.items.find((x) => x.im === b.im)?.n ?? 'قطعة'));
   return (
-    <div className="atel">
+    <section className="atel" aria-labelledby="mb">
       <header className="ph1">
-        <h1>الأتيليه</h1>
+        <h2 id="mb">سوّي لوحتك</h2>
         <p>اجمع الخامات والقطع على لوحة وحدة، وشوفهن سوا قبل ما تشتري.</p>
       </header>
       <div className="abar">
@@ -214,7 +217,7 @@ export function Atelier() {
                 onPointerUp={() => (drag.current = null)}
                 onPointerCancel={() => (drag.current = null)}
               >
-                {b.k === 'mat' ? <span style={{ backgroundImage: `url(${BASE}/img/x/${b.im}.webp)` }} /> : <img src={photo({ im: b.im })} alt="" draggable={false} />}
+                {b.k === 'mat' ? <span style={{ backgroundImage: `url(${texture(b.im)})` }} /> : <img src={photo({ im: b.im })} alt="" draggable={false} />}
                 {sel === b.id ? <i /> : null}
               </div>
             ))}
@@ -260,7 +263,7 @@ export function Atelier() {
             {tab === 'mat'
               ? MATS.map(([im, n]) => (
                   <button type="button" key={im} className="sw" onClick={() => put('mat', im)}>
-                    <span style={{ backgroundImage: `url(${BASE}/img/x/${im}.webp)` }} />
+                    <span style={{ backgroundImage: `url(${texture(im, true)})` }} />
                     {n}
                   </button>
                 ))
@@ -312,6 +315,18 @@ export function Atelier() {
           </footer>
         </section>
       ) : null}
-    </div>
+    </section>
+  );
+}
+
+/** الأتيليه: غرفة جاهزة تتسوّق منها، وبعدها لوحة الزبون */
+export function Atelier() {
+  const q = useSearchParams().get('r') ?? '';
+  const [first] = useState(ROOMS.some((r) => r.k === q) ? q : 'salon');
+  return (
+    <>
+      <Rooms first={first} pick={(k) => history.replaceState(null, '', `${location.pathname}?r=${k}`)} />
+      <Moodboard />
+    </>
   );
 }

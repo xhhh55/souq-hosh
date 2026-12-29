@@ -1,24 +1,31 @@
 'use client';
-// البحث: شاشة كاملة تنفتح من أي مكان، والنتائج تطلع وانت تكتب
+// البحث: حقل ثابت بالشريط، والنتائج تطلع وانت تكتب: أقسام، محلات، وبضاعة بأسعارها
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DEPTS, groupOf, GROUPS } from '@/lib/catalog';
+import { arr, asset, cnt, store } from '@/lib/base';
+import { DEPTS, facade, front, groupOf, GROUPS } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
-import { find, type Found } from '@/lib/find';
-import { Board, Price, Shot } from './bits';
+import { find, TRY, type Found } from '@/lib/find';
+import { stars } from '@/lib/trust';
+import { Plus, Price, Shot, Stars } from './bits';
 import { Icon } from './Icon';
 
 let show: ((word: string) => void) | null = null;
 export const openFind = (word = ''): void => show?.(word);
 
-/** زر بشكل حقل: يفتح شاشة البحث */
+/** زر بشكل حقل: يفتح البحث بمكانه */
 export const Seek = ({ word = '' }: { word?: string }) => (
   <button type="button" className="seek" aria-haspopup="dialog" onClick={() => openFind(word)}>
     <Icon n="find" />
-    <span>{word || 'شتحتاج؟'}</span>
+    <span>{word || 'دوّر على مادة، محل، أو قسم'}</span>
   </button>
 );
+const SEEN = 'zm_find';
+const seen = (): string[] =>
+  arr(store.get(SEEN))
+    .filter((x): x is string => typeof x === 'string')
+    .slice(0, 6);
 
 export function Finder() {
   const { cat } = useMall();
@@ -26,12 +33,14 @@ export function Finder() {
   const path = usePathname();
   const ask = useSearchParams().has('find');
   const [q, setQ] = useState('');
+  const [old, setOld] = useState<string[]>([]);
   const box = useRef<HTMLDialogElement>(null);
   const inp = useRef<HTMLInputElement>(null);
-  const r = useMemo<Found | null>(() => (q.trim().length > 1 ? find(cat, q, 8) : null), [cat, q]);
+  const r = useMemo<Found | null>(() => (q.trim().length > 1 ? find(cat, q, 120) : null), [cat, q]);
   useEffect(() => {
     show = (word) => {
       setQ(word);
+      setOld(seen());
       if (!box.current?.open) box.current?.showModal();
       inp.current?.focus();
       requestAnimationFrame(() => inp.current?.select());
@@ -45,68 +54,137 @@ export function Finder() {
     if (ask) openFind();
   }, [ask]);
   const shut = (): void => box.current?.close();
+  /** الكلمة تنحفظ بهذا الجهاز بس، حتى يرجع لها بضغطة */
+  const keep = (): void => {
+    const w = q.trim().slice(0, 60);
+    if (w.length > 1) store.set(SEEN, [w, ...seen().filter((x) => x !== w)].slice(0, 6));
+    shut();
+  };
+  const all = `/market/?q=${encodeURIComponent(q.trim())}`;
+  const words = (l: string[], t: string) => (
+    <section>
+      <h2>{t}</h2>
+      <div className="chips">
+        {l.map((w) => (
+          <button
+            type="button"
+            key={w}
+            onClick={() => {
+              setQ(w);
+              inp.current?.focus();
+            }}
+          >
+            {w}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
   return (
-    <dialog ref={box} className="finder" aria-label="البحث بالمول">
-      <form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!q.trim()) return;
-          shut();
-          router.push(`/market/?q=${encodeURIComponent(q.trim())}`);
-        }}
-      >
-        <Icon n="find" />
-        <input ref={inp} type="search" value={q} maxLength={120} autoComplete="off" enterKeyHint="search" placeholder="شتحتاج؟" aria-label="دوّر بالمول" onChange={(e) => setQ(e.target.value)} />
-        <button type="button" className="x" aria-label="سد البحث" onClick={shut}>
-          <Icon n="x" />
-        </button>
-      </form>
-      {r ? (
-        <div className="sres">
-          {r.depts.length || r.shops.length ? (
-            <div className="chips">
-              {r.depts.map((d) => (
-                <Link key={d} href={`/market/?d=${d}`} onClick={shut}>
-                  {DEPTS[d]}
+    <dialog ref={box} className="finder" aria-label="البحث بالمول" onClick={(e) => e.target === box.current && shut()}>
+      <div>
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!q.trim()) return;
+            keep();
+            router.push(all);
+          }}
+        >
+          <Icon n="find" />
+          <input
+            ref={inp}
+            type="search"
+            value={q}
+            maxLength={120}
+            autoComplete="off"
+            enterKeyHint="search"
+            placeholder="دوّر على مادة، محل، أو قسم"
+            aria-label="دوّر بالمول"
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === 'Escape' && shut()}
+          />
+          <button type="button" className="x" aria-label="سد البحث" onClick={shut}>
+            <Icon n="x" />
+          </button>
+        </form>
+        {r ? (
+          <div className="sres" data-side={r.depts.length || r.shops.length ? '' : undefined}>
+            {r.items.length ? (
+              <section>
+                <h2>بضاعة</h2>
+                <ul>
+                  {r.items.slice(0, 7).map((x) => (
+                    <li key={x.id}>
+                      <Shot x={x} sizes="76px" />
+                      <div>
+                        <Link href={`/product/?id=${x.id}`} onClick={keep}>
+                          {x.n}
+                        </Link>
+                        <small>{x.shop.name}</small>
+                        <Price n={x.p} u={x.u} was={x.w} />
+                      </div>
+                      <Plus x={x} />
+                    </li>
+                  ))}
+                </ul>
+                <Link className="btn wide" href={all} onClick={keep}>
+                  شوف {cnt(r.items.length, 'النتيجة', 'النتيجتين', 'نتائج', 'نتيجة')}
                 </Link>
-              ))}
-              {r.shops.slice(0, 3).map((s) => (
-                <Link key={s.id} href={`/store/?id=${s.id}`} onClick={shut}>
-                  <Icon n="store" />
-                  {s.name}
-                </Link>
-              ))}
-            </div>
-          ) : null}
-          {r.items.length ? (
-            <ul>
-              {r.items.map((x) => (
-                <li key={x.id}>
-                  <Link href={`/product/?id=${x.id}`} data-g={groupOf(x.d).k} onClick={shut}>
-                    <Shot x={x} sizes="(max-width: 900px) 50vw, 25vw" />
-                    <span>{x.n}</span>
-                    <Price n={x.p} u={x.u} />
+              </section>
+            ) : (
+              <p>ما لكينا بضاعة بهذا الوصف. جرّب كلمة ثانية.</p>
+            )}
+            {r.depts.length || r.shops.length ? (
+              <aside>
+                {r.depts.length ? (
+                  <section>
+                    <h2>أقسام</h2>
+                    {r.depts.map((d) => (
+                      <Link key={d} className="srow" href={`/market/?d=${d}`} onClick={keep}>
+                        <img src={asset(`img/c/${groupOf(d).k}-s.webp`)} width={420} height={560} alt="" />
+                        <b>{DEPTS[d]}</b>
+                        <small>{groupOf(d).n}</small>
+                      </Link>
+                    ))}
+                  </section>
+                ) : null}
+                {r.shops.length ? (
+                  <section>
+                    <h2>{r.named ? 'محلات' : 'محلات تبيعها'}</h2>
+                    {r.shops.slice(0, 4).map((s) => {
+                      const v = stars(s);
+                      return (
+                        <Link key={s.id} className="srow" href={`/store/?id=${s.id}`} onClick={keep}>
+                          <img src={facade(front(cat.shops, s), false, 's')} width={450} height={675} alt="" />
+                          <b>{s.name}</b>
+                          {v ? <Stars r={v.r} n={v.n} small /> : <small>{s.area}</small>}
+                        </Link>
+                      );
+                    })}
+                  </section>
+                ) : null}
+              </aside>
+            ) : null}
+          </div>
+        ) : (
+          <div className="sidle">
+            {old.length ? words(old, 'آخر ما دوّرت عليه') : null}
+            {words(TRY, 'اكتبها مثل ما تحچيها')}
+            <section>
+              <h2>الأقسام</h2>
+              <nav className="chips" aria-label="الأقسام">
+                {GROUPS.map((g) => (
+                  <Link key={g.k} href={`/market/?g=${g.k}`} onClick={shut}>
+                    {g.n}
                   </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>ما لكينا شي بهذا الوصف. جرّب كلمة ثانية.</p>
-          )}
-        </div>
-      ) : (
-        <>
-          <Board done={shut} />
-          <nav className="names" aria-label="الأقسام">
-            {GROUPS.map((g) => (
-              <Link key={g.k} href={`/market/?g=${g.k}`} onClick={shut}>
-                {g.n}
-              </Link>
-            ))}
-          </nav>
-        </>
-      )}
+                ))}
+              </nav>
+            </section>
+          </div>
+        )}
+      </div>
     </dialog>
   );
 }

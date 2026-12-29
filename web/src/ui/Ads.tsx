@@ -1,14 +1,16 @@
 'use client';
 // شاشة الإعلانات: فيديو لحد دقيقة، رسوم متحركة، وصور ثابتة
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { MAX_AD, STILL_AD } from '@/lib/ads';
 import { asset, still } from '@/lib/base';
 import { height } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
+import { spots } from '@/lib/rooms';
 import type { Ad } from '@/lib/types';
 import { Pic } from './bits';
 import { Icon } from './Icon';
+import { Dots, RoomPic, useTall } from './Room';
 
 /** الاستوديو صفحة برّا التطبيق، فرابطه عادي */
 const Go = ({ href, ...p }: { href: string } & Omit<ComponentProps<'a'>, 'href'>) => (href.endsWith('.html') ? <a href={asset(href)} {...p} /> : <Link href={href} {...p} />);
@@ -28,10 +30,31 @@ function Motion({ a }: { a: Ad }) {
   );
 }
 
+/** غرفة تملي الشاشة، ونقاطها تبقى فوگ قطعها مهما انگصت الصورة */
+function Fitted({ k, eager, hold }: { k: string; eager: boolean; hold: (v: boolean) => void }) {
+  const { cat } = useMall();
+  const tall = useTall();
+  const [on, setOn] = useState('');
+  /* بالموبايل حواف الصورة تنگص، ونقطة ما تنشاف ما تنعرض */
+  const l = useMemo(() => spots(cat, k, tall ? 't' : 'h').filter((s) => !s.area && (!tall || Math.abs(s.at[0] - 0.5) < 0.33)), [cat, k, tall]);
+  useEffect(() => hold(!!on), [on, hold]);
+  return (
+    <div className="rfit">
+      <figure>
+        <RoomPic k={k} wide="h" eager={eager} />
+        <Dots l={l} on={on} set={setOn} />
+      </figure>
+    </div>
+  );
+}
+
 export function Ads() {
   const { ads } = useMall();
   const [at, setAt] = useState(0);
   const [on, setOn] = useState(true);
+  /** بطاقة قطعة مفتوحة: الإعلان ينتظر */
+  const hold = useRef(false);
+  const wait = useCallback((v: boolean) => void (hold.current = v), []);
   /** الفيديو ينشاف بس بعد ما تمشي لقطاته. لحد هذاك الوقت الصورة هي اللي تنشاف */
   const [live, setLive] = useState(false);
   /** أي قص من الفيديو: عريض أو طولي. فارغ يعني الجهاز يوفّر بالنت أو يوقّف الحركة */
@@ -61,7 +84,7 @@ export function Ads() {
     setLive(false);
     const v = vid.current;
     const tick = (now: number): void => {
-      const run = on && seen.current && !document.hidden;
+      const run = on && seen.current && !document.hidden && !hold.current;
       let p = 0;
       if (v && can && run && v.paused && !v.ended && !asked) {
         asked = true;
@@ -94,15 +117,13 @@ export function Ads() {
   }, [at, on, go, a.id, film]);
 
   const pic = a.kind === 'image' ? a.src : a.kind === 'video' ? a.poster : null;
-  /* لون الشريط فوگ الإعلان من لون الإعلان نفسه */
   const ink = a.ink ?? (a.kind === 'motion' ? 'w' : 'k');
-  useEffect(() => {
-    document.documentElement.dataset.ink = ink;
-  }, [ink]);
   return (
     <section className="ads" ref={root} data-ink={ink} data-plate={(!a.ink && a.kind !== 'motion') || undefined} aria-roledescription="عارض" aria-label="إعلانات المول">
-      <div className="screen" key={a.id} data-kind={a.kind}>
-        {pic ? (
+      <div className="screen" key={a.id} data-kind={a.kind} data-room={a.room}>
+        {a.room ? (
+          <Fitted k={a.room} eager={!at} hold={wait} />
+        ) : pic ? (
           <picture>
             {a.tall ? <source media="(max-width: 640px)" srcSet={a.tall} width={1080} height={1440} /> : null}
             <img src={pic} alt="" width={1920} height={1080} fetchPriority={at ? 'auto' : 'high'} />
@@ -113,11 +134,11 @@ export function Ads() {
         {a.kind === 'video' && a.src && film ? (
           <video ref={vid} src={film === 't' && a.tallSrc ? a.tallSrc : a.src} data-live={live || undefined} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
         ) : null}
-        <Go className="hit" href={a.href} tabIndex={-1} aria-hidden="true" />
+        {a.room ? null : <Go className="hit" href={a.href} tabIndex={-1} aria-hidden="true" />}
       </div>
       <div className="adt" key={a.id + at}>
         <h2>{a.title}</h2>
-        {a.shop ? <p>إعلان من {a.shop}</p> : null}
+        {a.shop ? <p>إعلان من {a.shop}</p> : a.say ? <p>{a.say}</p> : null}
         <Go className="btn y big" href={a.href}>
           {a.cta}
         </Go>

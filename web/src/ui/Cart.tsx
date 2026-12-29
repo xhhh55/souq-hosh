@@ -1,13 +1,14 @@
 'use client';
 import Link from 'next/link';
-import { fmt, nItems, nShops } from '@/lib/base';
-import { groupOf } from '@/lib/catalog';
+import { cnt, fmt, nItems, nShops } from '@/lib/base';
+import { facade, front } from '@/lib/catalog';
 import { applySaving, byShop, saver, setQty, toast, useMall } from '@/lib/engine';
 import { Empty, Price, Shot, Stepper } from './bits';
 import { Icon } from './Icon';
+import { Cash, Ship, ShopRate } from './Trust';
 
 export function Cart() {
-  useMall();
+  const { cat } = useMall();
   const g = byShop();
   if (!g.length) return <Empty title="سلتك فارغة" text="افتح السوق أو المحلات، وأي شي يعجبك ضيفه هنا." />;
   const sub = g.reduce((a, b) => a + b.sub, 0);
@@ -15,7 +16,14 @@ export function Cart() {
   const cut = saver();
   return (
     <div className="cart">
-      <h1>السلة</h1>
+      <header className="chead">
+        <h1>السلة</h1>
+        <p>
+          {g.length > 1
+            ? `سلتك من ${nShops(g.length)}، فتوصلك ${cnt(g.length, 'شحنة وحدة', 'شحنتين', 'شحنات', 'شحنة')}. كل محل يوصّل طلبه وحده، وتدفعله نقداً من يوصلك.`
+            : 'المحل يوصّلك الطلب، وتدفعله نقداً من يوصلك.'}
+        </p>
+      </header>
       <div className="two">
         <div>
           {cut ? (
@@ -36,7 +44,7 @@ export function Cart() {
               </div>
               <button
                 type="button"
-                className="btn k"
+                className="btn y"
                 onClick={() => {
                   applySaving(cut);
                   toast(`وفّرت ${fmt(cut.save)} د.ع`);
@@ -46,23 +54,30 @@ export function Cart() {
               </button>
             </section>
           ) : null}
-          {g.map((b) => (
-            <section className="basket" key={b.shop.id}>
+          {g.map((b, i) => (
+            <section className="basket" key={b.shop.id} aria-label={`طلبك من ${b.shop.name}`}>
               <header>
-                <h2>
-                  <Link href={`/store/?id=${b.shop.id}`}>{b.shop.name}</Link>
-                </h2>
-                <b>{fmt(b.sub)}</b>
+                <img src={facade(front(cat.shops, b.shop), false, 's')} width={450} height={675} alt="" loading="lazy" />
+                <div>
+                  <small>{g.length > 1 ? `شحنة ${i + 1} من ${g.length}` : 'شحنة وحدة'}</small>
+                  <h2>
+                    <Link href={`/store/?id=${b.shop.id}`}>{b.shop.name}</Link>
+                  </h2>
+                  <p>
+                    {b.shop.area}
+                    {b.shop.sample ? '، محل نموذج' : ''} <ShopRate s={b.shop} small />
+                  </p>
+                </div>
               </header>
               <ul>
                 {b.l.map(({ x, q, s }) => (
                   <li key={s.id + x.id}>
-                    <Link href={`/product/?id=${x.id}`} className="bp" data-g={groupOf(x.d).k} tabIndex={-1} aria-hidden="true">
+                    <Link href={`/product/?id=${x.id}`} className="bp" tabIndex={-1} aria-hidden="true">
                       <Shot x={x} sizes="200px" />
                     </Link>
                     <div>
                       <Link href={`/product/?id=${x.id}`}>{x.n}</Link>
-                      <Price n={x.p} u={x.u} />
+                      <Price n={x.p} u={x.u} was={x.w} />
                       {x.st !== undefined && q > x.st ? <em>باقي {fmt(x.st)} بس</em> : null}
                     </div>
                     <Stepper v={q} label={`كمية ${x.n}`} set={(n) => setQty(s.id, x.id, n)} />
@@ -81,7 +96,20 @@ export function Cart() {
                   </li>
                 ))}
               </ul>
-              {b.shop.min && b.sub < b.shop.min ? <p className="warn">باقي {fmt(b.shop.min - b.sub)} د.ع لأقل طلب عند هذا المحل، وممكن يعتذر.</p> : null}
+              <Ship s={b.shop} sub={b.sub} />
+              {b.shop.min && b.sub < b.shop.min ? (
+                <p className="warn">
+                  باقي {fmt(b.shop.min - b.sub)} د.ع لأقل طلب، والمحل ممكن يعتذر. <Link href={`/store/?id=${b.shop.id}`}>كمّل من نفس المحل</Link>
+                </p>
+              ) : null}
+              <footer>
+                <span>
+                  {fmt(b.sub)} بضاعة + {b.shop.fee ? `${fmt(b.shop.fee)} توصيل` : 'توصيل مجاني'}
+                </span>
+                <p>
+                  تدفع لسائق المحل <Price n={b.sub + b.shop.fee} />
+                </p>
+              </footer>
             </section>
           ))}
         </div>
@@ -97,6 +125,12 @@ export function Cart() {
               <dd>{fee ? fmt(fee) : 'مجاني'}</dd>
             </div>
           </dl>
+          {g.length > 1 ? (
+            <details className="cashd">
+              <summary>كم أحضّر لكل محل؟</summary>
+              <Cash g={g} />
+            </details>
+          ) : null}
           <div className="payup">
             <p className="tot">
               <Price n={sub + fee} />
@@ -105,7 +139,10 @@ export function Cart() {
               كمّل الطلب
             </Link>
           </div>
-          <p className="note">تدفع نقداً لكل محل من يوصلك طلبه.</p>
+          <p className="paid">
+            <Icon n="cash" />
+            الدفع نقداً عند الاستلام، وماكو أي مبلغ تدفعه هسه.
+          </p>
         </aside>
       </div>
     </div>

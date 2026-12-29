@@ -154,6 +154,8 @@ const lin = (h: string): [number, number, number] =>
     return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   }) as [number, number, number];
 type V3 = [number, number, number];
+/** صورة تتجمّع عينة فوق عينة: مقاسها، شگد بيها، ومخزنها */
+type Film = { w: number; h: number; n: number; b: [WebGLTexture, WebGLFramebuffer][] };
 const spread = (n: number, len: number, w: number, gap: number): number[] => {
   const k = Math.min(n, 6, Math.floor((len - 0.2) / (w + gap)));
   return Array.from({ length: Math.max(0, k) }, (_, i) => (len * (i + 1)) / (k + 1));
@@ -168,13 +170,18 @@ export class RoomView {
   /** معدل انعكاس كل خامة، حتى التعريض ينضبط */
   private mean = new Map<string, V3>([['', [0.36, 0.35, 0.33]]]);
   private shot: ((b: Blob | null) => void) | null = null;
-  private buf: [WebGLTexture, WebGLFramebuffer][] = [];
+  /** النسخة السريعة وقت الحركة، والدقيقة اللي تنرسم على مهل من توقف */
+  private quick: Film | null = null;
+  private fine: Film | null = null;
+  private row = 0;
+  private rows = 0;
+  private full: number;
   private u = new Map<string, WebGLUniformLocation | null>();
   private look: Look | null = null;
-  private n = 0;
   private k = 1;
   private scale: number;
   private raf = 0;
+  private late = 0;
   private last = 0;
   private slow = 0;
   private on = true;
@@ -195,7 +202,8 @@ export class RoomView {
     this.fmt = g.getExtension('EXT_color_buffer_float') ? g.RGBA32F : g.getExtension('EXT_color_buffer_half_float') ? g.RGBA16F : 0;
     if (!this.fmt) throw new Error('float');
     this.g = g;
-    this.scale = lite ? 0.5 : Math.min(devicePixelRatio || 1, 1.75);
+    this.full = lite ? 1 : Math.min(devicePixelRatio || 1, 1.75);
+    this.scale = lite ? 0.5 : this.full;
     this.pt = this.prog(TRACE);
     this.ps = this.prog(SHOW);
     g.bindVertexArray(g.createVertexArray());
@@ -258,14 +266,24 @@ export class RoomView {
     this.restart();
   }
   restart(): void {
-    this.n = 0;
-    if (!this.raf && this.on && !this.dead) this.raf = requestAnimationFrame(this.tick);
+    if (this.quick) this.quick.n = 0;
+    this.fine = this.drop(this.fine);
+    this.row = 0;
+    this.next();
+  }
+  /** الإطار الجاي، وواحد بس بالانتظار. الرسم بالمعالج ياخذ نفس بين إطار وإطار */
+  private next(wait = 0): void {
+    window.clearTimeout(this.late);
+    if (this.raf || !this.on || this.dead) return;
+    if (wait) this.late = window.setTimeout(() => this.next(), wait);
+    else this.raf = requestAnimationFrame(this.tick);
   }
   /** يوگف من تطلع الغرفة من الشاشة */
   show(on: boolean): void {
     this.on = on;
-    if (on && this.n < this.most) this.raf ||= requestAnimationFrame(this.tick);
+    if (on && !this.done) this.next();
     if (!on) {
+      window.clearTimeout(this.late);
       cancelAnimationFrame(this.raf);
       this.raf = 0;
     }
@@ -279,16 +297,24 @@ export class RoomView {
   save(): Promise<Blob | null> {
     return new Promise((ok) => {
       this.shot = ok;
+      window.clearTimeout(this.late);
       this.raf ||= requestAnimationFrame(this.tick);
     });
   }
+  /** إذا صغرت الصورة حتى تلحك، عينات أقل بالسريعة والباقي للدقيقة */
   private get most(): number {
-    return this.lite ? 40 : 420;
+    return this.lite ? 40 : this.scale < this.full ? 96 : 420;
+  }
+  private get enough(): number {
+    return this.lite ? 48 : 144;
+  }
+  private get done(): boolean {
+    return !!this.quick && this.quick.n >= this.most && (this.scale >= this.full || (this.fine?.n ?? 0) >= this.enough);
   }
   /** وين توگف وشتشوف: يم الزاوية، والعين على الشباك والباب */
-  private cam(): { p: V3; x: V3; y: V3; z: V3; tan: number } {
+  private cam(f: Film): { p: V3; x: V3; y: V3; z: V3; tan: number } {
     const { l, w, h } = this.look!.room;
-    const asp = this.c.width / Math.max(1, this.c.height);
+    const asp = f.w / f.h;
     const p: V3 = [l - Math.min(0.35, l * 0.2), w - Math.min(0.3, w * 0.2), Math.min(1.5, h * 0.55)];
     /* 45 درجة من الزاوية: الحايطين اللي وراك ما يدخلن بالصورة مهما كان القياس */
     const fov = ((asp > 1 ? 88 : 74) * Math.PI) / 180;
@@ -303,18 +329,13 @@ export class RoomView {
     const tan = Math.tan(fov / 2);
     return { p, x: r.map((v) => v * tan) as V3, y: u.map((v) => (v * tan) / asp) as V3, z, tan };
   }
-  private size(): boolean {
+  private film(old: Film | null, scale: number): Film {
     const g = this.g;
-    const w = Math.max(2, Math.round(this.c.clientWidth * this.scale));
-    const h = Math.max(2, Math.round(this.c.clientHeight * this.scale));
-    if (this.c.width === w && this.c.height === h && this.buf.length) return false;
-    this.c.width = w;
-    this.c.height = h;
-    for (const [t, f] of this.buf) {
-      g.deleteTexture(t);
-      g.deleteFramebuffer(f);
-    }
-    this.buf = [0, 1].map(() => {
+    const w = Math.max(2, Math.round(this.c.clientWidth * scale));
+    const h = Math.max(2, Math.round(this.c.clientHeight * scale));
+    if (old && old.w === w && old.h === h) return old;
+    this.drop(old);
+    const b = [0, 1].map(() => {
       const t = g.createTexture();
       g.bindTexture(g.TEXTURE_2D, t);
       g.texStorage2D(g.TEXTURE_2D, 1, this.fmt, w, h);
@@ -325,36 +346,70 @@ export class RoomView {
       g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0);
       return [t, f] as [WebGLTexture, WebGLFramebuffer];
     });
-    return true;
+    return { w, h, n: 0, b };
+  }
+  private drop(f: Film | null): null {
+    for (const [t, b] of f?.b ?? []) {
+      this.g.deleteTexture(t);
+      this.g.deleteFramebuffer(b);
+    }
+    return null;
   }
   private tick = (now: number): void => {
     this.raf = 0;
     const l = this.look;
     if (!l || this.dead || !this.c.clientWidth) return;
-    /* الجهاز القوي ياخذ عينات أكثر بكل إطار، والضعيف أقل، وبعدها تصغر الصورة */
-    const dt = now - this.last;
+    /* وقت الاستراحة مال الرسم بالمعالج مو من وقت الشغل */
+    const dt = now - this.last - (this.lite ? 70 : 0);
     this.last = now;
-    if (!this.lite && this.n > 0 && dt < 400) {
-      if (dt < 19 && this.k < 8) this.k++;
-      else if (dt > 30 && this.k > 1) this.k--;
-      else if (dt > 55 && this.k === 1 && ++this.slow > 6 && this.scale > 0.45) {
-        this.scale *= 0.75;
-        this.slow = 0;
-        this.n = 0;
+    let q = (this.quick = this.film(this.quick, this.scale));
+    if (q.n < this.most) {
+      /* الجهاز القوي ياخذ عينات أكثر بكل إطار، والضعيف أقل، وبعدها تصغر الصورة */
+      if (!this.lite && q.n > 0 && dt < 400) {
+        if (dt < 19 && this.k < 8) this.k++;
+        else if (dt > 30 && this.k > 1) this.k--;
+        else if (dt > 55 && this.k === 1 && ++this.slow > 6 && this.scale > 0.45) {
+          this.scale *= 0.75;
+          this.slow = 0;
+          q = this.quick = this.film(q, this.scale);
+        }
       }
+      this.trace(l, q, this.k, 0, q.h);
+      this.expose(l, q);
+    } else if (!this.done) {
+      /* وقفت الحركة والصورة مصغّرة: نرسمها بدقتها الكاملة شريط شريط، وتطلع من تصفى */
+      const f = (this.fine ??= this.film(null, this.full));
+      if (!f.n && !this.row) this.rows = Math.ceil((q.w * q.h) / f.w);
+      else if (dt > 45) this.rows = Math.max(8, Math.floor(this.rows * 0.7));
+      else if (dt < 19) this.rows = Math.min(f.h, Math.ceil(this.rows * 1.2));
+      const to = Math.min(f.h, this.row + this.rows);
+      this.trace(l, f, 1, this.row, to);
+      this.row = to < f.h ? to : 0;
+      if (!this.row && f.n >= 48 && f.n % 24 === 0) this.expose(l, f);
     }
-    if (this.size()) this.n = 0;
+    if (this.shot) {
+      /* الحفظ من نفس الإطار، حتى المتصفح ما يمسح اللوحة قبله */
+      this.expose(l, (this.fine?.n ?? 0) >= 48 ? this.fine! : q);
+      this.c.toBlob(this.shot, 'image/jpeg', 0.92);
+      this.shot = null;
+    }
+    if (!this.seen) {
+      this.seen = true;
+      this.onReady();
+    }
+    if (!this.done) this.next(this.lite ? 60 : 0);
+  };
+  /** عينة جديدة لكل نقطة بين صفين، وتنضاف لمعدل اللي قبلها */
+  private trace(l: Look, f: Film, k: number, from: number, to: number): void {
     const g = this.g;
     const t = this.pt;
     const { l: L, w: W, h: H, wins, doors } = l.room;
-    const c = this.cam();
-    const cw = this.c.width;
-    const ch = this.c.height;
+    const c = this.cam(f);
     const ws = H < 2 ? [] : spread(wins, L, WINDOW, 0.25);
     const top = Math.min(H - 0.12, 2.15);
     const ds = H < 2.1 ? [] : spread(doors, W, 0.9, 0.2);
     const kind = (k: string): [number, number, number, number] => (MAT[k] ? [...MAT[k], 0] : [1, 0.7, 0, k === 'zellige' ? 2 : 1]);
-    g.viewport(0, 0, cw, ch);
+    g.viewport(0, 0, f.w, f.h);
     g.useProgram(t);
     const v3 = (n: string, v: V3): void => g.uniform3f(this.at(t, n), ...v);
     v3('uR', [L, W, H]);
@@ -382,11 +437,11 @@ export class RoomView {
         this.at(t, 'uD'),
         ds.flatMap((x) => [x - 0.45, x + 0.45]),
       );
-    g.uniform2f(this.at(t, 'uS'), cw, ch);
-    g.uniform1f(this.at(t, 'uPx'), (2 * c.tan) / cw);
-    g.uniform1i(this.at(t, 'uN'), this.n);
-    g.uniform1i(this.at(t, 'uK'), this.k);
-    const [a, b] = this.buf as [[WebGLTexture, WebGLFramebuffer], [WebGLTexture, WebGLFramebuffer]];
+    g.uniform2f(this.at(t, 'uS'), f.w, f.h);
+    g.uniform1f(this.at(t, 'uPx'), (2 * c.tan) / f.w);
+    g.uniform1i(this.at(t, 'uN'), f.n);
+    g.uniform1i(this.at(t, 'uK'), k);
+    const [a, b] = f.b as [[WebGLTexture, WebGLFramebuffer], [WebGLTexture, WebGLFramebuffer]];
     [this.texture(MAT[l.floor] ? l.floor : ''), this.texture(MAT[l.wall] ? l.wall : ''), this.texture('walnut'), a[0]].forEach((x, i) => {
       g.activeTexture(g.TEXTURE0 + i);
       g.bindTexture(g.TEXTURE_2D, x);
@@ -394,10 +449,24 @@ export class RoomView {
     });
     g.activeTexture(g.TEXTURE0);
     g.bindFramebuffer(g.FRAMEBUFFER, b[1]);
+    g.enable(g.SCISSOR_TEST);
+    g.scissor(0, from, f.w, to - from);
     g.drawArrays(g.TRIANGLES, 0, 3);
-    if (!this.n) this.marks(c);
-    this.n += this.k;
-    this.buf = [b, a];
+    g.disable(g.SCISSOR_TEST);
+    if (!f.n && !from) this.marks(c);
+    if (to < f.h) return;
+    f.n += k;
+    f.b = [b, a];
+  }
+  /** يطلّع الصورة على الشاشة: تعريض، توازن أبيض، وتنعيم أول العينات */
+  private expose(l: Look, f: Film): void {
+    const g = this.g;
+    const { l: L, w: W, h: H, wins } = l.room;
+    const lights = H < 2 ? 0 : spread(wins, L, WINDOW, 0.25).length;
+    if (this.c.width !== f.w || this.c.height !== f.h) {
+      this.c.width = f.w;
+      this.c.height = f.h;
+    }
     /* التعريض مثل الكاميرا: غرفة چبيرة بشباك واحد تنفتح عدستها أكثر */
     const surf = 2 * (L * W + L * H + W * H);
     const mw: V3 = l.wall === 'paint_color' ? lin(l.paint) : l.wall === 'zellige' ? [0.02, 0.16, 0.1] : (this.mean.get(l.wall) ?? [0.86, 0.855, 0.84]);
@@ -405,7 +474,7 @@ export class RoomView {
     const rgb = [0, 1, 2].map((i) => Math.min(0.8, (mf[i]! * L * W + mw[i]! * 2 * (L + W) * H + (l.ceil ? 0.86 : 0.41) * L * W) / surf));
     const lum = (v: number[]): number => v[0]! * 0.3 + v[1]! * 0.59 + v[2]! * 0.11;
     const rho = lum(rgb);
-    const lit = ws.length ? ws.length * WINDOW * WINDOW * 11.5 : 0.36 * 34;
+    const lit = lights ? lights * WINDOW * WINDOW * 11.5 : 0.36 * 34;
     const seen = (lit * (0.3 + rho)) / (surf * (1 - rho));
     /* وتوازن الأبيض مثل الكاميرا: لون الحايط يبين مثل علبته، والغرفة ما تنصبغ كلها بيه */
     const warm = l.ceil === 'ceiling' ? [1.06, 1, 0.88] : [0.98, 1, 1.06];
@@ -413,26 +482,15 @@ export class RoomView {
     const wb = cast.map((x) => (lum(cast) / x) ** 0.52);
     const ev = (0.82 * (0.62 + rho * 1.25)) / Math.pow(seen, 0.8) / (l.ceil === 'ceiling' ? 1.7 : 1);
     g.bindFramebuffer(g.FRAMEBUFFER, null);
+    g.viewport(0, 0, f.w, f.h);
     g.useProgram(this.ps);
     g.activeTexture(g.TEXTURE0);
-    g.bindTexture(g.TEXTURE_2D, b[0]);
+    g.bindTexture(g.TEXTURE_2D, f.b[0]![0]);
     g.uniform1i(this.at(this.ps, 'uT'), 0);
     g.uniform3f(this.at(this.ps, 'uE'), ev * wb[0]!, ev * wb[1]!, ev * wb[2]!);
-    g.uniform2f(this.at(this.ps, 'uS'), cw, ch);
+    g.uniform2f(this.at(this.ps, 'uS'), f.w, f.h);
     g.drawArrays(g.TRIANGLES, 0, 3);
-    if (this.shot) {
-      this.c.toBlob(this.shot, 'image/jpeg', 0.92);
-      this.shot = null;
-    }
-    if (!this.seen) {
-      this.seen = true;
-      this.onReady();
-    }
-    if (this.n < this.most && this.on) {
-      if (this.lite) window.setTimeout(() => (this.raf ||= this.dead || !this.on ? 0 : requestAnimationFrame(this.tick)), 60);
-      else this.raf = requestAnimationFrame(this.tick);
-    }
-  };
+  }
   /** أماكن أرقام القياس على الصورة، بالنسبة المئوية */
   private marks(c: { p: V3; x: V3; y: V3; z: V3; tan: number }): void {
     const { l, w, h } = this.look!.room;
@@ -459,6 +517,7 @@ export class RoomView {
   }
   close(): void {
     this.dead = true;
+    window.clearTimeout(this.late);
     cancelAnimationFrame(this.raf);
     this.g.getExtension('WEBGL_lose_context')?.loseContext();
   }

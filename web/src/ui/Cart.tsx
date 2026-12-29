@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { fmt, nItems, nShops } from '@/lib/base';
 import { groupOf } from '@/lib/catalog';
 import { applySaving, byShop, saver, setQty, toast, useMall } from '@/lib/engine';
-import { Empty, Pic, Price, Stepper } from './bits';
+import { Empty, Price, Shot, Stepper } from './bits';
 import { Icon } from './Icon';
 
 export function Cart() {
@@ -58,7 +58,7 @@ export function Cart() {
                 {b.l.map(({ x, q, s }) => (
                   <li key={s.id + x.id}>
                     <Link href={`/product/?id=${x.id}`} className="bp" data-g={groupOf(x.d).k} tabIndex={-1} aria-hidden="true">
-                      <Pic x={x} />
+                      <Shot x={x} sizes="200px" />
                     </Link>
                     <div>
                       <Link href={`/product/?id=${x.id}`}>{x.n}</Link>

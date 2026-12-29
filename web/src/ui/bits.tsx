@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { asset, fmt, latin } from '@/lib/base';
-import { dims, groupOf, GROUPS, photo, place, shade, srcSet, tall, thumb } from '@/lib/catalog';
+import { dims, groupOf, GROUPS, photo, shot, shotSet, srcSet, thumb } from '@/lib/catalog';
 import { add, inCart, toggleFav, useMall } from '@/lib/engine';
 import type { Offer } from '@/lib/types';
 import { Icon } from './Icon';
@@ -47,17 +47,24 @@ export function Plus({ x }: { x: Offer }) {
   );
 }
 
-/** بلاطة: لونها من لون القسم، والدرجة من المنتج نفسه */
+/** صورة المنتج بمشهدها، تملي مكانها */
+export const Shot = ({ x, alt = '', eager, sizes = '(max-width: 900px) 50vw, (max-width: 1180px) 33vw, 25vw' }: { x: Pick<Offer, 'im' | 'ph'>; alt?: string; eager?: boolean; sizes?: string }) => (
+  <img src={shot(x, true)} srcSet={shotSet(x)} sizes={sizes} width={864} height={1080} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async" />
+);
+
+/** بلاطة: صورة المنتج بمشهد قسمه، والكلام جوّاها على أبيض */
 export const Card = ({ x }: { x: Offer }) => (
-  <article className="card" data-g={groupOf(x.d).k} data-v={shade(x)}>
-    <Link className={x.ph ? 'shot ph' : 'shot'} data-p={place(x)} style={{ '--h': tall(x) } as React.CSSProperties} href={`/product/?id=${x.id}`} tabIndex={-1} aria-hidden="true">
-      <Pic x={x} />
+  <article className="card" data-g={groupOf(x.d).k}>
+    <Link className="shot" href={`/product/?id=${x.id}`} tabIndex={-1} aria-hidden="true">
+      <Shot x={x} />
     </Link>
-    <h3>
-      <Link href={`/product/?id=${x.id}`}>{x.n}</Link>
-    </h3>
-    <Price n={x.p} u={x.u} />
-    <small>{x.st === 0 ? 'خلصت من المحل' : x.shop.name}</small>
+    <div>
+      <h3>
+        <Link href={`/product/?id=${x.id}`}>{x.n}</Link>
+      </h3>
+      <Price n={x.p} u={x.u} />
+      <small>{x.st === 0 ? 'خلصت من المحل' : x.shop.name}</small>
+    </div>
     <Plus x={x} />
     <Fav id={x.id} name={x.n} />
   </article>

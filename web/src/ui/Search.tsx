@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DEPTS, groupOf, GROUPS, shade } from '@/lib/catalog';
+import { DEPTS, groupOf, GROUPS } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import { find, type Found } from '@/lib/find';
-import { Board, Pic, Price } from './bits';
+import { Board, Price, Shot } from './bits';
 import { Icon } from './Icon';
 
 let show: ((word: string) => void) | null = null;
@@ -83,8 +83,8 @@ export function Finder() {
             <ul>
               {r.items.map((x) => (
                 <li key={x.id}>
-                  <Link href={`/product/?id=${x.id}`} data-g={groupOf(x.d).k} data-v={shade(x)} onClick={shut}>
-                    <Pic x={x} />
+                  <Link href={`/product/?id=${x.id}`} data-g={groupOf(x.d).k} onClick={shut}>
+                    <Shot x={x} sizes="(max-width: 900px) 50vw, 25vw" />
                     <span>{x.n}</span>
                     <Price n={x.p} u={x.u} />
                   </Link>

@@ -5,7 +5,7 @@ import { arr, asset, BASE, fmt, num, obj, store, str, uid } from '@/lib/base';
 import { dims, GROUPS, photo, thumb, uniq } from '@/lib/catalog';
 import { add, toast, useMall } from '@/lib/engine';
 import type { Offer } from '@/lib/types';
-import { Pic, Price } from './bits';
+import { Price, Shot } from './bits';
 import { Icon } from './Icon';
 
 /** الخامة، واسمها، وصورة المنتج اللي تنباع بيها */
@@ -323,7 +323,7 @@ export function Atelier() {
           <ul>
             {linked.map((x) => (
               <li key={x.id}>
-                <Pic x={x} />
+                <Shot x={x} sizes="200px" />
                 <div>
                   <Link href={`/product/?id=${x.id}`}>
                     <b>{x.n}</b>

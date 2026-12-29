@@ -8,7 +8,7 @@ import { type Catalog, GROUPS, height, look, lookOf, photo, place, shopKind, thu
 import { useMall } from '@/lib/engine';
 import type { Offer, Shop } from '@/lib/types';
 import { NODES, PER, slotNode, SLOTS, type Slot, slotSide, Walker, type Ware } from '@/lib/walk';
-import { Pic, Price, Sheet } from './bits';
+import { Price, Shot, Sheet } from './bits';
 import { Icon, Pict } from './Icon';
 import { Mark } from './Logo';
 
@@ -363,7 +363,7 @@ function Facing({ f, enter, back }: { f: Place; enter: () => void; back: () => v
           {goods.slice(0, 4).map((x) => (
             <li key={x.id}>
               <Link href={`/product/?id=${x.id}`} aria-label={x.n}>
-                <Pic x={x} />
+                <Shot x={x} sizes="200px" />
               </Link>
               <Price n={x.p} />
             </li>

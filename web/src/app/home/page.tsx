@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import { Ads } from '@/ui/Ads';
-import { Before } from '@/ui/Before';
 import { Depts, Wall } from '@/ui/Depts';
+import { Film } from '@/ui/Film';
 import { Services } from '@/ui/Services';
-import { Spin } from '@/ui/Spin';
 import { Hall, Street } from '@/ui/Stores';
 import { Seek } from '@/ui/Search';
 
@@ -18,11 +17,10 @@ export default function Home() {
         <Seek />
       </div>
       <Depts />
+      <Film />
       <Street />
       <Wall />
       <Hall />
-      <Before />
-      <Spin />
       <Services />
     </>
   );

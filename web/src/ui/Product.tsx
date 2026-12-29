@@ -1,15 +1,20 @@
 'use client';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAbout } from '@/lib/about';
 import { asset, fmt, nShops } from '@/lib/base';
-import { canTry, DEPTS, facade, groupOf, height, place, shade, SPACES, tall, uniq } from '@/lib/catalog';
+import { canTry, canTurn, DEPTS, facade, groupOf, height, SPACES, uniq } from '@/lib/catalog';
 import { add, inCart, reviews, useMall } from '@/lib/engine';
 import { TIPS } from '@/lib/tips';
 import type { Offer, SpaceKey } from '@/lib/types';
-import { Back, Empty, Fav, Grid, Pic, Price, Stepper } from './bits';
+import { Back, Empty, Fav, Grid, Price, Shot, Stepper } from './bits';
 import { Icon } from './Icon';
+import { InRoom } from './InRoom';
+
+/* المجسم ومحرّكه ينزلون بس من يضغط الزبون */
+const Turn = dynamic(() => import('./Turn'), { ssr: false });
 
 interface Review {
   id: number;
@@ -60,10 +65,16 @@ export function Product() {
   const { cat, home, mode } = useMall();
   const x = cat.byId.get(id);
   const [n, setN] = useState(1);
+  const [live, setLive] = useState(false);
+  const [bad, setBad] = useState(false);
   /* محل حاط صورته الخاصة: وصف صورتنا ما ينطبق على بضاعته */
   const about = useAbout(x?.ph ? null : (x?.im ?? null));
   const say = x?.ab ?? about?.[0];
-  useEffect(() => setN(1), [id]);
+  useEffect(() => {
+    setN(1);
+    setLive(false);
+    setBad(false);
+  }, [id]);
   if (!x) return mode === 'wait' && id ? <p className="load">يفتح…</p> : <Empty title="ما لكينا هذي المادة" text="يمكن المحل شالها. دوّر على بديل بالسوق." />;
   const others = cat.same(x).filter((y) => y.id !== x.id);
   const h = height(x);
@@ -89,20 +100,28 @@ export function Product() {
   );
   return (
     <div className="prod">
-      <div className="pmain" data-g={g.k} data-v={shade(x)}>
+      <div className="pmain" data-g={g.k}>
         <Back />
-        <figure className={x.ph ? 'ph' : undefined} data-p={place(x)} style={{ '--h': tall(x) } as React.CSSProperties}>
-          <span>
-            <Pic x={x} big alt={x.n} eager />
-            {h ? (
-              <figcaption>
-                <b>
-                  <span className="vh">الارتفاع </span>
-                  {h} سم
-                </b>
-              </figcaption>
-            ) : null}
-          </span>
+        <figure>
+          <Shot x={x} alt={x.n} eager sizes="(max-width: 900px) 100vw, 56vw" />
+          {live ? (
+            <Turn
+              x={x}
+              fail={() => {
+                setLive(false);
+                setBad(true);
+              }}
+            />
+          ) : null}
+          {canTurn(x) ? (
+            <div className="ways3">
+              <button type="button" className="btn" aria-pressed={live} disabled={bad} onClick={() => setLive(!live)}>
+                <Icon n={live ? 'img' : 'rot'} />
+                {live ? 'رجّع الصورة' : bad ? 'المجسم ما يشتغل بهذا الجهاز' : 'دوّرها 3D'}
+              </button>
+              <InRoom x={x} />
+            </div>
+          ) : null}
         </figure>
         <div className="pinfo">
           <div className="phead">
@@ -112,6 +131,7 @@ export function Product() {
           <Price n={x.p} u={x.u} />
           {best > x.p ? <p className="less">أقل سعر بين {nShops(others.length + 1)} بالمول</p> : null}
           {say ? <p className="lead">{say}</p> : null}
+          {h ? <p className="tallis">الارتفاع {h} سم</p> : null}
           {x.st !== undefined ? <p className="left">{x.st === 0 ? 'خلصت من المحل' : `باقي ${fmt(x.st)} ${x.u}`}</p> : null}
           <div className="buy">
             <div className="qrow">

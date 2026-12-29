@@ -170,6 +170,12 @@ export const photo = (x: { im: string | null; ph?: string | null }): string => x
 export const thumb = (x: { im: string | null; ph?: string | null }): string => x.ph ?? asset(`img/s/${x.im ?? 'cement'}.webp`);
 export const srcSet = (x: { im: string | null; ph?: string | null }): string | undefined => (x.ph ? undefined : `${thumb(x)} 1x, ${photo(x)} 2x`);
 export const dims = (im: string | null): [number, number] => (im && WH[im]) || [400, 400];
+/** صورة المنتج بمشهد قسمه: حايط وأرضية وشمس حقيقية. gs نص الحجم */
+export const shot = (x: { im: string | null; ph?: string | null }, small = false): string => x.ph ?? asset(`img/${small ? 'gs' : 'g'}/${x.im ?? 'cement'}.webp`);
+export const shotSet = (x: { im: string | null; ph?: string | null }): string | undefined => (x.ph ? undefined : `${shot(x, true)} 432w, ${shot(x)} 864w`);
+/** القطع اللي إلها مجسم: تندار بالصفحة، واللي توگف على أرض أو حايط تنزل بغرفة الزبون */
+const R3 = new Set<string>(raw.r3);
+export const canTurn = (x: { im: string | null; ph: string | null }): boolean => !x.ph && !!x.im && R3.has(x.im);
 export const cover = (d: DeptKey): string => COVER[d] ?? 'cement';
 /** ارتفاع القطعة بالسنتيمتر، والمواد اللي تنباع بالمتر أو الكيس ما الها ارتفاع */
 export function height(x: Item): number | null {

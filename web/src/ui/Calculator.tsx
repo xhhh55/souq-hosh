@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { asset, fmt, nItems, num, obj, store } from '@/lib/base';
 import { areas, CEIL, FLOOR, plan, RULES, WALL, WIN, type Room, type Rules } from '@/lib/calc';
 import { add, toast, useMall } from '@/lib/engine';
-import { Pic, Price, Stepper } from './bits';
+import { Price, Shot, Stepper } from './bits';
 import { Icon } from './Icon';
 
 const NONE = 'خليه مثل ما هو';
@@ -189,7 +189,7 @@ export function Calculator() {
             const no = off.has(x.key);
             return (
               <li key={x.key} data-off={no || undefined}>
-                <Pic x={at} />
+                <Shot x={at} sizes="120px" />
                 <div>
                   <b>{at.n}</b>
                   <small>

@@ -21,7 +21,7 @@ for (const f of files(OUT).filter((x) => x.endsWith('.html'))) {
     `img-src 'self' data: blob: https://${API}`,
     `media-src 'self' https://${API}`,
     "font-src 'self'",
-    `connect-src 'self' https://${API} wss://${API}`,
+    `connect-src 'self' blob: https://${API} wss://${API}`,
     "manifest-src 'self'",
     "base-uri 'none'",
     "object-src 'none'",

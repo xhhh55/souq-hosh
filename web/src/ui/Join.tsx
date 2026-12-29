@@ -2,10 +2,10 @@
 // طلب انضمام: صاحب المحل يكتب اسمه ويشوفه على واجهته، ورقمه يوصل لإدارة المول بس
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { phone as readPhone, showPhone, store } from '@/lib/base';
-import { GROUPS } from '@/lib/catalog';
+import { GROUPS, lookOf } from '@/lib/catalog';
 import { askJoin } from '@/lib/engine';
 import { AREAS } from './Auth';
-import { Front } from './Services';
+import { Shopfront } from './Services';
 
 const FAIL: Record<string, string> = { many: 'انرسلت طلبات كثيرة من هنا. جرّب بعد ساعة', bad: 'تأكد من المعلومات وأرسلها مرة ثانية' };
 const BLANK = { name: '', area: '', phone: '', sells: [] as string[] };
@@ -15,7 +15,7 @@ export function Join() {
   const [f, setF] = useState(BLANK);
   const [err, setErr] = useState<Partial<Record<K | 'all', string>>>({});
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState<{ name: string; phone: string } | null>(null);
+  const [sent, setSent] = useState<{ name: string; phone: string; sells: string[] } | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const head = useRef<HTMLHeadingElement>(null);
   /* الاسم المكتوب بالرئيسية يجي وياه */
@@ -38,6 +38,10 @@ export function Join() {
     fine('sells');
   };
 
+  /* آخر قسم اختاره هو اللي يرسم البناية */
+  const last = f.sells.at(-1) ?? sent?.sells.at(-1);
+  const trade = lookOf(GROUPS.find((g) => g.k === last)?.l[0]);
+
   const send = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
     if (busy) return;
@@ -59,7 +63,7 @@ export function Join() {
     setBusy(true);
     try {
       await askJoin({ name, area, phone: p!, sells: f.sells });
-      setSent({ name, phone: p! });
+      setSent({ name, phone: p!, sells: f.sells });
     } catch (x) {
       setErr({ all: FAIL[(x as { code?: string }).code ?? ''] ?? 'ما انرسل. تأكد من الاتصال وجرّب مرة ثانية' });
     }
@@ -87,7 +91,7 @@ export function Join() {
         </p>
       </header>
       <div className="t-mine" aria-hidden="true">
-        <Front t={f.name.trim() || sent?.name || 'اسم محلك هنا'} />
+        <Shopfront t={f.name.trim() || sent?.name || 'اسم محلك هنا'} k={trade} sizes="(max-width:900px) 100vw, 50vw" />
       </div>
       {sent ? (
         <div className="sent">

@@ -1,4 +1,11 @@
 Copyright 2024 The Fustat Project Authors (https://github.com/Kief-Type-Foundry/Fustat)
+Copyright 2015 The Lalezar Project Authors (https://github.com/BornaIz/Lalezar)
+Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi), with Reserved Font Name "Josefin Sans".
+Copyright 2015-2020 The Aref Ruqaa Project Authors (https://github.com/alif-type/aref-ruqaa), with Reserved Font Name EURM10.
+Copyright 2022 The Marhey Project Authors (https://github.com/namelatype/Marhey)
+Copyright 2016 Zeynep Akay (Rakkas)
+
+sign-*.woff2 are subsets (Arabic letters and digits only) of Reem Kufi, Lalezar, Aref Ruqaa, Marhey and Rakkas.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -7,7 +7,7 @@ import { useMall } from '@/lib/engine';
 import type { DeptKey } from '@/lib/types';
 import { Back, Empty, Grid } from './bits';
 import { Icon } from './Icon';
-import { Front } from './Stores';
+import { Front, NightButton } from './Stores';
 
 const PAGE = 24;
 
@@ -22,6 +22,7 @@ export function Stores() {
         <h1>
           المحلات <small>{cnt(cat.shops.length, 'محل واحد', 'محلين', 'محلات', 'محل')}</small>
         </h1>
+        <NightButton />
       </header>
       <div className="line" role="group" aria-label="شنو يبيع">
         <button type="button" aria-pressed={!g} onClick={() => setG('')}>
@@ -35,7 +36,7 @@ export function Stores() {
       </div>
       <div className="wallst">
         {list.map((s, i) => (
-          <Front key={s.id} s={s} eager={i < 4} />
+          <Front key={s.id} s={s} i={i} eager={i < 4} sizes="(max-width:640px) 50vw, (max-width:1280px) 34vw, 26vw" />
         ))}
       </div>
     </div>
@@ -54,6 +55,9 @@ export function Store() {
   };
   const deps = useMemo(() => [...new Set(s?.items.map((x) => x.d) ?? [])], [s]);
   if (!s) return mode === 'wait' && id ? <p className="load">يفتح المحل…</p> : <Empty title="ما لكينا هذا المحل" text="يمكن غيّر اسمه أو سد. باقي المحلات مفتوحة." href="/stores/" cta="كل المحلات" />;
+  /* المحلات اللي بعده بالصف، وآخر الشارع يرجع لأوله */
+  const at = cat.shops.indexOf(s);
+  const near = [...cat.shops.slice(at + 1), ...cat.shops.slice(0, at)].slice(0, 4);
   const l = cat.items.filter((x) => x.shop.id === s.id && (!d || x.d === d));
   const m = new Map<string, number>();
   for (const x of s.items) m.set(groupOf(x.d).k, (m.get(groupOf(x.d).k) ?? 0) + 1);
@@ -97,6 +101,19 @@ export function Store() {
         <button type="button" className="btn k more" onClick={() => setN(n + PAGE)}>
           شوف أكثر
         </button>
+      ) : null}
+      {near.length ? (
+        <section className="nbr" aria-labelledby="nr">
+          <header className="hd">
+            <h2 id="nr">جيرانه بالشارع</h2>
+            <NightButton />
+          </header>
+          <div className="street">
+            {near.map((x, i) => (
+              <Front key={x.id} s={x} i={i} sizes="(max-width:900px) 60vw, 25vw" />
+            ))}
+          </div>
+        </section>
       ) : null}
     </div>
   );

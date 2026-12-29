@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAbout } from '@/lib/about';
 import { asset, fmt, nShops, qty } from '@/lib/base';
-import { canTry, canTurn, DEPTS, facade, groupOf, height, SPACES, uniq } from '@/lib/catalog';
+import { canTry, canTurn, DEPTS, facade, front, groupOf, height, SPACES, uniq } from '@/lib/catalog';
 import { add, inCart, reviews, useMall } from '@/lib/engine';
 import { TIPS } from '@/lib/tips';
 import type { Offer, SpaceKey } from '@/lib/types';
@@ -165,7 +165,7 @@ export function Product() {
             ) : null}
           </div>
           <Link className="pshop" href={`/store/?id=${x.shop.id}`}>
-            <img src={facade(x.shop)} width={800} height={1200} alt="" loading="lazy" />
+            <img src={facade(front(cat.shops, x.shop), false, true)} width={450} height={675} alt="" loading="lazy" />
             <span>
               <b>{x.shop.name}</b>
               <small>{x.shop.area}</small>

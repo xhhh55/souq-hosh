@@ -3,8 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { asset, fmt, nItems, num, qty, obj, store } from '@/lib/base';
 import { areas, CEIL, FLOOR, plan, RULES, WALL, WIN, type Room, type Rules } from '@/lib/calc';
 import { add, toast, useMall } from '@/lib/engine';
+import { PAINT } from '@/lib/room';
 import { Price, Shot, Stepper } from './bits';
 import { Icon } from './Icon';
+import { RoomCanvas } from './RoomCanvas';
 
 const NONE = 'خليه مثل ما هو';
 const SW = new Set(
@@ -15,7 +17,7 @@ const SW = new Set(
 const swatch = (im: string): string => (SW.has(im) ? `url(${asset(im === 'brick' ? 'img/x/brick.webp' : `img/x/${im}.webp`)})` : im === 'paint_color' ? 'none' : 'none');
 
 /** رسم الغرفة بمنظور متوازي وبنفس النسب، والخامة على الأرضية والحيطان */
-function Drawing({ r, floor, wall }: { r: Room; floor: string; wall: string }) {
+function Drawing({ r, floor, wall, paint }: { r: Room; floor: string; wall: string; paint: string }) {
   const c = Math.cos(Math.PI / 6);
   const s = 0.5;
   const w = (r.l + r.w) * c;
@@ -43,7 +45,7 @@ function Drawing({ r, floor, wall }: { r: Room; floor: string; wall: string }) {
       <polygon points={pts} fill="#000" opacity={shade} />
     </>
   );
-  const col = wall === 'paint_color' ? '#e9c9a8' : '#f4f4f2';
+  const col = wall === 'paint_color' ? paint : '#f4f4f2';
   const win = (i: number) => {
     const x = (r.l * (i + 1)) / (r.wins + 1);
     const a = Math.sqrt(WIN) / 2;
@@ -85,7 +87,8 @@ const RL: [keyof Rules, string, string, number, number][] = [
 export function Calculator() {
   const { cat } = useMall();
   const [r, setR] = useState<Room>({ l: 5, w: 4, h: 3, doors: 1, wins: 1 });
-  const [k, setK] = useState({ floor: 'porc_grey', wall: 'paint_white', ceil: 'paint_white' });
+  const [k, setK] = useState({ floor: 'porc_beige', wall: 'paint_color', ceil: 'ceiling' });
+  const [paint, setPaint] = useState(PAINT[0]![1]);
   const [u, setU] = useState<Rules>(RULES);
   const [shop, setShop] = useState<Record<string, string>>({});
   const [off, setOff] = useState(new Set<string>());
@@ -98,11 +101,12 @@ export function Calculator() {
     const m = obj(s.k);
     const ok = (v: unknown, l: string[], or: string): string => (typeof v === 'string' && (v === '' || l.includes(v)) ? v : or);
     setK((o) => ({ floor: ok(m.floor, FLOOR, o.floor), wall: ok(m.wall, WALL, o.wall), ceil: ok(m.ceil, CEIL, o.ceil) }));
+    if (PAINT.some(([, c]) => c === s.paint)) setPaint(s.paint as string);
     setReady(true);
   }, []);
   useEffect(() => {
-    if (ready) store.set('zm_calc', { r, k });
-  }, [r, k, ready]);
+    if (ready) store.set('zm_calc', { r, k, paint });
+  }, [r, k, paint, ready]);
   const a = areas(r);
   const rows = useMemo(() => plan(cat, r, k, u), [cat, r, k, u]);
   const live = rows.filter((x) => !off.has(x.key)).map((x) => ({ ...x, at: x.offers.find((o) => o.id === shop[x.key]) ?? x.offers[0]! }));
@@ -128,7 +132,10 @@ export function Calculator() {
       <div>
         {names(list).map(([im, n]) => (
           <button type="button" key={im} aria-pressed={k[key] === im} onClick={() => setK({ ...k, [key]: im })}>
-            <i data-c={im.startsWith('paint') || im === 'ceiling' ? im : undefined} style={{ backgroundImage: swatch(im) }} />
+            <i
+              data-c={im.startsWith('paint') || im === 'ceiling' || im === 'zellige' ? im : undefined}
+              style={im === 'zellige' ? undefined : { backgroundImage: swatch(im), backgroundColor: im === 'paint_color' ? paint : undefined }}
+            />
             {n}
           </button>
         ))}
@@ -142,22 +149,8 @@ export function Calculator() {
         <p>اكتب قياس الغرفة، واختار الخامات. نطلعلك الكميات بأسعار محلات المول.</p>
       </header>
       <div className="cgrid">
-        <section className="dims" aria-label="قياس الغرفة">
-          {(Object.keys(LIM) as (keyof Room)[]).map((x) => {
-            const [t, un, st, lo, hi] = LIM[x];
-            return (
-              <div key={x}>
-                <span>
-                  {t}
-                  {un ? <small> {un}</small> : null}
-                </span>
-                <Stepper v={r[x]} step={st} label={t} set={(n) => setR({ ...r, [x]: num(n, lo, hi) })} />
-              </div>
-            );
-          })}
-        </section>
         <figure className="draw">
-          <Drawing r={r} floor={k.floor} wall={k.wall} />
+          <RoomCanvas look={{ room: r, floor: k.floor, wall: k.wall, ceil: k.ceil, paint }} fallback={<Drawing r={r} floor={k.floor} wall={k.wall} paint={paint} />} />
           <figcaption>
             <span>
               الأرضية <b>{fmt(a.floor)}</b> م²
@@ -165,12 +158,43 @@ export function Calculator() {
             <span>
               الحيطان <b>{fmt(a.walls)}</b> م²
             </span>
+            <span className="cost">
+              <i>المواد </i>
+              <Price n={total} />
+            </span>
           </figcaption>
         </figure>
+        <div className="picks">
+          <section className="dims" aria-label="قياس الغرفة">
+            {(Object.keys(LIM) as (keyof Room)[]).map((x) => {
+              const [t, un, st, lo, hi] = LIM[x];
+              return (
+                <div key={x}>
+                  <span>
+                    {t}
+                    {un ? <small> {un}</small> : null}
+                  </span>
+                  <Stepper v={r[x]} step={st} label={t} set={(n) => setR({ ...r, [x]: num(n, lo, hi) })} />
+                </div>
+              );
+            })}
+          </section>
+          {mat('floor', 'الأرضية', FLOOR)}
+          {mat('wall', 'الحيطان', WALL)}
+          {k.wall === 'paint_color' ? (
+            <fieldset className="tint">
+              <legend>لون الصبغ: {PAINT.find(([, c]) => c === paint)?.[0]}</legend>
+              <div>
+                {PAINT.map(([n, c]) => (
+                  <button type="button" key={c} aria-label={n} aria-pressed={c === paint} onClick={() => setPaint(c)} style={{ background: c }} />
+                ))}
+              </div>
+              <p>اكتب اللون بملاحظة المحل من تطلب.</p>
+            </fieldset>
+          ) : null}
+          {mat('ceil', 'السقف', CEIL)}
+        </div>
       </div>
-      {mat('floor', 'الأرضية', FLOOR)}
-      {mat('wall', 'الحيطان', WALL)}
-      {mat('ceil', 'السقف', CEIL)}
       <details className="rules">
         <summary>أرقام الحساب</summary>
         <p>معدلات شائعة، والشغل يختلف من أسطة لأسطة. عدّلها إذا يعرف أسطتك أدق.</p>

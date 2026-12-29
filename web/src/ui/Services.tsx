@@ -9,6 +9,7 @@ import { plan, RULES } from '@/lib/calc';
 import { photo } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import { Icon } from './Icon';
+import { Building } from './Stores';
 
 const FLOORS: [string, string][] = [
   ['parq_oak', 'باركيه بلوط'],
@@ -127,14 +128,10 @@ function Board3() {
   );
 }
 
-/** الواجهة الفارغة، والاسم ينكتب عليها */
-/** واجهة محل جديد، والاسم على حجرها */
-export const Front = ({ t }: { t: string }) => (
-  <div className="front">
-    <img src={asset('img/f/new.webp')} width={800} height={1200} alt="" loading="lazy" decoding="async" />
-    <p className="sign">
-      <b>{t}</b>
-    </p>
+/** واجهة محل جديد: الاسم على لافتتها، والبناية تتبدل حسب شيبيع */
+export const Shopfront = ({ t, k = 'new', sizes }: { t: string; k?: string; sizes: string }) => (
+  <div className="front" data-k={k}>
+    <Building key={k} k={k} name={t} sizes={sizes} />
   </div>
 );
 
@@ -151,7 +148,7 @@ export function Mine() {
   };
   return (
     <section className="t-mine" aria-labelledby="tm">
-      <Front t={n.trim() || 'عندك محل؟'} />
+      <Shopfront t={n.trim() || 'عندك محل؟'} sizes="(max-width:900px) 100vw, 40vw" />
       <h2 id="tm" className="vh">
         عندك محل؟
       </h2>

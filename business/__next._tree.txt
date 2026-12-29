@@ -1,6 +1,6 @@
-:HL["/souq-hosh/_next/static/chunks/2ivd5zt5_ips-.css","style"]
+:HL["/souq-hosh/_next/static/chunks/3mkgqp52omk58.css","style"]
 :HL["/souq-hosh/_next/static/media/fus_ar.p.0-7ka8j_6lxjo.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/souq-hosh/_next/static/media/fus_la-s.p.1vsglry7qe239.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"business","h":96,"c":"$Q2"}]]
-0:{"b":"c5xRQDWyX5uq5zBvLk9lE","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"FgQYg0dSjAjHek6nb-Ep2","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

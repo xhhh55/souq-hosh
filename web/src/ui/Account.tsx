@@ -9,6 +9,7 @@ import { AREAS, Auth } from './Auth';
 import { Grid, Sheet } from './bits';
 import { Icon } from './Icon';
 import { Mark, Word } from './Logo';
+import { Backdrop } from './Stores';
 
 function Details({ a }: { a: Account }) {
   const [f, setF] = useState(a);
@@ -132,6 +133,7 @@ export function Me() {
     return (
       <div className="login">
         <h1 className="vh">الدخول وإنشاء حساب</h1>
+        <Backdrop />
         <div className="desk1">
           <header>
             <Mark />

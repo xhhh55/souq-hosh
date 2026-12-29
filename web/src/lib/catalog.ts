@@ -199,7 +199,6 @@ export function shade(x: { im: string | null; id: string }): number {
   for (const c of x.im ?? x.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return h % 3;
 }
-export const facade = (s: Shop): string => asset(`img/f/${s.sample ? s.id : 'new'}.webp`);
 /** شكل المحل من جوّا: محلات العرض إلها صورتها، والمحل الجديد ياخذ شكل أكثر قسم يبيعه */
 const LOOK = new Map<DeptKey, string>(SAMPLES.map((s) => [s.items[0]!.d, s.id]));
 for (const [d, k] of [
@@ -222,6 +221,51 @@ export function look(s: Shop): string {
   for (const x of s.items) m.set(x.d, (m.get(x.d) ?? 0) + 1);
   return lookOf([...m].sort((a, b) => b[1] - a[1])[0]?.[0]);
 }
+/** شارع المحلات: كل محل يسكن بناية من شغله. وإذا جاره سبقه عليها ياخذ بناية قسمه الثاني، وبعدها الحجر */
+const street = new WeakMap<Shop[], Map<string, string>>();
+export function front(shops: Shop[], s: Shop): string {
+  let m = street.get(shops);
+  if (!m) {
+    m = new Map();
+    const used = new Set<string>();
+    for (const x of shops) {
+      const k = (x.sample ? [x.id] : [look(x), ...x.items.map((i) => lookOf(i.d))]).find((y) => y !== 'new' && !used.has(y)) ?? 'new';
+      used.add(k);
+      m.set(x.id, k);
+    }
+    street.set(shops, m);
+  }
+  return m.get(s.id) ?? 'new';
+}
+export const facade = (k: string, night = false, small = false): string => asset(`img/st/${k}${night ? '-n' : ''}${small ? '-s' : ''}.webp`);
+/** لافتة كل بناية: خطها، ولونها، ولون ضوّها بالليل إذا حروفها تضوي */
+const SIGN: Record<string, [font: string, ink: string, lit?: string]> = {
+  s1: ['ruqaa', '#123a7a'],
+  s2: ['lalez', '#fff'],
+  s3: ['', '#ffdf9e', '#ffdf9e'],
+  s4: ['lalez', '#1c1a18'],
+  s5: ['marhey', '#0e4a5c'],
+  s6: ['rakkas', '#f6dfbd'],
+  s7: ['', '#17242c'],
+  s8: ['reem', '#12251c', '#ffe2a6'],
+  s9: ['ruqaa', '#12452f'],
+  s10: ['marhey', '#fbeed6'],
+  s11: ['', '#123a56'],
+  s12: ['rakkas', '#f2cf94', '#f2cf94'],
+  s13: ['lalez', '#fff'],
+  s14: ['reem', '#1c1a18'],
+  s15: ['ruqaa', '#6b1730'],
+  s16: ['', '#fff', '#fff'],
+  s17: ['', '#10234e'],
+  s18: ['lalez', '#c0201c'],
+  s19: ['marhey', '#fff'],
+  s20: ['lalez', '#151515'],
+  new: ['', '#2b2620'],
+};
+export const signOf = (k: string): { font: string; ink: string; lit?: string } => {
+  const [font, ink, lit] = SIGN[k] ?? SIGN.new!;
+  return { font, ink, lit };
+};
 /** أكثر قسمين بالمحل، حتى ينعرف شنو يبيع */
 export function shopKind(s: Shop): string {
   const m = new Map<DeptKey, number>();

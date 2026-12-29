@@ -560,6 +560,7 @@ export async function rate(o: Order, product: string, stars: number, text: strin
   S.orders[o.id] = { ...o, rv: { ...S.orders[o.id]?.rv, [product]: stars } };
   emit();
 }
+export const askJoin = async (r: Parameters<Live['join']>[0]): Promise<void> => (await ready).join(r);
 export const reviews = async (product: string): Promise<Awaited<ReturnType<Live['reviews']>>> => (await ready).reviews(product);
 async function pullOrders(): Promise<void> {
   if (!live?.known) return;

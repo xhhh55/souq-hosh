@@ -10,8 +10,8 @@ import type { Order, Status } from '@/lib/types';
 import { Price, Sheet } from './bits';
 import { slotText } from './Checkout';
 import { Icon } from './Icon';
+import { Join } from './Join';
 import { Mark, Word } from './Logo';
-import { Mine } from './Services';
 
 const NEXT: Partial<Record<Status, [Status, string]>> = { new: ['ok', 'اقبل الطلب'], ok: ['prep', 'بدينا نجهّز'], prep: ['ship', 'طلع للتوصيل'], ship: ['done', 'وصل واستلمنا'] };
 const LOGIN: Record<string, string> = { bad: 'الإيميل أو كلمة السر غلط', many: 'محاولات كثيرة، انتظر شوية', noshop: 'هذا الحساب مو مربوط بمحل' };
@@ -501,10 +501,10 @@ export function Business() {
   if (t) return <Desk t={t} out={() => setT(null)} />;
   return (
     <div className="biz">
-      <section className="bhero">
+      <Join />
+      <section className="bhero" id="login">
         <div>
-          <h1>محلك بالمول</h1>
-          <p>واجهة باسمك بشارع المحلات، وحساب خاص بيك تشوف منه طلباتك وحدها.</p>
+          <h2>حساب لمحلك وحده</h2>
           <ul>
             <li>
               <b>الطلبات</b>توصلك أول بأول، وتقبلها وتغيّر حالتها، والزبون يشوف وين وصل طلبه.
@@ -519,7 +519,6 @@ export function Business() {
               <b>الفاتورة</b>تنطبع من نفس الطلب باسم محلك.
             </li>
           </ul>
-          <p className="note">الحسابات تفتحها إدارة المول وترسل لصاحب المحل رابط دعوة خاص بيه.</p>
         </div>
         <div className="desk1">
           <header>
@@ -528,7 +527,6 @@ export function Business() {
           </header>
           <Login done={setT} />
         </div>
-        <Mine />
       </section>
     </div>
   );

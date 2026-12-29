@@ -634,13 +634,30 @@ summary{min-block-size:46px;display:flex;align-items:center;cursor:pointer;font-
 
 /* حساب المحل */
 .biz{background:#7d1730;color:var(--w)}
-.bhero{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px) clamp(320px,31vw,600px);align-items:center;gap:clamp(24px,3.4vw,64px);padding-inline-start:var(--pad)}
+/* طلب انضمام: النموذج يم الواجهة، والاسم ينكتب عليها */
+.jn{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);background:var(--w);color:var(--k)}
+.jn>header{display:grid;gap:14px;padding:var(--s5) var(--pad) var(--s3)}
+.jn h1{font-size:clamp(46px,5.4vw,92px)}
+.jn>header p{font-size:var(--md);line-height:1.5}
+.jn>header a{white-space:nowrap;text-underline-offset:6px}
+.jn>.t-mine{grid-area:1/2/3/3;min-block-size:min(100svh - var(--top),900px);background:#cfcac0}
+/* ينگص من الواجهة الكورنيش بس (12% من فوگ)، والاسم يبقى كامل مهما كان عرض المربع */
+.jn .front{inset:min(-18cqi,-13.64cqb) auto auto 50%;inline-size:max(100cqi,75.8cqb)}
+.jn>:is(form,.sent){display:grid;gap:22px;align-content:start;padding:0 var(--pad) var(--s5)}
+.jn legend{margin-block-end:12px;font-weight:550;font-size:var(--sm)}
+.jn em{color:var(--bad);font-style:normal;font-size:var(--sm);font-weight:550}
+.jn fieldset em{display:block;margin-block-start:10px}
+.jn .und{margin:0;padding:0;color:var(--m)}
+.jn .sent{justify-items:start}
+.jn .sent h2{outline:0;overflow-wrap:anywhere}
+.jn .sent p{font-size:var(--md);line-height:1.6;max-inline-size:40ch}
+.bhero{scroll-margin-block-start:var(--top);display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,480px);align-items:center;gap:clamp(24px,5vw,96px);padding-inline:var(--pad)}
 .bhero>*{margin-block:var(--s5)}
-.bhero>.t-mine{align-self:stretch;margin-block:0;color:var(--k);background:#cfcac0}
 .bhero>div:first-child{display:grid;gap:26px}
+.bhero ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,3vw,56px)}
 .bhero li{padding-block:18px;border-block-start:1px solid #ffffff4d}
 .bhero li b{display:block;font-weight:600;font-size:26px;line-height:1.35}
-.bhero li,.bhero .note{color:#f6dde2}
+.bhero li{color:#f6dde2}
 .bhero li b{color:var(--w)}
 .bhero .desk1{justify-self:center}
 .track3{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;margin-block-end:28px;border-radius:var(--r);background:var(--s)}
@@ -782,10 +799,14 @@ summary{min-block-size:46px;display:flex;align-items:center;cursor:pointer;font-
   .word{block-size:15px}
   .acts{gap:0}
   .top .bag,.top .me{display:none}
-  .two,.pmain,.sth,.cgrid,.bhero{grid-template-columns:minmax(0,1fr)}
+  .two,.pmain,.sth,.cgrid,.bhero,.bhero ul{grid-template-columns:minmax(0,1fr)}
   .bhero{gap:0;padding-inline:0}
-  .bhero>:not(.t-mine){margin:28px var(--pad)}
-  .bhero>.t-mine{aspect-ratio:2/3;min-block-size:0}
+  .bhero>*{margin:28px var(--pad)}
+  /* العنوان، بعدها الواجهة، والنموذج جواها: الاسم ينشاف وهو ينكتب */
+  .jn{grid-template:auto auto auto/minmax(0,1fr)}
+  .jn>header{padding-block:var(--s3) 22px}
+  .jn>.t-mine{grid-area:auto;aspect-ratio:1/.94;min-block-size:0}
+  .jn>:is(form,.sent){padding-block-start:28px}
   .tools3>.t-mine{min-block-size:0}
   .duo>section{display:block}
   .hd{gap:16px}

@@ -121,6 +121,10 @@ export class Live {
   mine = async (): Promise<unknown[]> => arr(await this.rpc('my_orders', { secret: this.secret ?? '' }));
   place = async (o: unknown): Promise<unknown> => this.rpc('place_order', { o, secret: this.key() });
   cancel = async (id: string): Promise<unknown> => this.rpc('cancel_order', { oid: id, secret: this.key() });
+  /** صاحب محل يطلب ينضم. الخادم ما يرجّع شي، والقائمة ما تنقرا من الموقع */
+  join = async (r: { name: string; area: string; phone: string; sells: string[] }): Promise<void> => {
+    await this.rpc('join_mall', { r });
+  };
   rate = async (oid: string, pid: string, n: number, txt: string): Promise<unknown> => this.rpc('add_review', { oid, pid, n, txt, secret: this.secret });
   reviews = async (product: string): Promise<{ id: number; name: string; stars: number; body: string; reply: string }[]> =>
     arr(must(await this.c.from('reviews').select('id,name,stars,body,reply').eq('product_id', product).eq('hidden', false).order('created_at', { ascending: false }).limit(20)))

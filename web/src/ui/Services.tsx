@@ -128,7 +128,17 @@ function Board3() {
 }
 
 /** الواجهة الفارغة، والاسم ينكتب عليها */
-export function Mine({ go }: { go?: boolean }) {
+/** واجهة محل جديد، والاسم على حجرها */
+export const Front = ({ t }: { t: string }) => (
+  <div className="front">
+    <img src={asset('img/f/new.webp')} width={800} height={1200} alt="" loading="lazy" decoding="async" />
+    <p className="sign">
+      <b>{t}</b>
+    </p>
+  </div>
+);
+
+export function Mine() {
   const router = useRouter();
   const [n, setN] = useState('');
   useEffect(() => {
@@ -141,29 +151,21 @@ export function Mine({ go }: { go?: boolean }) {
   };
   return (
     <section className="t-mine" aria-labelledby="tm">
-      <div className="front">
-        <img src={asset('img/f/new.webp')} width={800} height={1200} alt="" loading="lazy" decoding="async" />
-        <p className="sign">
-          <b>{n.trim() || (go ? 'عندك محل؟' : 'اسم محلك هنا')}</b>
-        </p>
-      </div>
+      <Front t={n.trim() || 'عندك محل؟'} />
       <h2 id="tm" className="vh">
-        {go ? 'عندك محل؟' : 'جرّب واجهتك'}
+        عندك محل؟
       </h2>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (go) router.push('/business/');
-          else (document.activeElement as HTMLElement | null)?.blur();
+          router.push('/business/');
         }}
       >
         <input value={n} maxLength={28} onChange={(e) => save(e.target.value)} placeholder="اكتب اسم محلك" aria-label="اسم محلك" autoComplete="organization" enterKeyHint="done" />
-        {go ? (
-          <button className="btn k">
-            افتحه بالمول
-            <Icon n="next" />
-          </button>
-        ) : null}
+        <button className="btn k">
+          افتحه بالمول
+          <Icon n="next" />
+        </button>
       </form>
     </section>
   );
@@ -173,6 +175,6 @@ export const Services = () => (
   <div className="tools3">
     <Calc />
     <Board3 />
-    <Mine go />
+    <Mine />
   </div>
 );

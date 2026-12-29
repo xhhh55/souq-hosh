@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const OUT = new URL('../out/', import.meta.url).pathname;
+const OUT = new URL(process.argv[2] === 'admin' ? '../../admin/out/' : '../out/', import.meta.url).pathname;
 const API = 'svjczslsjgokhawqkjhj.supabase.co';
 const files = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(d, e.name)) : [join(d, e.name)]));
 
@@ -19,7 +19,7 @@ for (const f of files(OUT).filter((x) => x.endsWith('.html'))) {
     `script-src 'self' ${hash.join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https://${API}`,
-    `media-src 'self' https://${API}`,
+    `media-src 'self' https://${API}${process.argv[2] === 'admin' ? ' blob:' : ''}`,
     "font-src 'self'",
     `connect-src 'self' blob: https://${API} wss://${API}`,
     "manifest-src 'self'",

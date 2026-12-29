@@ -108,7 +108,21 @@ export function useTall(q = '(max-width: 640px)'): boolean {
   return t;
 }
 
-export function RoomPic({ k, eager, wide = 'w', alt = '', ready }: { k: string; eager?: boolean; wide?: View; alt?: string; ready?: () => void }) {
+export function RoomPic({
+  k,
+  eager,
+  wide = 'w',
+  alt = '',
+  ready,
+  sizes = '(max-width: 1180px) 100vw, 70vw',
+}: {
+  k: string;
+  eager?: boolean;
+  wide?: View;
+  alt?: string;
+  ready?: () => void;
+  sizes?: string;
+}) {
   /* الصورة ممكن تخلص قبل ما تشتغل الصفحة، فما نعتمد على onLoad وحده */
   const got = useCallback(
     (im: HTMLImageElement | null) => {
@@ -118,11 +132,11 @@ export function RoomPic({ k, eager, wide = 'w', alt = '', ready }: { k: string; 
   );
   return (
     <picture>
-      <source media="(max-width: 640px)" srcSet={`${room(k, 't-s')} 540w, ${room(k, 't')} 1080w`} sizes="100vw" width={1080} height={1350} />
+      <source media="(max-width: 640px)" srcSet={`${room(k, 't-s')} 540w, ${room(k, 't')} 1080w`} sizes={sizes.startsWith('(max-width: 640px)') ? '60vw' : '100vw'} width={1080} height={1350} />
       <img
         src={room(k, wide)}
         srcSet={`${room(k, `${wide}-s`)} 960w, ${room(k, wide)} ${wide === 'h' ? 1920 : 1680}w`}
-        sizes="(max-width: 1180px) 100vw, 70vw"
+        sizes={sizes}
         width={wide === 'h' ? 1920 : 1680}
         height={wide === 'h' ? 1010 : 1050}
         alt={alt}
@@ -143,7 +157,7 @@ export function wholeRoom(l: Spot[], n: string): void {
 }
 
 /** الغرفة وقائمتها: النقطة والسطر يأشرون على نفس القطعة */
-export function Rooms({ first = 'salon', head, pick }: { first?: string; head?: boolean; pick?: (k: string) => void }) {
+export function Rooms({ first = 'salon', head, pick, title, only }: { first?: string; head?: boolean; pick?: (k: string) => void; title?: string; only?: string[] }) {
   const { cat } = useMall();
   const [k, setK] = useState(first);
   useEffect(() => setK(first), [first]);
@@ -151,6 +165,7 @@ export function Rooms({ first = 'salon', head, pick }: { first?: string; head?: 
   const tall = useTall();
   const l = useMemo(() => spots(cat, k, tall ? 't' : 'w'), [cat, k, tall]);
   const r = ROOMS.find((x) => x.k === k) ?? ROOMS[0]!;
+  const list = only ? ROOMS.filter((x) => only.includes(x.k)) : ROOMS;
   const go = (id: string): void => {
     setK(id);
     setOn('');
@@ -161,16 +176,18 @@ export function Rooms({ first = 'salon', head, pick }: { first?: string; head?: 
     <section className="rooms" aria-labelledby="rm">
       <header className="hd">
         <div>
-          <H id="rm">{head ? <Link href="/atelier/">غرف جاهزة</Link> : 'غرف جاهزة'}</H>
+          <H id="rm">{head ? <Link href="/atelier/">{title || 'غرف جاهزة'}</Link> : 'غرف جاهزة'}</H>
           <p>كل قطعة بالصورة من محلات المول. اضغط أي نقطة وشوف سعرها ومحلها.</p>
         </div>
-        <div className="line" role="group" aria-label="الغرف">
-          {ROOMS.map((x) => (
-            <button type="button" key={x.k} aria-pressed={x.k === k} onClick={() => go(x.k)}>
-              {x.n}
-            </button>
-          ))}
-        </div>
+        {list.length > 1 ? (
+          <div className="line" role="group" aria-label="الغرف">
+            {list.map((x) => (
+              <button type="button" key={x.k} aria-pressed={x.k === k} onClick={() => go(x.k)}>
+                {x.n}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </header>
       <div className="rwork">
         <figure key={k}>

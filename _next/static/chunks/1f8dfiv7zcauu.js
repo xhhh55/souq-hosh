@@ -1,1 +1,0 @@
-(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,63788,a=>{a.v(a=>Promise.resolve().then(()=>a(36865)))}]);

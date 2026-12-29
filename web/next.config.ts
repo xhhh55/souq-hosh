@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import type { NextConfig } from 'next';
 
 // تصدير ثابت على GitHub Pages هسه. من يصير عدنا سيرفر نشيل output وتشتغل نفس الصفحات على Node
@@ -10,6 +11,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },
+  turbopack: { root: join(import.meta.dirname, '..') },
   env: { NEXT_PUBLIC_BASE: base },
 };
 

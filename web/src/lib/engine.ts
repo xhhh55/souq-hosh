@@ -5,13 +5,16 @@ import { useSyncExternalStore } from 'react';
 import { HOUSE_ADS } from './ads';
 import { arr, num, obj, store, str, uid } from './base';
 import { build, cleanShop, guessSpace, isDept, isSpace, SPACES, type Catalog } from './catalog';
+import { cleanConfig, hrefOf, isSector, type Config, type SectorKey } from './config';
 import type { Live } from './live';
-import type { Account, Ad, Address, Customer, Home, Notice, Offer, Order, OrderLine, Shop, Space, SpaceKey, Status } from './types';
+import type { Account, Ad, Address, Customer, Home, Notice, Offer, Order, OrderLine, Shop, Space, SpaceKey, Status, Ticket, Topic } from './types';
 
 interface State {
   /** wait: قبل ما نتصل. on: متصل. off: بلا اتصال وتشتغل بالبضاعة المحفوظة */
   mode: 'wait' | 'on' | 'off';
   cat: Catalog;
+  /** اللي تتحكم بيه اللوحة: ترتيب الرئيسية، الصور، التواصل، وإيقاف الطلبات */
+  cfg: Config;
   ads: Ad[];
   home: Home;
   fav: Set<string>;
@@ -20,11 +23,13 @@ interface State {
   orders: Record<string, Order>;
   my: string[];
   notes: Notice[];
+  tickets: Ticket[];
 }
 
 const H0 = (): Home => ({ name: 'سلتي', wall: 'brick', spaces: [] });
 const cat0 = build([], false);
-const blank = (): State => ({ mode: 'wait', cat: cat0, ads: HOUSE_ADS, home: H0(), fav: new Set(), acct: null, guest: false, orders: {}, my: [], notes: [] });
+const cfg0 = cleanConfig({});
+const blank = (): State => ({ mode: 'wait', cat: cat0, cfg: cfg0, ads: HOUSE_ADS, home: H0(), fav: new Set(), acct: null, guest: false, orders: {}, my: [], notes: [], tickets: [] });
 const S = blank();
 /** نفس اللي انكتب بالصفحة وقت البناء. أي جزء يصحى متأخر يبدي منه، وبعدها ياخذ بيانات الزبون */
 const S0: Readonly<State> = blank();
@@ -156,6 +161,10 @@ export function cleanOrder(v: unknown): Order | null {
     cust: o.cust ? cleanCust(o.cust) : null,
     rv: Object.fromEntries(Object.entries(obj(o.rv)).map(([k, n]): [string, number] => [k, num(n, 0, 5)])),
     local: !!o.local,
+    ...(isSector(o.sector) ? { sector: o.sector } : {}),
+    ...(obj(o.drv).name ? { drv: { name: str(obj(o.drv).name, 60), phone: str(obj(o.drv).phone, 24) } } : {}),
+    ...(o.why ? { why: str(o.why, 200) } : {}),
+    ...(o.edited ? { edited: true } : {}),
   };
 }
 export const FLOORS = ['أرضي', 'الأول', 'الثاني', 'الثالث', 'الرابع وفوق'];
@@ -487,7 +496,7 @@ export interface Placed {
   why: string;
 }
 /** كل محل طلب منفصل. إذا انقطع النت بعد الإرسال، المحاولة الثانية ترسل نفس الرقم فما يتكرر الطلب */
-export async function checkout(cust: Omit<Customer, 'note'>, skip: Set<string>, notes: Record<string, string>): Promise<Placed> {
+export async function checkout(cust: Omit<Customer, 'note'>, skip: Set<string>, notes: Record<string, string>, sector: SectorKey): Promise<Placed> {
   const out: Placed = { made: [], bad: [], why: '' };
   const info = obj(store.get('tsh_info'));
   for (const g of byShop()) {
@@ -505,10 +514,11 @@ export async function checkout(cust: Omit<Customer, 'note'>, skip: Set<string>, 
       hist: [{ s: 'new', t: now }],
       cust: cleanCust({ ...cust, note: notes[g.shop.id] }),
       rv: {},
-      local: g.shop.sample,
+      local: !!g.shop.local,
+      sector,
     };
     try {
-      if (!g.shop.sample) {
+      if (!o.local) {
         const k = JSON.stringify([o.shopId, o.items, o.cust]);
         o.id = tries.get(k) ?? o.id;
         tries.set(k, o.id);
@@ -560,7 +570,40 @@ export async function rate(o: Order, product: string, stars: number, text: strin
   S.orders[o.id] = { ...o, rv: { ...S.orders[o.id]?.rv, [product]: stars } };
   emit();
 }
-export const askJoin = async (r: Parameters<Live['join']>[0]): Promise<void> => (await ready).join(r);
+/* ---------- الدعم ---------- */
+const TOPICS: Topic[] = ['order', 'product', 'deliver', 'pay', 'shop', 'other'];
+function cleanTicket(v: unknown): Ticket | null {
+  const t = obj(v);
+  const id = num(t.id);
+  if (!id) return null;
+  return {
+    id,
+    topic: TOPICS.includes(t.topic as Topic) ? (t.topic as Topic) : 'other',
+    order: str(t.order, 16),
+    status: t.status === 'done' ? 'done' : t.status === 'wait' ? 'wait' : 'open',
+    t: num(t.t),
+    msgs: arr(t.msgs)
+      .map(obj)
+      .map((m) => ({ id: num(m.id), us: m.us === true, who: str(m.who, 60), b: str(m.b, 1000), t: num(m.t) })),
+  };
+}
+/** محادثات هذا الزبون مع الإدارة، من جهازه أو من حسابه */
+export async function loadTickets(): Promise<void> {
+  const l = await ready;
+  if (!l.known) return;
+  S.tickets = (await l.tickets()).map(cleanTicket).filter((t): t is Ticket => !!t);
+  emit();
+}
+export async function openTicket(t: { name: string; phone: string; topic: Topic; order: string; body: string }): Promise<number> {
+  const id = num(await (await ready).openTicket(t));
+  store.set('tsh_cust', { ...obj(store.get('tsh_cust')), name: t.name, phone: t.phone });
+  await loadTickets();
+  return id;
+}
+export async function sayTicket(id: number, text: string): Promise<void> {
+  await (await ready).sayTicket(id, text);
+  await loadTickets();
+}
 export const reviews = async (product: string): Promise<Awaited<ReturnType<Live['reviews']>>> => (await ready).reviews(product);
 async function pullOrders(): Promise<void> {
   if (!live?.known) return;
@@ -595,21 +638,32 @@ export async function readNotes(): Promise<void> {
 }
 
 /* ---------- الإعلانات ---------- */
-const HREF = /^(item|shop|dept|space)-([\w-]+)$/;
 /** إعلان من لوحة الإدارة: فيديو أو صورة، وما يودّي لبرّا الموقع أبداً */
 function cleanAd(v: unknown, media: string): Ad | null {
   const a = obj(v);
   if (a.on === false) return null;
-  const up = typeof a.up === 'string' && /^[\w-]{6,80}$/.test(a.up) ? `${media}ads/${a.up}` : null;
-  const go = HREF.exec(String(a.go ?? ''));
-  const [, t, id] = go ?? [];
-  const href = t === 'item' ? `/product/?id=${id}` : t === 'shop' ? `/store/?id=${id}` : t === 'dept' ? `/market/?d=${id}` : a.go === 'studio' ? 'studio.html' : '/stores/';
+  const file = (f: unknown): string | null => (typeof f === 'string' && /^[\w-]{6,80}$/.test(f) ? `${media}ads/${f}` : null);
+  const up = file(a.up);
+  const tall = file(a.tall);
+  const film = a.kind === 'video';
   const pieces = arr(a.p)
     .filter((k): k is string => typeof k === 'string' && /^\w+$/.test(k))
     .slice(0, 4);
   const title = str(a.t, 40);
   if (!up && !(title && pieces.length)) return null;
-  return { id: str(a.id, 40), kind: up ? (a.kind === 'video' ? 'video' : 'image') : 'motion', title, href, cta: 'شوف العرض', src: up, pieces };
+  const say = str(a.say, 90).trim();
+  return {
+    id: str(a.id, 40),
+    kind: up ? (film ? 'video' : 'image') : 'motion',
+    title,
+    ...(say ? { say } : {}),
+    href: hrefOf(a.go) ?? '/stores/',
+    cta: str(a.cta, 20).trim() || 'شوف العرض',
+    src: up,
+    ...(tall ? (film ? { tallSrc: tall } : { tall }) : {}),
+    ...(up && (a.ink === 'k' || a.ink === 'w') ? { ink: a.ink } : {}),
+    pieces,
+  };
 }
 
 /* ---------- التشغيل ---------- */
@@ -624,12 +678,15 @@ ready.catch(() => undefined);
 
 function site(v: unknown, media: string, list: Shop[]): void {
   const r = obj(v);
-  S.cat = build(list, !!obj(r.settings).hide);
+  S.cfg = cleanConfig(r);
+  S.cat = build(list, S.cfg.hide);
+  const off = new Set(arr(obj(r.ads).off).map(String));
+  const house = HOUSE_ADS.filter((a) => !off.has(a.id));
   const mine = arr(obj(r.ads).list)
     .map((a) => cleanAd(a, media))
     .filter((a): a is Ad => !!a);
   /* إعلانات المحلات من اللوحة أول، وبعدها إعلانات المول */
-  S.ads = mine.length ? [...mine, ...HOUSE_ADS].slice(0, 8) : HOUSE_ADS;
+  S.ads = [...mine, ...house].slice(0, 10);
 }
 
 /** ينادى مرة وحدة من أول صفحة تفتح */

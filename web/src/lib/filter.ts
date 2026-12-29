@@ -1,6 +1,7 @@
 // فلترة القوائم وترتيبها. كل الاختيارات تنكتب بالرابط، حتى يرجع لها أو يرسلها
 import { arr, num } from './base';
-import { box, height, lowest, tileOf, type Catalog } from './catalog';
+import { box, height, inSpace, lowest, tileOf, type Catalog } from './catalog';
+import { isSector, sectorsOf, type SectorKey } from './config';
 import { cut, side, SIDES, type Side } from './trust';
 import type { Offer } from './types';
 
@@ -9,28 +10,31 @@ export interface Filt {
   lo: number;
   hi: number;
   shops: string[];
+  /** سكني، تجاري، خدمي */
+  sec: SectorKey | '';
   zone: Side | '';
   /** موجود بالمحل */
   have: boolean;
   /** عليه خصم */
   off: boolean;
-  /** يوصل خلال كم يوم. -1 يعني بلا شرط */
   /** يوسع بمكان بهذا العرض والارتفاع، سنتيمتر */
   w: number;
   h: number;
   tile: string;
   sort: string;
 }
-const KEYS = ['lo', 'hi', 'sh', 'zn', 'av', 'off', 'w', 'h', 'tile', 'sort'] as const;
+const KEYS = ['lo', 'hi', 'sh', 'sc', 'zn', 'av', 'off', 'w', 'h', 'tile', 'sort'] as const;
 export const read = (q: URLSearchParams): Filt => {
   const z = q.get('zn');
   const so = q.get('sort') ?? '';
+  const sc = q.get('sc');
   return {
     lo: num(q.get('lo'), 0, 1e9),
     hi: num(q.get('hi'), 0, 1e9),
     shops: arr((q.get('sh') ?? '').split('.'))
       .filter((x): x is string => typeof x === 'string' && /^[\w-]{1,40}$/.test(x))
       .slice(0, 30),
+    sec: isSector(sc) ? sc : '',
     zone: z === 'k' || z === 'r' ? z : '',
     have: q.get('av') === '1',
     off: q.get('off') === '1',
@@ -47,6 +51,7 @@ export function link(q: URLSearchParams, f: Filt): string {
   if (f.lo) n.set('lo', String(f.lo));
   if (f.hi) n.set('hi', String(f.hi));
   if (f.shops.length) n.set('sh', f.shops.join('.'));
+  if (f.sec) n.set('sc', f.sec);
   if (f.zone) n.set('zn', f.zone);
   if (f.have) n.set('av', '1');
   if (f.off) n.set('off', '1');
@@ -57,10 +62,9 @@ export function link(q: URLSearchParams, f: Filt): string {
   const s = n.toString();
   return `${location.pathname}${s ? `?${s}` : ''}`;
 }
-export const NONE: Filt = { lo: 0, hi: 0, shops: [], zone: '', have: false, off: false, w: 0, h: 0, tile: '', sort: '' };
+export const NONE: Filt = { lo: 0, hi: 0, shops: [], sec: '', zone: '', have: false, off: false, w: 0, h: 0, tile: '', sort: '' };
 /** كم فلتر شغال، والترتيب ما ينحسب */
-export const count = (f: Filt): number =>
-  (f.lo || f.hi ? 1 : 0) + f.shops.length + (f.zone ? 1 : 0) + (f.have ? 1 : 0) + (f.off ? 1 : 0) + (f.w || f.h ? 1 : 0) + (f.tile ? 1 : 0);
+export const count = (f: Filt): number => (f.lo || f.hi ? 1 : 0) + f.shops.length + (f.sec ? 1 : 0) + (f.zone ? 1 : 0) + (f.have ? 1 : 0) + (f.off ? 1 : 0) + (f.w || f.h ? 1 : 0) + (f.tile ? 1 : 0);
 
 const fits = (x: Offer, w: number, h: number): boolean => {
   const b = box(x);
@@ -76,6 +80,7 @@ export function filter(cat: Catalog, l: Offer[], f: Filt): Offer[] {
       (!f.lo || x.p >= f.lo) &&
       (!f.hi || x.p <= f.hi) &&
       (!shops.size || shops.has(x.shop.id)) &&
+      (!f.sec || sectorsOf(x, inSpace).includes(f.sec)) &&
       (!f.zone || side(x.shop.area) === f.zone) &&
       (!f.have || x.st !== 0) &&
       (!f.off || cut(x) > 0) &&

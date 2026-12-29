@@ -3,13 +3,35 @@ import dimsRaw from '@/data/dims.json';
 import pieces from '@/data/pieces.json';
 import raw from '@/data/catalog.json';
 import { arr, asset, num, obj, str } from './base';
+import { isSector } from './config';
 import type { DeptKey, Item, Offer, Shop, SpaceKey } from './types';
 
 /** القطع اللي يكدر الاستوديو ينزّلها بالصورة */
 const PIECES = new Set<string>(pieces);
 export const canTry = (x: { im: string | null }): boolean => !!x.im && PIECES.has(x.im);
 export const DEPTS = raw.depts;
-export const SPACES = raw.spaces as Record<SpaceKey, { n: string; im: string[] }>;
+/** أماكن الخدمات اللي ما الها قائمة بالاستوديو */
+const SERVE: Record<'clinic' | 'nursery' | 'hotel', { n: string; im: string[] }> = {
+  clinic: {
+    n: 'عيادة',
+    im: 'cashier sofa9 ochair desk partition cab3 vanity wc mirror faucet ac cooler heater cer_white porc_grey marble_carrara sheet_green ceiling spot paint_white door smartlock cctv sign clock planter4 plant shelf4 desk3 ochair3 arm4 side3 screen grout skirting balcony'.split(
+      ' ',
+    ),
+  },
+  nursery: {
+    n: 'روضة',
+    im: 'bunk cot kdesk ktoys krug kshelf rug4 paint_color wp_modern rubber grass swing picnic ac cooler heater door smartlock cctv window curtain cushion clock fan spot sign parq_oak plant otto shelf4 pouf wc faucet'.split(
+      ' ',
+    ),
+  },
+  hotel: {
+    n: 'فندق',
+    im: 'bed bed2 bed3 wardrobe side3 lamp3 lamp4 bench2 dresser desk ochair3 tv2 curtain mirror3 mirror ac fridge washer dishwasher shower shower2 wc vanity faucet_brass bathset heater sofa6 sofa8 arm5 coffee4 console cashier chand chand2 marble_beige marble_green parq_walnut rug2 smartlock cctv wallight door2 stairs cooler booth dining art vase5 sign awning'.split(
+      ' ',
+    ),
+  },
+};
+export const SPACES = { ...raw.spaces, ...SERVE } as Record<SpaceKey, { n: string; im: string[] }>;
 const COVER = raw.cover as Record<string, string>;
 const WH = raw.wh as unknown as Record<string, [number, number]>;
 const CM = raw.cm as Record<string, string>;
@@ -76,7 +98,7 @@ export function cleanShop(v: unknown, media: string): Shop | null {
     min: num(s.min),
     ...(s.eta == null || s.eta === '' ? {} : { eta: num(s.eta, 0, 30) }),
     created: num(s.created),
-    sample: false,
+    sample: s.demo === true,
     items: arr(s.items)
       .map(obj)
       .filter((x) => isDept(x.d))
@@ -102,6 +124,13 @@ export function cleanShop(v: unknown, media: string): Shop | null {
         if (num(x.c) > 0) it.c = num(x.c);
         if (num(x.w) > it.p) it.w = num(x.w);
         if (num(x.so) > 0) it.so = num(x.so);
+        const sc = arr(x.sc).filter(isSector);
+        if (sc.length) it.sc = sc;
+        const xp = arr(x.xp)
+          .map(okPhoto)
+          .filter((p): p is string => !!p)
+          .slice(0, 6);
+        if (xp.length) it.xp = xp;
         return it;
       }),
   };
@@ -115,6 +144,7 @@ export const SAMPLES: Shop[] = raw.shops.map((s, j) => ({
   ...s,
   created: 0,
   sample: true,
+  local: true,
   eta: ETA[j] ?? 3,
   items: (s.items as unknown as [string, DeptKey, number, string, string][]).map(([n, d, p, u, im], i) => {
     const id = `${s.id}p${i}`;
@@ -135,7 +165,9 @@ const nums = (n: string): string => (n.match(/\d+([./×]\d+)*/g) ?? []).join();
 const key = (x: Item): string => (x.im ? `${x.im}|${x.u}|${nums(x.n)}` : x.id);
 
 export function build(live: Shop[], hideSamples: boolean): Catalog {
-  const shops = [...[...live].sort((a, b) => b.created - a.created), ...(hideSamples ? [] : SAMPLES)];
+  /* الخادم يرسل المحلات مرتبة مثل ما رتبتها اللوحة */
+  const ids = new Set(live.map((s) => s.id));
+  const shops = [...live, ...(hideSamples ? [] : SAMPLES.filter((s) => !ids.has(s.id)))];
   const items: Offer[] = shops.flatMap((shop) => shop.items.map((x) => ({ ...x, shop })));
   const groups = new Map<string, Offer[]>();
   for (const x of items) {
@@ -181,6 +213,8 @@ const DS: Partial<Record<SpaceKey, DeptKey[]>> = {
   store: ['shopfit'],
   office: ['office'],
   salon: ['salon'],
+  gym: ['gym'],
+  nursery: ['kids'],
 };
 export const inSpace = (x: Item, k: SpaceKey): boolean => (x.im ? SPACES[k].im.includes(x.im) : (DS[k] ?? []).includes(x.d));
 export function guessSpace(x: Item): SpaceKey {

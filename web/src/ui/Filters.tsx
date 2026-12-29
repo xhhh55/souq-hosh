@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { fmt, latin } from '@/lib/base';
+import { SECTORS } from '@/lib/config';
+import { useMall } from '@/lib/engine';
 import { NONE, toPos, toPrice, type Facets, type Filt } from '@/lib/filter';
 import { Icon } from './Icon';
 
@@ -82,6 +84,7 @@ const Tick = ({ on, set, t, n }: { on: boolean; set: () => void; t: string; n?: 
 const flip = <T,>(l: T[], x: T): T[] => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]);
 
 export function Filters({ c, f, set }: { c: Facets; f: Filt; set: Set }) {
+  const { cfg } = useMall();
   const [all, setAll] = useState(false);
   const shops = all || c.shops.length < 8 ? c.shops : c.shops.slice(0, 6);
   return (
@@ -95,6 +98,16 @@ export function Filters({ c, f, set }: { c: Facets; f: Filt; set: Set }) {
       <fieldset>
         <Tick on={f.have} set={() => set({ have: !f.have })} t="موجود بالمحل هسه" />
         {c.off || f.off ? <Tick on={f.off} set={() => set({ off: !f.off })} t="عليه خصم" n={c.off} /> : null}
+      </fieldset>
+      <fieldset>
+        <legend>نوع المشروع</legend>
+        <div className="chips">
+          {SECTORS.map((s) => (
+            <button type="button" key={s.k} aria-pressed={f.sec === s.k} onClick={() => set({ sec: f.sec === s.k ? '' : s.k })}>
+              {cfg.sectors[s.k].n}
+            </button>
+          ))}
+        </div>
       </fieldset>
       {c.zones.length > 1 || f.zone ? (
         <fieldset>
@@ -148,10 +161,12 @@ export function Filters({ c, f, set }: { c: Facets; f: Filt; set: Set }) {
 
 /** الفلاتر الشغالة، كل وحدة تنشال بضغطة */
 export function Active({ c, f, set }: { c: Facets; f: Filt; set: Set }) {
+  const { cfg } = useMall();
   const l: [string, Partial<Filt>][] = [];
   if (f.lo || f.hi) l.push([f.lo && f.hi ? `${fmt(f.lo)} لحد ${fmt(f.hi)}` : f.lo ? `فوق ${fmt(f.lo)}` : `لحد ${fmt(f.hi)}`, { lo: 0, hi: 0 }]);
   if (f.have) l.push(['موجود بالمحل', { have: false }]);
   if (f.off) l.push(['عليه خصم', { off: false }]);
+  if (f.sec) l.push([cfg.sectors[f.sec].n, { sec: '' }]);
   if (f.zone) l.push([f.zone === 'k' ? 'الكرخ' : 'الرصافة', { zone: '' }]);
   if (f.tile) l.push([f.tile, { tile: '' }]);
   if (f.w) l.push([`عرض لحد ${fmt(f.w)} سم`, { w: 0 }]);

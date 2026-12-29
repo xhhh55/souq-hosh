@@ -5,8 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAbout } from '@/lib/about';
 import { asset, fmt, nShops, qty } from '@/lib/base';
-import { box, canTry, canTurn, DEPTS, facade, height, SPACES, uniq } from '@/lib/catalog';
+import { box, canTry, canTurn, DEPTS, height, SPACES, uniq } from '@/lib/catalog';
 import { add, inCart, reviews, useMall } from '@/lib/engine';
+import { face } from '@/lib/pics';
 import { TIPS } from '@/lib/tips';
 import type { Offer, SpaceKey } from '@/lib/types';
 import { cut, nRates } from '@/lib/trust';
@@ -83,12 +84,12 @@ function Reviews({ x }: { x: Offer }) {
 
 export function Product() {
   const id = useSearchParams().get('id') ?? '';
-  const { cat, home, mode } = useMall();
+  const { cat, cfg, home, mode } = useMall();
   const x = cat.byId.get(id);
   const [n, setN] = useState(1);
   const [live, setLive] = useState(false);
   const [bad, setBad] = useState(false);
-  /** 0 صورة الاستوديو، 1 بمكانها */
+  /** 0 الصورة الأساسية، وبعدها باقي الصور */
   const [pic, setPic] = useState(0);
   /* محل حاط صورته الخاصة: وصف صورتنا ما ينطبق على بضاعته */
   const about = useAbout(x?.ph ? null : (x?.im ?? null));
@@ -118,6 +119,8 @@ export function Product() {
   ).slice(0, 4);
   const b = box(x);
   const g2 = !x.ph && !!x.im;
+  /* الصور: الأساسية، وبمكانها، وبعدها اللي رفعها المحل */
+  const ids: (string | null)[] = [null, ...(g2 ? [null] : []), ...(x.xp ?? [])];
   const have = inCart(x.id, home);
   const best = others.length ? Math.min(...others.map((y) => y.p)) : 0;
   const pay = (
@@ -132,7 +135,13 @@ export function Product() {
         <figure>
           <Back />
           <Badge x={x} />
-          {pic ? <Live x={x} alt={`${x.n} بمكانها`} eager sizes="(max-width: 900px) 100vw, 56vw" /> : <Shot x={x} alt={x.n} eager sizes="(max-width: 900px) 100vw, 56vw" />}
+          {pic && ids[pic] ? (
+            <img src={ids[pic]!} alt={`${x.n}، صورة ${pic + 1}`} />
+          ) : pic ? (
+            <Live x={x} alt={`${x.n} بمكانها`} eager sizes="(max-width: 900px) 100vw, 56vw" />
+          ) : (
+            <Shot x={x} alt={x.n} eager sizes="(max-width: 900px) 100vw, 56vw" />
+          )}
           {live ? (
             <Turn
               x={x}
@@ -142,14 +151,16 @@ export function Product() {
               }}
             />
           ) : null}
-          {g2 && !live ? (
+          {ids.length > 1 && !live ? (
             <div className="thumbs" role="group" aria-label="صور المنتج">
               <button type="button" aria-pressed={!pic} aria-label="القطعة وحدها" onClick={() => setPic(0)}>
                 <Shot x={x} sizes="72px" />
               </button>
-              <button type="button" aria-pressed={!!pic} aria-label="القطعة بمكانها" onClick={() => setPic(1)}>
-                <Live x={x} sizes="72px" />
-              </button>
+              {ids.slice(1).map((p, i) => (
+                <button type="button" key={p ?? 'at'} aria-pressed={pic === i + 1} aria-label={p ? `صورة ${i + 2}` : 'القطعة بمكانها'} onClick={() => setPic(i + 1)}>
+                  {p ? <img src={p} alt="" loading="lazy" /> : <Live x={x} sizes="72px" />}
+                </button>
+              ))}
             </div>
           ) : null}
           {canTurn(x) ? (
@@ -222,7 +233,7 @@ export function Product() {
             ) : null}
           </div>
           <Link className="pshop" href={`/store/?id=${x.shop.id}`}>
-            <img src={facade(x.shop)} width={800} height={1200} alt="" loading="lazy" />
+            <img src={face(cfg, x.shop)} width={800} height={1200} alt="" loading="lazy" />
             <span>
               <b>{x.shop.name}</b>
               <small>

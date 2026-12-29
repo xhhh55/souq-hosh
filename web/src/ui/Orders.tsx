@@ -1,7 +1,8 @@
 'use client';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { arr, fmt, obj, qty, store, when } from '@/lib/base';
+import { arr, fmt, obj, qty, showPhone, store, when } from '@/lib/base';
 import { cancelOrder, orderCust, rate, STAGES, toast, useMall } from '@/lib/engine';
 import type { Order } from '@/lib/types';
 import { Empty, Price, Sheet } from './bits';
@@ -52,6 +53,8 @@ function OrderCard({ o }: { o: Order }) {
   const [r, setR] = useState<{ id: string; n: string } | null>(null);
   const at = STAGES.findIndex((s) => s[0] === o.status);
   const c = orderCust(o);
+  const { cat } = useMall();
+  const demo = o.local || !!cat.shops.find((s) => s.id === o.shopId)?.sample;
   return (
     <article className="order" data-s={o.status}>
       <header>
@@ -61,10 +64,10 @@ function OrderCard({ o }: { o: Order }) {
             <bdi dir="ltr">{o.id}</bdi>، {when(o.created)}
           </p>
         </div>
-        {o.local ? <small>طلب تجربة لمحل نموذج</small> : null}
+        {demo ? <small>طلب تجربة لمحل نموذج</small> : null}
       </header>
       {o.status === 'cancel' ? (
-        <p className="warn">الطلب ملغي</p>
+        <p className="warn">الطلب ملغي{o.why ? `: ${o.why}` : ''}</p>
       ) : (
         <ol className="prog">
           {STAGES.map(([k, t], i) => (
@@ -74,6 +77,18 @@ function OrderCard({ o }: { o: Order }) {
           ))}
         </ol>
       )}
+      {o.drv ? (
+        <p className="drv">
+          <Icon n="truck" />
+          <span>{o.drv.name} جاي بطلبك</span>
+          {o.drv.phone ? (
+            <a className="btn sm k" href={`tel:${o.drv.phone}`}>
+              اتصل، <bdi dir="ltr">{showPhone(o.drv.phone)}</bdi>
+            </a>
+          ) : null}
+        </p>
+      ) : null}
+      {o.edited ? <p className="note">المحل عدّل الكميات بعد ما أكد وياك، والمجموع انحسب من جديد.</p> : null}
       <ul>
         {o.items.map((i) => (
           <li key={i.i + i.r}>
@@ -105,6 +120,11 @@ function OrderCard({ o }: { o: Order }) {
             ألغِ الطلب
           </button>
         ) : null}
+        {o.local ? null : (
+          <Link className="lnk" href={`/support/?o=${o.id}`}>
+            عندك مشكلة بالطلب؟
+          </Link>
+        )}
       </footer>
       {ask ? (
         <Sheet title="تلغي هذا الطلب؟" close={() => setAsk(false)}>
@@ -129,7 +149,7 @@ function OrderCard({ o }: { o: Order }) {
 }
 
 export function Orders() {
-  const { my, orders } = useMall();
+  const { my, orders, cat } = useMall();
   const isNew = useSearchParams().has('new');
   const [bad, setBad] = useState<string[]>([]);
   useEffect(() => {
@@ -137,14 +157,16 @@ export function Orders() {
   }, [isNew]);
   const list = my.map((i) => orders[i]).filter((o): o is Order => !!o);
   if (!list.length) return <Empty title="ما عندك طلبات بعد" text="أول ما تطلب من أي محل، تتابع طلبك من هنا." />;
-  const real = list.some((o) => !o.local);
+  const demo = new Set(cat.shops.filter((s) => s.sample).map((s) => s.id));
+  const real = list.some((o) => !o.local && !demo.has(o.shopId));
+  const sent = list.some((o) => !o.local);
   return (
     <div className="cart">
       <h1>طلباتي</h1>
       {isNew ? (
         <p className="okay" role="status">
           <Icon n="ok" />
-          {real ? 'انرسل طلبك. المحل يتصل بيك حتى يأكد الموعد.' : 'هذا طلب تجربة: المحلات نماذج للعرض، فما وصل لأحد.'}
+          {real ? 'انرسل طلبك. المحل يتصل بيك حتى يأكد الموعد.' : sent ? 'هذا طلب تجربة لمحل نموذج: وصل لإدارة المول بس، وما تنرسل بضاعة.' : 'هذا طلب تجربة: المحلات نماذج للعرض، فما وصل لأحد.'}
         </p>
       ) : null}
       {bad.length ? <p className="warn">ما انرسل لـ{bad.join('، ')}. موادهم بقت بالسلة.</p> : null}

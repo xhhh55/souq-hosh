@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { cnt, day, fmt, nItems, nShops, phone as readPhone, store } from '@/lib/base';
+import { inSpace } from '@/lib/catalog';
+import { isSector, SECTORS, sectorsOf, type SectorKey } from '@/lib/config';
 import { addresses, addrLine, byShop, checkout, cleanAddr, FLOORS, lastCust, saveAccount, useMall } from '@/lib/engine';
 import { AREAS } from './Auth';
 import { Back, Empty, Price, Shot } from './bits';
@@ -19,14 +21,17 @@ const WHY: Record<string, string> = {
   price: 'المحل غيّر سعر مادة هسه. راجع سلتك وأرسل مرة ثانية.',
   stock: 'كمية مادة أكثر من الموجود بالمحل. راجع سلتك وأرسل مرة ثانية.',
   many: 'وصلت طلبات كثيرة من عندك. جرّب بعد ساعة.',
+  stop: 'المول وقّف استلام الطلبات هسه. سلتك محفوظة، ارجع بعد شوية.',
+  shop: 'المحل سد هسه. باقي سلتك محفوظة.',
 };
-type K = 'name' | 'phone' | 'area' | 'mark';
+type K = 'name' | 'phone' | 'area' | 'mark' | 'sec';
 
 export function Checkout() {
-  const { acct } = useMall();
+  const { acct, cfg } = useMall();
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const [f, setF] = useState({ name: '', phone: '', area: '', mark: '', floor: FLOORS[0]!, day: 0, slot: '' as '' | 'am' | 'pm' | 'ev' });
+  const [sec, setSec] = useState<SectorKey | ''>('');
   const [skip, setSkip] = useState(new Set<string>());
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [err, setErr] = useState<Partial<Record<K, string>>>({});
@@ -38,6 +43,20 @@ export function Checkout() {
     const a = addresses()[0];
     setF((v) => ({ ...v, name: v.name || c.name, phone: v.phone || c.phone, area: v.area || (a?.area ?? ''), mark: v.mark || (a?.mark ?? ''), floor: a?.floor ?? v.floor }));
   }, [acct]);
+  /* إذا جاي من صفحة قطاع، أو كل سلته من قطاع واحد، ينختار وحده */
+  useEffect(() => {
+    const was = store.get('zm_sector');
+    if (isSector(was)) return setSec(was);
+    const only = new Set(
+      byShop().flatMap((b) =>
+        b.l
+          .map((r) => sectorsOf(r.x, inSpace))
+          .filter((x) => x.length === 1)
+          .flat(),
+      ),
+    );
+    if (only.size === 1) setSec([...only][0]!);
+  }, []);
   const g = byShop();
   if (!g.length && !sent) return <Empty title="سلتك فارغة" text="اختار بضاعتك أول، وارجع كمّل طلبك." />;
   const picked = g.filter((b) => !skip.has(b.shop.id));
@@ -59,11 +78,12 @@ export function Checkout() {
       ...(!p && { phone: 'الرقم لازم 11 رقم ويبدي بـ07' }),
       ...(!f.area.trim() && { area: 'اكتب المنطقة' }),
       ...(f.mark.trim().length < 3 && { mark: 'اكتب نقطة دالة حتى يلكاك السائق' }),
+      ...(!sec && { sec: 'اختار نوع المشروع' }),
     };
     setErr(bad);
     const first = Object.keys(bad)[0];
     if (first) {
-      (form.current?.elements.namedItem(first) as HTMLInputElement | null)?.focus();
+      (form.current?.querySelector(`[name=${first}]`) as HTMLElement | null)?.focus();
       return;
     }
     setBusy(true);
@@ -73,7 +93,7 @@ export function Checkout() {
     store.set('tsh_addrs', list);
     store.set('tsh_cust', { name: f.name.trim(), phone: p, addr: addrLine(a) });
     if (acct) saveAccount({ ...acct, name: acct.name || f.name.trim(), addrs: list }).catch(console.warn);
-    const r = await checkout({ name: f.name.trim(), phone: p!, addr: addrLine(a), floor: f.floor, day: f.day, slot: f.day ? f.slot || 'am' : '' }, skip, notes);
+    const r = await checkout({ name: f.name.trim(), phone: p!, addr: addrLine(a), floor: f.floor, day: f.day, slot: f.day ? f.slot || 'am' : '' }, skip, notes, sec as SectorKey);
     setBusy(false);
     if (r.made.length) {
       setSent(true);
@@ -81,7 +101,7 @@ export function Checkout() {
       router.replace('/orders/?new=1');
     } else setFail(WHY[r.why] ?? 'ما انرسل. تأكد من الاتصال وجرّب مرة ثانية، سلتك محفوظة.');
   };
-  const field = (k: K, label: string, extra: React.InputHTMLAttributes<HTMLInputElement>) => (
+  const field = (k: Exclude<K, 'sec'>, label: string, extra: React.InputHTMLAttributes<HTMLInputElement>) => (
     <label className={k === 'mark' ? 'w2' : undefined}>
       {label}
       <input name={k} value={f[k]} aria-invalid={!!err[k] || undefined} aria-describedby={err[k] ? `e-${k}` : undefined} onChange={(e) => setF({ ...f, [k]: e.target.value })} {...extra} />
@@ -133,6 +153,33 @@ export function Checkout() {
               </label>
               {field('mark', 'أقرب نقطة دالة', { autoComplete: 'street-address', maxLength: 120, placeholder: 'قرب جامع، صيدلية، مدرسة' })}
             </div>
+          </section>
+          <section className="box">
+            <h2>شنو نوع المشروع؟</h2>
+            <div className="days" role="group" aria-label="نوع المشروع" aria-describedby={err.sec ? 'e-sec' : undefined}>
+              {SECTORS.map((s, i) => (
+                <button
+                  type="button"
+                  key={s.k}
+                  name={i ? undefined : 'sec'}
+                  aria-pressed={sec === s.k}
+                  onClick={() => {
+                    setSec(s.k);
+                    store.set('zm_sector', s.k);
+                    setErr({ ...err, sec: undefined });
+                  }}
+                >
+                  {cfg.sectors[s.k].n}
+                </button>
+              ))}
+            </div>
+            {err.sec ? (
+              <p className="warn" id="e-sec" role="alert">
+                {err.sec}
+              </p>
+            ) : sec ? (
+              <p className="note">{cfg.sectors[sec].t}</p>
+            ) : null}
           </section>
           <section className="box">
             <h2>شوكت يناسبك؟</h2>
@@ -210,6 +257,7 @@ export function Checkout() {
             </div>
           </dl>
           {picked.length > 1 ? <Cash g={picked} /> : null}
+          {picked.some((b) => b.shop.sample) ? <p className="note">المحل النموذج للعرض: طلبه يوصل لإدارة المول للتجربة، وما تنرسل بضاعة.</p> : null}
           {fail ? (
             <p className="warn" role="alert">
               {fail}
@@ -219,8 +267,8 @@ export function Checkout() {
             <p className="tot">
               <Price n={sub + fee} />
             </p>
-            <button className="btn y wide" disabled={busy || !picked.length}>
-              {busy ? 'يرسل…' : 'أرسل الطلب'}
+            <button className="btn y wide" disabled={busy || !picked.length || cfg.stop.on}>
+              {cfg.stop.on ? 'الطلبات متوقفة هسه' : busy ? 'يرسل…' : 'أرسل الطلب'}
             </button>
           </div>
           <p className="paid">

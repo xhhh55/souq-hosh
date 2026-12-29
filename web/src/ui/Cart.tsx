@@ -1,14 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { cnt, fmt, nItems, nShops } from '@/lib/base';
-import { facade } from '@/lib/catalog';
 import { applySaving, byShop, saver, setQty, toast, useMall } from '@/lib/engine';
+import { face } from '@/lib/pics';
 import { Empty, Price, Shot, Stepper } from './bits';
 import { Icon } from './Icon';
 import { Cash, Ship, ShopRate } from './Trust';
 
 export function Cart() {
-  useMall();
+  const { cfg } = useMall();
   const g = byShop();
   if (!g.length) return <Empty title="سلتك فارغة" text="افتح السوق أو المحلات، وأي شي يعجبك ضيفه هنا." />;
   const sub = g.reduce((a, b) => a + b.sub, 0);
@@ -57,7 +57,7 @@ export function Cart() {
           {g.map((b, i) => (
             <section className="basket" key={b.shop.id} aria-label={`طلبك من ${b.shop.name}`}>
               <header>
-                <img src={facade(b.shop)} width={800} height={1200} alt="" loading="lazy" />
+                <img src={face(cfg, b.shop)} width={800} height={1200} alt="" loading="lazy" />
                 <div>
                   <small>{g.length > 1 ? `شحنة ${i + 1} من ${g.length}` : 'شحنة وحدة'}</small>
                   <h2>

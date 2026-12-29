@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode, type UIEvent } from 'react
 import { asset, fmt, latin } from '@/lib/base';
 import { dims, GROUPS, photo, plain, plainSet, shot, shotSet, srcSet, thumb } from '@/lib/catalog';
 import { add, inCart, toggleFav, useMall } from '@/lib/engine';
+import { own } from '@/lib/pics';
 import { nRates, tag } from '@/lib/trust';
 import type { Offer } from '@/lib/types';
 import { Icon } from './Icon';
@@ -27,12 +28,16 @@ export function Pic({ x, big, alt = '', eager }: { x: Pick<Offer, 'im' | 'ph'>; 
 }
 
 /** صورة القسم: عريضة للشاشات الكبيرة وطولية للموبايل */
-export const Scene = ({ k, eager, tallAt = '(max-width: 640px)', alt = '' }: { k: string; eager?: boolean; tallAt?: string; alt?: string }) => (
-  <picture>
-    <source media={tallAt} srcSet={`${asset(`img/c/${k}-s.webp`)} 420w, ${asset(`img/c/${k}-t.webp`)} 810w`} sizes="(max-width: 900px) 50vw, 25vw" width={810} height={1080} />
-    <img src={asset(`img/c/${k}-w.webp`)} width={1600} height={900} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async" />
-  </picture>
-);
+export function Scene({ k, eager, tallAt = '(max-width: 640px)', alt = '' }: { k: string; eager?: boolean; tallAt?: string; alt?: string }) {
+  const src = own(useMall().cfg, `dept.${k}`);
+  if (src) return <img src={src} width={1600} height={1000} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" data-own="" />;
+  return (
+    <picture>
+      <source media={tallAt} srcSet={`${asset(`img/c/${k}-s.webp`)} 420w, ${asset(`img/c/${k}-t.webp`)} 810w`} sizes="(max-width: 900px) 50vw, 25vw" width={810} height={1080} />
+      <img src={asset(`img/c/${k}-w.webp`)} width={1600} height={900} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async" />
+    </picture>
+  );
+}
 
 export function Fav({ id, name }: { id: string; name: string }) {
   const { fav } = useMall();

@@ -1,6 +1,7 @@
 // الغرف الجاهزة: كل غرفة مصوّرة من بضاعة المحلات نفسها، ومكان كل قطعة بالصورة محسوب من المشهد
 import raw from '@/data/rooms.json';
 import type { Catalog } from './catalog';
+import type { SectorKey } from './config';
 import type { Offer } from './types';
 
 export type View = 'w' | 't' | 'h';
@@ -9,12 +10,13 @@ type Dot = [im: string, x: number, y: number];
 const DOTS = raw as unknown as Record<string, Partial<Record<View, Dot[]>>>;
 /** عرض على ارتفاع كل لقطة */
 
-export const ROOMS: { k: string; n: string; t: string }[] = [
-  { k: 'salon', n: 'صالة دافية', t: 'جلد كونياك على هيرنغبون بلوط، وضوه يتدلى فوگ الميز.' },
-  { k: 'cafe', n: 'كافيه بغدادي', t: 'طابوق جفقيم، تيرازو، وكاونتر يستقبلك من الباب.' },
-  { k: 'bw', n: 'أبيض وأسود', t: 'چسترفيلد كتان على مرمر كرارة، ولونين بس.' },
-  { k: 'bed', n: 'غرفة نوم', t: 'سرير منجّد على جوز، ولمبة لكل جهة.' },
-  { k: 'office', n: 'مكتب', t: 'ميز خشب، كرسي مريح، ومكتبة على الحايط.' },
+export const ROOMS: { k: string; s: SectorKey; n: string; t: string }[] = [
+  { k: 'salon', s: 'home', n: 'صالة دافية', t: 'جلد كونياك على هيرنغبون بلوط، وضوه يتدلى فوگ الميز.' },
+  { k: 'cafe', s: 'trade', n: 'كافيه بغدادي', t: 'طابوق جفقيم، تيرازو، وكاونتر يستقبلك من الباب.' },
+  { k: 'bw', s: 'home', n: 'أبيض وأسود', t: 'چسترفيلد كتان على مرمر كرارة، ولونين بس.' },
+  { k: 'bed', s: 'home', n: 'غرفة نوم', t: 'سرير منجّد على جوز، ولمبة لكل جهة.' },
+  { k: 'office', s: 'trade', n: 'مكتب', t: 'ميز خشب، كرسي مريح، ومكتبة على الحايط.' },
+  { k: 'barber', s: 'serve', n: 'صالون حلاقة', t: 'زليج زمردي، كرسيين كلاسيك، ومحطتين بمراية مضيئة.' },
 ];
 export const hasView = (k: string, v: View): boolean => !!DOTS[k]?.[v];
 

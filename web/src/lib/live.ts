@@ -1,10 +1,10 @@
-// الربط ويا القاعدة. المفتاح هنا عام بطبيعته: كل صلاحية يقررها الخادم بقواعد RLS، مو الواجهة
+// الربط ويا القاعدة
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import { API, KEY, MEDIA } from './api';
 import { arr, num, obj, str } from './base';
 
-export const URL_ = 'https://svjczslsjgokhawqkjhj.supabase.co';
-const KEY = 'sb_publishable_Boc0Ed-9W26ZbnDQuU8PRg_UoNfZjV_';
-export const MEDIA = `${URL_}/storage/v1/object/public/media/`;
+export { MEDIA };
+export { poll } from './poll';
 
 export class LiveError extends Error {
   constructor(readonly code: string) {
@@ -20,7 +20,7 @@ const must = <T>(r: Res<T>): T => {
   return r.data;
 };
 
-const make = (storageKey: string): SupabaseClient => createClient(URL_, KEY, { auth: { storageKey, detectSessionInUrl: false } });
+const make = (storageKey: string): SupabaseClient => createClient(API, KEY, { auth: { storageKey, detectSessionInUrl: false } });
 
 async function invoke(c: SupabaseClient, name: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const { data, error } = await c.functions.invoke(name, { body });
@@ -30,45 +30,11 @@ async function invoke(c: SupabaseClient, name: string, body: Record<string, unkn
   return d;
 }
 
-/** ينقرا أول ما تفتح الصفحة، ومن ترجع إلها، ومن يرجع النت، وكل فترة */
-export function poll(read: () => Promise<void>, every: number): () => void {
-  let busy = false;
-  let at = 0;
-  const go = async (): Promise<void> => {
-    if (busy || document.hidden) return;
-    busy = true;
-    at = Date.now();
-    try {
-      await read();
-    } catch (e) {
-      console.warn(e);
-    }
-    busy = false;
-  };
-  const back = (): void => {
-    if (Date.now() - at > 3000) void go();
-  };
-  document.addEventListener('visibilitychange', back);
-  addEventListener('online', back);
-  const t = setInterval(go, every);
-  void go();
-  return () => {
-    clearInterval(t);
-    document.removeEventListener('visibilitychange', back);
-    removeEventListener('online', back);
-  };
-}
-
 export interface CustomerRow {
   phone: string;
   data: unknown;
   cart: unknown;
 }
-
-const orderRow = (v: unknown): Record<string, unknown> => {
-  const o = obj(v);
-  return { ...obj(o.data), id: o.id, shopId: o.shop_id, status: o.status, hist: o.hist, created: Date.parse(String(o.created_at)) };
-};
 
 /** جلسة الزبون */
 export class Live {
@@ -112,7 +78,11 @@ export class Live {
   }
   catalog = async (v: number): Promise<Record<string, unknown>> => {
     const r = obj(await this.rpc('catalog', { v }));
-    for (const s of arr(r.shops)) for (const x of arr(obj(s).items)) if (obj(x).ph) obj(x).ph = MEDIA + String(obj(x).ph);
+    for (const s of arr(r.shops))
+      for (const x of arr(obj(s).items).map(obj)) {
+        if (x.ph) x.ph = MEDIA + String(x.ph);
+        if (x.xp) x.xp = arr(x.xp).map((p) => MEDIA + String(p));
+      }
     return r;
   };
   get known(): boolean {
@@ -121,11 +91,10 @@ export class Live {
   mine = async (): Promise<unknown[]> => arr(await this.rpc('my_orders', { secret: this.secret ?? '' }));
   place = async (o: unknown): Promise<unknown> => this.rpc('place_order', { o, secret: this.key() });
   cancel = async (id: string): Promise<unknown> => this.rpc('cancel_order', { oid: id, secret: this.key() });
-  /** صاحب محل يطلب ينضم. الخادم ما يرجّع شي، والقائمة ما تنقرا من الموقع */
-  join = async (r: { name: string; area: string; phone: string; sells: string[] }): Promise<void> => {
-    await this.rpc('join_mall', { r });
-  };
   rate = async (oid: string, pid: string, n: number, txt: string): Promise<unknown> => this.rpc('add_review', { oid, pid, n, txt, secret: this.secret });
+  tickets = async (): Promise<unknown[]> => arr(await this.rpc('my_tickets', { secret: this.secret }));
+  openTicket = async (t: unknown): Promise<unknown> => this.rpc('open_ticket', { t, secret: this.key() });
+  sayTicket = async (tid: number, txt: string): Promise<unknown> => this.rpc('say_ticket', { tid, txt, secret: this.key() });
   reviews = async (product: string): Promise<{ id: number; name: string; stars: number; body: string; reply: string }[]> =>
     arr(must(await this.c.from('reviews').select('id,name,stars,body,reply').eq('product_id', product).eq('hidden', false).order('created_at', { ascending: false }).limit(20)))
       .map(obj)
@@ -169,51 +138,5 @@ export class Live {
   };
   drop = async (): Promise<void> => {
     await invoke(this.c, 'otp', { do: 'drop' });
-  };
-}
-
-/** جلسة المحل: مفصولة تماماً عن جلسة الزبون */
-export class Trade {
-  private constructor(
-    private readonly c: SupabaseClient,
-    readonly shop: string,
-    readonly mail: string,
-  ) {}
-  private static async from(c: SupabaseClient): Promise<Trade | null> {
-    const { data } = await c.auth.getSession();
-    const u = data.session?.user;
-    if (!u) return null;
-    const m = must(await c.from('members').select('role,shop_id').eq('user_id', u.id).maybeSingle<{ role: string; shop_id: string | null }>());
-    if (!m?.shop_id) {
-      await c.auth.signOut({ scope: 'local' });
-      throw new LiveError('noshop');
-    }
-    return new Trade(c, m.shop_id, u.email ?? '');
-  }
-  static resume = (): Promise<Trade | null> => Trade.from(make('zm_shop'));
-  static async login(email: string, password: string): Promise<Trade> {
-    const c = make('zm_shop');
-    const { error } = await c.auth.signInWithPassword({ email, password });
-    if (error) throw new LiveError(error.status === 429 ? 'many' : 'bad');
-    const t = await Trade.from(c);
-    if (!t) throw new LiveError('bad');
-    return t;
-  }
-  private rpc = async (f: string, a: Record<string, unknown>): Promise<unknown> => must((await this.c.rpc(f, a)) as Res<unknown>);
-  orders = async (): Promise<unknown[]> => arr(must(await this.c.from('orders').select('id,shop_id,status,hist,data,created_at').order('created_at', { ascending: false }).limit(500))).map(orderRow);
-  status = async (id: string, st: string): Promise<unknown> => this.rpc('set_status', { oid: id, st });
-  catalog = async (): Promise<Record<string, unknown> | null> => {
-    const r = obj(await this.rpc('catalog', { v: 0 }));
-    return (
-      arr(r.shops)
-        .map(obj)
-        .find((s) => s.id === this.shop) ?? null
-    );
-  };
-  saveShop = async (s: Record<string, unknown>): Promise<void> => {
-    await this.rpc('save_shop', { s });
-  };
-  out = async (): Promise<void> => {
-    await this.c.auth.signOut({ scope: 'local' });
   };
 }

@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { cnt, fmt } from '@/lib/base';
 import { DEPTS, groupOf, GROUPS, inSpace, isDept, isSpace, SPACES } from '@/lib/catalog';
+import { SECTORS } from '@/lib/config';
 import { useMall } from '@/lib/engine';
 import { count, facets, filter, link, NONE, read, sort, SORTS, sorts, type Filt } from '@/lib/filter';
 import { find } from '@/lib/find';
@@ -16,7 +17,7 @@ import { Seek } from './Search';
 const PAGE = 24;
 
 export function Market() {
-  const { cat } = useMall();
+  const { cat, cfg } = useMall();
   const q = useSearchParams();
   const router = useRouter();
   const word = (q.get('q') ?? '').slice(0, 120);
@@ -60,7 +61,10 @@ export function Market() {
       .filter((x): x is Offer => !!x);
   }, [cat, base, f, word, space, group]);
   const on = count(f);
-  const title = word ? `نتائج «${word}»` : space ? SPACES[space].n : dept ? DEPTS[dept] : group ? group.n : f.off ? 'العروض' : 'السوق';
+  /* أماكن القطاع المختار، وإذا المكان مفتوح فأماكن قطاعه */
+  const sec = SECTORS.find((x) => x.k === f.sec) ?? (space ? SECTORS.find((x) => x.l.includes(space)) : undefined);
+  const places: SpaceKey[] = [...(sec ? sec.l : SECTORS.flatMap((x) => x.l)), 'structure'];
+  const title = word ? `نتائج «${word}»` : space ? SPACES[space].n : dept ? DEPTS[dept] : group ? group.n : f.off ? 'العروض' : f.sec ? cfg.sectors[f.sec].n : 'السوق';
   const blank = !word && !space && !dept && !group;
   const total = cnt(list.length, 'مادة وحدة', 'مادتين', 'مواد', 'مادة');
 
@@ -96,7 +100,7 @@ export function Market() {
           ? pills([[`/market/?g=${group.k}`, 'الكل', !dept], ...group.l.map((k): [string, string, boolean] => [`/market/?d=${k}`, DEPTS[k], dept === k])], group.n)
           : space || blank
             ? pills(
-                (Object.keys(SPACES) as SpaceKey[]).map((k) => [space === k ? '/market/' : `/market/?s=${k}`, SPACES[k].n, space === k]),
+                places.map((k) => [space === k ? '/market/' : `/market/?s=${k}`, SPACES[k].n, space === k]),
                 'حسب المكان',
               )
             : null}

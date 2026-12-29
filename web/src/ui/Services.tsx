@@ -19,7 +19,7 @@ const FLOORS: [string, string][] = [
 const LMAX = 8;
 const WMAX = 6;
 
-function Calc() {
+function Calc({ t }: { t?: string }) {
   const { cat } = useMall();
   const router = useRouter();
   const [l, setL] = useState(5);
@@ -37,7 +37,7 @@ function Calc() {
   return (
     <section className="t-calc" aria-labelledby="tc">
       <h2 id="tc">
-        <Link href="/calculator/">الحاسبة</Link>
+        <Link href="/calculator/">{t || 'الحاسبة'}</Link>
       </h2>
       {/* مسقط الغرفة بمقياسه، والخامة بحجمها الحقيقي: البلاطة تغطي 1.6 متر */}
       <div className="plan" aria-hidden="true">
@@ -98,8 +98,8 @@ function Calc() {
   );
 }
 
-export const Services = () => (
+export const Services = ({ t }: { t?: string }) => (
   <div className="tools2">
-    <Calc />
+    <Calc t={t} />
   </div>
 );

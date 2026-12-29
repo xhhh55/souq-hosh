@@ -84,6 +84,16 @@ def office():
     P('desk3',.15,-1.25,0,s=1.35);P('ochair3',.10,-.62,180);P('lamp4',.62,-1.2,z=1.03,s=.95);lit('lamp4',1.8);P('shelf4',2.25,-.28,0);P('planter3',-1.62,-.45,s=1.35);P('rug4',.15,-1.6,0,s=1.15);P('arm6',-1.75,-1.95,42);P('side2',-2.35,-1.15,0);P('pend4',.15,-1.2,hang=3.05);P('frame',-2.05,-.05,z=1.35);P('vase6',-.25,-1.25,z=1.03,s=.8);P('basket',.95,-1.0,z=0) if 0 else None;P('plant2',1.62,-.5,s=1.1)
     HOT.update(floor=('parq_smoked',(1.35,-2.75,0),(1.05,-2.45,0)),wall=('slats',(1.05,-.03,2.2),(1.05,-.03,2.2)))
     return dict(w=(.25,-6.4,1.36,1.2,31,-.03),t=(.12,-6.4,1.36,0,45,-.03))
+@rm
+def barber():
+    shell(mat('wl5','#e7e3dc',rough=.93,nor='plastered_wall_04_n',ns=.2,size=3),xt('terrazzo',1.5,.22,bump=0,file=TX+'h_terrazzo.jpg',coat=.3),R=4.2,skirt=None)
+    box(xt('zellige',.8,.12,bump=.25,coat=.5,file=TX+'k_zel_d.jpg',tint='#2f6f5b'),-2.95,7,-.02,.0,0,1.95,tag='W')
+    for i,x in enumerate((-.95,1.05)):P('station',x,-.30,0,tag='station%d'%i)
+    P('barber2',-.95,-1.55,158);P('barber2',1.05,-1.55,-160,tag='barber2b')
+    P('arm7',-2.15,-2.35,62);P('side3',-2.45,-1.45,0);P('vase5',-2.45,-1.45,z=.53,s=1.1);P('planter4',-2.42,-.45,s=1.35);P('plant2',2.62,-.5,s=1.15)
+    for i,x in enumerate((-.95,.05,1.05)):P('globe',x,-1.1,hang=3.05,s=.9,tag='globe%d'%i);bulb(x,-1.1,2.1,9,'#ffd3a0',.09)
+    HOT.update(floor=('terrazzo',(.15,-2.9,0),(-.15,-2.7,0)),wall=('zellige',(.05,0,1.55),(.05,0,1.5)))
+    return dict(w=(.15,-6.4,1.36,.6,30,-.03),t=(.03,-6.4,1.36,.3,42,-.03),day=dict(e=4.2,w=.95,fill=74,c='#fff0dc'),ev=.12)
 def spots(room,v):
     """مكان كل قطعة: نقطة ظاهرة فعلاً من الكاميرا، أقرب وحدة لوسط القطعة"""
     sc=bpy.context.scene;c=sc.camera;dg=bpy.context.evaluated_depsgraph_get();o=[];org=c.matrix_world.translation

@@ -76,6 +76,10 @@ function Pict({ a, first, ready }: { a: Ad; first?: boolean; ready: () => void }
 
 export function Ads() {
   const { ads } = useMall();
+  /* كل إعلان موقوف من اللوحة: القسم يختفي */
+  return ads.length ? <Screen ads={ads} /> : null;
+}
+function Screen({ ads }: { ads: Ad[] }) {
   const [at, setAt] = useState(0);
   const [on, setOn] = useState(true);
   /** بطاقة قطعة مفتوحة: الإعلان ينتظر */
@@ -118,7 +122,7 @@ export function Ads() {
     let asked = false;
     /* بلا صورة ما ننتظر، وأطول انتظار 15 ثانية */
     let late = 0;
-    const nextOk = (dt: number): boolean => !next.room && !picOf(next) ? true : have.current.has(next.id) || (late += dt) > 15;
+    const nextOk = (dt: number): boolean => (!next.room && !picOf(next) ? true : have.current.has(next.id) || (late += dt) > 15);
     setLive(false);
     const v = vid.current;
     const tick = (now: number): void => {
@@ -159,13 +163,7 @@ export function Ads() {
   return (
     <section className="ads" ref={root} data-ink={ink} data-plate={(!a.ink && a.kind !== 'motion') || undefined} aria-roledescription="عارض" aria-label="إعلانات المول">
       <div className="screen" key={a.id} data-kind={a.kind} data-room={a.room}>
-        {a.room ? (
-          <Fitted k={a.room} eager={!at} hold={wait} ready={here} />
-        ) : picOf(a) ? (
-          <Pict a={a} first={!at} ready={here} />
-        ) : (
-          <Motion a={a} />
-        )}
+        {a.room ? <Fitted k={a.room} eager={!at} hold={wait} ready={here} /> : picOf(a) ? <Pict a={a} first={!at} ready={here} /> : <Motion a={a} />}
         {a.kind === 'video' && a.src && film ? (
           <video ref={vid} src={film === 't' && a.tallSrc ? a.tallSrc : a.src} data-live={live || undefined} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
         ) : null}

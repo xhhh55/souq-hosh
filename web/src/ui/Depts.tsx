@@ -74,7 +74,7 @@ function pick(cat: Catalog, g: Group, n: number): Offer[] {
 }
 
 /** حايط البضاعة: تبويب لكل قسم، ومشهده وياه */
-export function Wall() {
+export function Wall({ t }: { t?: string }) {
   const { cat } = useMall();
   const [k, setK] = useState('home');
   const g = GROUPS.find((x) => x.k === k)!;
@@ -82,7 +82,7 @@ export function Wall() {
   return (
     <section className="wall" aria-labelledby="wl">
       <header className="hd">
-        <h2 id="wl">من بضاعة المحلات</h2>
+        <h2 id="wl">{t || 'من بضاعة المحلات'}</h2>
         <div className="line" role="group" aria-label="القسم">
           {GROUPS.map((x) => (
             <button type="button" key={x.k} aria-pressed={x.k === k} onClick={() => setK(x.k)}>

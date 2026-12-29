@@ -41,7 +41,7 @@ function Shelf({ id, title, l, children }: { id: string; title: string; l: Offer
 }
 
 /** العروض: المواد اللي نزل سعرها، الأكثر نزول أول */
-export function Deals() {
+export function Deals({ t }: { t?: string }) {
   const { cat } = useMall();
   const l = useMemo(
     () =>
@@ -54,7 +54,7 @@ export function Deals() {
     [cat],
   );
   return l.length < 4 ? null : (
-    <Shelf id="of" title="العروض" l={l}>
+    <Shelf id="of" title={t || 'العروض'} l={l}>
       <Link className="btn k" href="/market/?off=1">
         كل العروض
       </Link>

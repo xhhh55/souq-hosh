@@ -1,7 +1,9 @@
 import type raw from '@/data/catalog.json';
 
+import type { SectorKey } from './config';
+
 export type DeptKey = keyof typeof raw.depts;
-export type SpaceKey = keyof typeof raw.spaces;
+export type SpaceKey = keyof typeof raw.spaces | 'clinic' | 'nursery' | 'hotel';
 
 export interface Item {
   id: string;
@@ -28,6 +30,10 @@ export interface Item {
   w?: number;
   /** بكم طلب واصل انباعت */
   so?: number;
+  /** قطاعاتها إذا حددتها اللوحة */
+  sc?: SectorKey[];
+  /** صور زيادة رفعها المحل */
+  xp?: string[];
 }
 
 export interface Shop {
@@ -42,6 +48,8 @@ export interface Shop {
   eta?: number;
   created: number;
   sample: boolean;
+  /** محل عرض مدموج بالموقع: يشتغل بس إذا القاعدة ما ردت، وطلبه يبقى بالجهاز */
+  local?: boolean;
   items: Item[];
 }
 
@@ -129,6 +137,25 @@ export interface Order {
   rv: Record<string, number>;
   /** ما طلع من هذا الجهاز */
   local: boolean;
+  /** نوع المشروع */
+  sector?: SectorKey;
+  /** السائق، من يطلع الطلب بالطريق */
+  drv?: { name: string; phone: string };
+  /** ليش انلغى */
+  why?: string;
+  /** المحل عدّل الكميات */
+  edited?: boolean;
+}
+
+export type Topic = 'order' | 'product' | 'deliver' | 'pay' | 'shop' | 'other';
+/** محادثة دعم */
+export interface Ticket {
+  id: number;
+  topic: Topic;
+  order: string;
+  status: 'open' | 'wait' | 'done';
+  t: number;
+  msgs: { id: number; us: boolean; who: string; b: string; t: number }[];
 }
 
 export interface Address {

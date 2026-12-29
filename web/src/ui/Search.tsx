@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { arr, asset, cnt, store } from '@/lib/base';
-import { DEPTS, facade, groupOf, GROUPS } from '@/lib/catalog';
+import { DEPTS, groupOf, GROUPS } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import { find, TRY, type Found } from '@/lib/find';
+import { face } from '@/lib/pics';
 import { stars } from '@/lib/trust';
 import { Plus, Price, Shot, Stars } from './bits';
 import { Icon } from './Icon';
@@ -31,7 +32,7 @@ const seen = (): string[] =>
     .slice(0, 6);
 
 export function Finder() {
-  const { cat } = useMall();
+  const { cat, cfg } = useMall();
   const router = useRouter();
   const path = usePathname();
   const ask = useSearchParams().has('find');
@@ -160,7 +161,7 @@ export function Finder() {
                       const v = stars(s);
                       return (
                         <Link key={s.id} className="srow" href={`/store/?id=${s.id}`} onClick={keep}>
-                          <img src={facade(s)} width={800} height={1200} alt="" />
+                          <img src={face(cfg, s)} width={800} height={1200} alt="" />
                           <b>{s.name}</b>
                           {v ? <Stars r={v.r} n={v.n} small /> : <small>{s.area}</small>}
                         </Link>

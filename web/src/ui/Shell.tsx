@@ -3,15 +3,18 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
-import { asset } from '@/lib/base';
+import { asset, showPhone } from '@/lib/base';
 import { DEPTS, GROUPS } from '@/lib/catalog';
+import { hrefOf, SECTORS } from '@/lib/config';
 import { lines, start, useMall, useToast } from '@/lib/engine';
+import { own } from '@/lib/pics';
 import { Icon, type IconName } from './Icon';
 import { Mark, Word } from './Logo';
 import { Finder, Seek } from './Search';
 
 const NAV: [string, string][] = [
   ['/market/', 'السوق'],
+  ['/sector/', 'جهّز مشروعك'],
   ['/stores/', 'المحلات'],
   ['/market/?off=1', 'العروض'],
   ['/atelier/', 'الأتيليه'],
@@ -47,6 +50,7 @@ function ToastBar() {
 
 /** الأقسام كلها بفروعها: لوحة تحت الشريط بالحاسبة، وصفحة كاملة بالموبايل */
 function Menu({ path, shut }: { path: string; shut: () => void }) {
+  const { cfg } = useMall();
   return (
     <div id="menu" className="menu">
       <nav aria-label="القائمة">
@@ -60,12 +64,23 @@ function Menu({ path, shut }: { path: string; shut: () => void }) {
           <Link href="/orders/" aria-current={path === '/orders/' ? 'page' : undefined} onClick={shut}>
             طلباتي
           </Link>
+          <Link href="/support/" aria-current={path === '/support/' ? 'page' : undefined} onClick={shut}>
+            الدعم
+          </Link>
+        </div>
+        <div className="mtop">
+          {SECTORS.map((s) => (
+            <Link key={s.k} href={`/sector/?k=${s.k}`} onClick={shut}>
+              <b>{cfg.sectors[s.k].n}</b>
+              <small>{cfg.sectors[s.k].t}</small>
+            </Link>
+          ))}
         </div>
         <ul className="tree">
           {GROUPS.map((g) => (
             <li key={g.k}>
               <Link href={`/market/?g=${g.k}`} onClick={shut}>
-                <img src={asset(`img/c/${g.k}-s.webp`)} width={420} height={560} alt="" loading="lazy" decoding="async" />
+                <img src={own(cfg, `dept.${g.k}`) ?? asset(`img/c/${g.k}-s.webp`)} width={420} height={560} alt="" loading="lazy" decoding="async" />
                 <b>{g.n}</b>
               </Link>
               <div>
@@ -132,6 +147,7 @@ function Header({ path }: { path: string }) {
           </Link>
         ))}
         <a href={asset('studio.html')}>صوّر غرفتك</a>
+        <Link href="/support/">الدعم</Link>
         <Link href="/orders/">تابع طلبك</Link>
       </nav>
       {menu ? (
@@ -170,29 +186,75 @@ function Dock({ path }: { path: string }) {
   );
 }
 
-const Footer = () => (
-  <footer className="foot">
-    <nav aria-label="تسوّق">
-      <h2>تسوّق</h2>
-      <Link href="/market/">السوق</Link>
-      <Link href="/stores/">المحلات</Link>
-      <Link href="/market/?off=1">العروض</Link>
-    </nav>
-    <nav aria-label="جهّز بيتك">
-      <h2>جهّز بيتك</h2>
-      <Link href="/atelier/">غرف جاهزة</Link>
-      <Link href="/calculator/">الحاسبة</Link>
-      <a href={asset('studio.html')}>صوّر غرفتك</a>
-    </nav>
-    <nav aria-label="حسابك">
-      <h2>حسابك</h2>
-      <Link href="/orders/">طلباتي</Link>
-      <Link href="/account/?t=saved">المفضلة</Link>
-    </nav>
-    <p>بغداد، العراق. كل الأسعار بالدينار، والدفع نقداً لكل محل من يوصلك طلبه.</p>
-    <Word />
-  </footer>
-);
+/** شريط خبر فوگ الموقع، ينكتب من اللوحة. وإذا المول وقّف الطلبات فهذا أهم */
+function Strip() {
+  const { cfg } = useMall();
+  if (cfg.stop.on)
+    return (
+      <p className="strip" data-stop="" role="status">
+        ما نستلم طلبات هسه{cfg.stop.t ? `: ${cfg.stop.t}` : '، سلتك تبقى محفوظة'}
+      </p>
+    );
+  if (!cfg.strip.on) return null;
+  const to = hrefOf(cfg.strip.go);
+  return <p className="strip">{!to ? cfg.strip.t : to.endsWith('.html') ? <a href={asset(to)}>{cfg.strip.t}</a> : <Link href={to}>{cfg.strip.t}</Link>}</p>;
+}
+
+function Footer() {
+  const { cfg } = useMall();
+  const c = cfg.contact;
+  const links: [string, string][] = [];
+  if (c.phone) links.push([`tel:${c.phone}`, showPhone(c.phone)]);
+  if (c.wa) links.push([`https://wa.me/964${c.wa.slice(1)}`, 'واتساب']);
+  if (c.mail) links.push([`mailto:${c.mail}`, c.mail]);
+  if (c.insta) links.push([`https://instagram.com/${c.insta}`, 'انستغرام']);
+  if (c.fb) links.push([`https://facebook.com/${c.fb}`, 'فيسبوك']);
+  if (c.tiktok) links.push([`https://tiktok.com/@${c.tiktok}`, 'تيك توك']);
+  return (
+    <footer className="foot">
+      <nav aria-label="تسوّق">
+        <h2>تسوّق</h2>
+        <Link href="/market/">السوق</Link>
+        <Link href="/stores/">المحلات</Link>
+        <Link href="/market/?off=1">العروض</Link>
+      </nav>
+      <nav aria-label="جهّز مشروعك">
+        <h2>جهّز مشروعك</h2>
+        {SECTORS.map((s) => (
+          <Link key={s.k} href={`/sector/?k=${s.k}`}>
+            {cfg.sectors[s.k].n}
+          </Link>
+        ))}
+      </nav>
+      <nav aria-label="أدوات">
+        <h2>أدوات</h2>
+        <Link href="/atelier/">غرف جاهزة</Link>
+        <Link href="/calculator/">الحاسبة</Link>
+        <a href={asset('studio.html')}>صوّر غرفتك</a>
+      </nav>
+      <nav aria-label="حسابك">
+        <h2>حسابك</h2>
+        <Link href="/orders/">طلباتي</Link>
+        <Link href="/account/?t=saved">المفضلة</Link>
+        <Link href="/support/">الدعم</Link>
+      </nav>
+      <div className="say4">
+        <p>{cfg.contact.addr || 'بغداد، العراق'}. كل الأسعار بالدينار، والدفع نقداً لكل محل من يوصلك طلبه.</p>
+        {cfg.contact.hours ? <p>الدوام: {cfg.contact.hours}</p> : null}
+        {links.length ? (
+          <p className="soc">
+            {links.map(([h, n]) => (
+              <a key={h} href={h} {...(h.startsWith('https') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                {n}
+              </a>
+            ))}
+          </p>
+        ) : null}
+      </div>
+      <Word />
+    </footer>
+  );
+}
 
 /** صفحات بيها شريط شراء خاص، فالتبويبات تنزل عنها */
 const BUY = ['/product/', '/checkout/'];
@@ -217,6 +279,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <a className="skip" href="#main">
         للمحتوى
       </a>
+      <Strip />
       <Header path={path} />
       <main id="main">{children}</main>
       <Footer />

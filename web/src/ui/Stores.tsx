@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRef } from 'react';
-import { asset, still } from '@/lib/base';
+import { still } from '@/lib/base';
 import { facade, shopKind } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import type { Shop } from '@/lib/types';
@@ -47,17 +47,3 @@ export function Street() {
     </section>
   );
 }
-
-/** الصالة: دعوة وحدة كبيرة */
-export const Hall = () => (
-  <section className="hall" aria-labelledby="hl">
-    <img src={asset('img/h/hall-w.webp')} width={1920} height={1080} alt="صالة المول من جوّا، والمحلات على الجهتين" loading="lazy" decoding="async" />
-    <div>
-      <h2 id="hl">امشي بالمول</h2>
-      <p>صالة كاملة تمشي بيها وتتلفّت، وكل باب يفتح على محله.</p>
-      <Link className="btn y big" href="/walk/">
-        ادخل الصالة
-      </Link>
-    </div>
-  </section>
-);

@@ -1,5 +1,4 @@
 # استوديو تصوير المنتجات: كل منتج بمقاسه بمشهد قسمه، حايط وأرضية وشمس وظل حقيقي
-import os
 # python3 prod.py W H SPP OUT key...
 from sets import *
 import sets,json,io
@@ -105,7 +104,10 @@ def scene(k):
             lo,hi=ext(k);bulb(lo[0]+.13,lo[1]-.22,hi[2]-.25,7,'#ffd9a8',.10)
         return g,c
     im=bpy.data.images.load(Q+k+'.webp',check_existing=True);r=im.size[0]/im.size[1];small=h<=46 and not wall and not hang and cm[-1:]!='s' or k in('grout','wire','switch','solarcable','conduit','paint_l','paint_white','paint_color','primer','putty','spot')
-    if small and not wall and not hang:hh=min(1.35/r,1.5);plinth(c,-.92,.92,-1.55,-.35,.62);card(k,0,-.95,hh,z=.62)
+    if k=='ceiling':
+        hh=2.3/r;card(k,0,-.75,hh,z=2.05-hh/2);w_=mat('wire','#5a564e',rough=.4)
+        for x,z in((-.62,2.12),(.55,2.22)):cyl(w_,.006,z,3.7,x,-.78,tag='x')
+    elif small and not wall and not hang:hh=min(1.35/r,1.5);plinth(c,-.92,.92,-1.55,-.35,.62);card(k,0,-.95,hh,z=.62)
     elif wall:hh=min(1.6/r,1.7);card(k,0,-.03,hh,z=2.0-hh/2)
     elif hang and k=='track':
         hh=2.1/r;card(k,0,-.75,hh,z=2.25-hh/2);w_=mat('wire','#2a2a2a',rough=.4)

@@ -172,7 +172,7 @@ export function Film() {
               const mine = s.l.filter((l) => l.t <= t);
               return (
                 <li key={s.n} data-on={i === now || undefined} data-past={i < now || undefined}>
-                  <button type="button" aria-current={i === now ? 'step' : undefined} onClick={() => jump(i === stages.length - 1 ? 1 : (s.t + (stages[i + 1]!.t - s.t) * 0.9))}>
+                  <button type="button" aria-current={i === now ? 'step' : undefined} onClick={() => jump(i === stages.length - 1 ? 1 : s.t + (stages[i + 1]!.t - s.t) * 0.9)}>
                     <b>{s.n}</b>
                     {mine.length ? <span>{fmt(mine.reduce((a, l) => a + Math.round(l.x.p * l.q), 0))}</span> : null}
                   </button>

@@ -197,40 +197,6 @@ export function Product() {
             </div>
           ) : null}
         </section>
-        {others.length ? (
-          <section className="cmp">
-            <h2>نفس المادة عند {nShops(others.length + 1)}</h2>
-            <table>
-              <thead className="vh">
-                <tr>
-                  <th scope="col">المحل</th>
-                  <th scope="col">السعر</th>
-                  <th scope="col">أضف</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[x, ...others]
-                  .sort((a, b) => a.p - b.p)
-                  .map((y) => (
-                    <tr key={y.id} data-me={y.id === x.id || undefined}>
-                      <th scope="row">
-                        <Link href={`/product/?id=${y.id}`}>{y.shop.name}</Link>
-                        <small>{y.shop.area}</small>
-                      </th>
-                      <td>
-                        <Price n={y.p} />
-                      </td>
-                      <td>
-                        <button type="button" className="btn k sm" disabled={y.st === 0} aria-label={`أضف من ${y.shop.name}`} onClick={() => add(y.id, n || 1)}>
-                          أضف
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </section>
-        ) : null}
       </div>
       {need.length ? (
         <section className="near">

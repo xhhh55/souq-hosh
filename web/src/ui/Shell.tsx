@@ -13,7 +13,6 @@ import { Finder, openFind, Seek } from './Search';
 const NAV: [string, string][] = [
   ['/market/', 'السوق'],
   ['/stores/', 'المحلات'],
-  ['/walk/', 'امشي بالمول'],
 ];
 const TOOLS: [string, string][] = [
   ['/calculator/', 'الحاسبة'],
@@ -154,7 +153,6 @@ const Footer = () => (
       <h2>تسوّق</h2>
       <Link href="/market/">السوق</Link>
       <Link href="/stores/">المحلات</Link>
-      <Link href="/walk/">امشي بالمول</Link>
     </nav>
     <nav aria-label="جهّز بيتك">
       <h2>جهّز بيتك</h2>

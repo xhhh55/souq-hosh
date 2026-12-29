@@ -21,7 +21,6 @@ import {
   SRGBColorSpace,
   WebGLRenderer,
   type Material,
-  type Texture,
   Box3,
   Vector3,
 } from 'three';
@@ -29,6 +28,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import walls from '@/data/walls.json';
 import { asset, still } from '@/lib/base';
+import { free, glow } from '@/lib/gl';
 import { height, place } from '@/lib/catalog';
 import type { Offer } from '@/lib/types';
 
@@ -67,16 +67,6 @@ const blob = (): CanvasTexture =>
     g.fillStyle = r;
     g.fillRect(0, 0, 256, 256);
   });
-
-/** الشمسية واللمبة تضوي من جوّا، والمعدن يبقى مثل ما هو */
-const glow = (m: Material): void => {
-  m.onBeforeCompile = (sh) => {
-    sh.fragmentShader = sh.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.63, 0.32) * 1.7 * smoothstep(0.35, 0.62, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)));',
-    );
-  };
-};
 
 export default function Turn({ x, fail }: { x: Offer; fail: () => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -283,14 +273,7 @@ export default function Turn({ x, fail }: { x: Offer; fail: () => void }) {
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
       el.removeEventListener('pointercancel', up);
-      sc.traverse((o) => {
-        if (!(o instanceof Mesh)) return;
-        o.geometry.dispose();
-        for (const m of [o.material].flat() as Material[]) {
-          for (const v of Object.values(m)) if (v && typeof v === 'object' && 'isTexture' in v) (v as Texture).dispose();
-          m.dispose();
-        }
-      });
+      free(sc);
       sun.map?.dispose();
       env.dispose();
       gl.dispose();

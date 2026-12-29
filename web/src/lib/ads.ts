@@ -25,16 +25,6 @@ export const HOUSE_ADS: Ad[] = [
     pieces: [],
   },
   { id: 'home', kind: 'image', title: 'لوّن الصالة بلون واحد', href: '/market/?g=home', cta: 'شوف الأثاث', ...scene('home'), ink: 'w', pieces: [] },
-  {
-    id: 'walk',
-    kind: 'video',
-    title: 'امشي بالمول وأنت بمكانك',
-    href: '/walk/',
-    cta: 'ادخل الصالة',
-    src: asset('vid/hall.mp4'),
-    poster: asset('vid/hall.webp'),
-    pieces: [],
-  },
   { id: 'tile', kind: 'image', title: 'مرمر وكاشي وباركيه', href: '/market/?g=surface', cta: 'شوف الأرضيات', ...scene('surface'), ink: 'w', pieces: [] },
   {
     id: 'cafe',

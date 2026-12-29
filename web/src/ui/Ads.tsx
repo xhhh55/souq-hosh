@@ -110,7 +110,9 @@ export function Ads() {
         ) : (
           <Motion a={a} />
         )}
-        {a.kind === 'video' && a.src && film ? <video ref={vid} src={film === 't' && a.tallSrc ? a.tallSrc : a.src} data-live={live || undefined} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} /> : null}
+        {a.kind === 'video' && a.src && film ? (
+          <video ref={vid} src={film === 't' && a.tallSrc ? a.tallSrc : a.src} data-live={live || undefined} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
+        ) : null}
         <Go className="hit" href={a.href} tabIndex={-1} aria-hidden="true" />
       </div>
       <div className="adt" key={a.id + at}>

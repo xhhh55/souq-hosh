@@ -1,7 +1,6 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { asset, cnt, nItems } from '@/lib/base';
 import { DEPTS, groupOf, GROUPS, look, shopKind } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
@@ -21,9 +20,6 @@ export function Stores() {
         <h1>
           المحلات <small>{cnt(cat.shops.length, 'محل واحد', 'محلين', 'محلات', 'محل')}</small>
         </h1>
-        <Link className="btn k" href="/walk/">
-          امشي بيناتهم
-        </Link>
       </header>
       <div className="line" role="group" aria-label="شنو يبيع">
         <button type="button" aria-pressed={!g} onClick={() => setG('')}>
@@ -73,11 +69,8 @@ export function Store() {
               اتصل بالمحل
             </a>
           ) : null}
-          <Link className="btn k" href={`/walk/?at=${s.id}`}>
-            وين مكانه بالمول؟
-          </Link>
         </div>
-        {/* من جوّا: نفس المكان اللي ينشاف ورا الزجاج بالصالة */}
+        {/* من جوّا: المحل من داخله */}
         <img src={asset(`img/360/in-${look(s)}.webp`)} width={1024} height={951} alt="" fetchPriority="high" />
       </header>
       {deps.length > 1 ? (

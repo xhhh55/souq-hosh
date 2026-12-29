@@ -25,15 +25,27 @@ if (src !== web) {
 }
 
 /* الصفحات القديمة: روابطها تبقى تشتغل */
-const old = { 'store.html': 'home/', 'departments.html': 'market/', 'shops.html': 'stores/', 'product.html': 'market/', 'cart.html': 'cart/', 'orders.html': 'orders/', 'login.html': 'account/' };
+const old = {
+  'store.html': 'home/',
+  'departments.html': 'market/',
+  'shops.html': 'stores/',
+  'product.html': 'market/',
+  'cart.html': 'cart/',
+  'orders.html': 'orders/',
+  'login.html': 'account/',
+  'walk/index.html': 'stores/',
+};
 const csp = "default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'";
-for (const [f, to] of Object.entries(old))
+for (const [f, to] of Object.entries(old)) {
+  const up = f.includes('/') ? '../' : '';
+  mkdirSync(join(repo, f, '..'), { recursive: true });
   writeFileSync(
     join(repo, f),
     `<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZIRU MALL</title><link rel="canonical" href="https://xhhh55.github.io/souq-hosh/${to}"><script type="module" src="js/old.js"></script></head>
-<body><p><a href="${to}">الصفحة انتقلت، كمّل من هنا</a></p></body></html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZIRU MALL</title><link rel="canonical" href="https://xhhh55.github.io/souq-hosh/${to}"><script type="module" src="${up}js/old.js"></script></head>
+<body><p><a href="${up}${to}">الصفحة انتقلت، كمّل من هنا</a></p></body></html>
 `,
   );
+}
 headers(repo);
 console.log(`جاهز: ${repo}`);

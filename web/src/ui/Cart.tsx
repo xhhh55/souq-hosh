@@ -9,7 +9,7 @@ import { Icon } from './Icon';
 export function Cart() {
   useMall();
   const g = byShop();
-  if (!g.length) return <Empty title="سلتك فارغة" text="افتح السوق أو امشي بشارع المحلات، وأي شي يعجبك ضيفه هنا." />;
+  if (!g.length) return <Empty title="سلتك فارغة" text="افتح السوق أو المحلات، وأي شي يعجبك ضيفه هنا." />;
   const sub = g.reduce((a, b) => a + b.sub, 0);
   const fee = g.reduce((a, b) => a + b.shop.fee, 0);
   const cut = saver();

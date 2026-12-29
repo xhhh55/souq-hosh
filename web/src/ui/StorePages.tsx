@@ -9,6 +9,8 @@ import { Back, Empty, Grid } from './bits';
 import { Icon } from './Icon';
 import { Front } from './Stores';
 
+const PAGE = 24;
+
 export function Stores() {
   const { cat } = useMall();
   const [g, setG] = useState('');
@@ -45,6 +47,11 @@ export function Store() {
   const { cat, mode } = useMall();
   const s = cat.shops.find((x) => x.id === id);
   const [d, setD] = useState<DeptKey | ''>('');
+  const [n, setN] = useState(PAGE);
+  const see = (k: DeptKey | ''): void => {
+    setD(k);
+    setN(PAGE);
+  };
   const deps = useMemo(() => [...new Set(s?.items.map((x) => x.d) ?? [])], [s]);
   if (!s) return mode === 'wait' && id ? <p className="load">يفتح المحل…</p> : <Empty title="ما لكينا هذا المحل" text="يمكن غيّر اسمه أو سد. باقي المحلات مفتوحة." href="/stores/" cta="كل المحلات" />;
   const l = cat.items.filter((x) => x.shop.id === s.id && (!d || x.d === d));
@@ -75,17 +82,22 @@ export function Store() {
       </header>
       {deps.length > 1 ? (
         <div className="line" role="group" aria-label="أقسام المحل">
-          <button type="button" aria-pressed={!d} onClick={() => setD('')}>
+          <button type="button" aria-pressed={!d} onClick={() => see('')}>
             كل البضاعة
           </button>
           {deps.map((k) => (
-            <button type="button" key={k} aria-pressed={d === k} onClick={() => setD(k)}>
+            <button type="button" key={k} aria-pressed={d === k} onClick={() => see(k)}>
               {DEPTS[k]}
             </button>
           ))}
         </div>
       ) : null}
-      <Grid l={l} />
+      <Grid l={l.slice(0, n)} />
+      {l.length > n ? (
+        <button type="button" className="btn k more" onClick={() => setN(n + PAGE)}>
+          شوف أكثر
+        </button>
+      ) : null}
     </div>
   );
 }

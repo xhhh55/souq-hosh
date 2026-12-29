@@ -11,6 +11,7 @@ import { Price, Sheet } from './bits';
 import { slotText } from './Checkout';
 import { Icon } from './Icon';
 import { Mark, Word } from './Logo';
+import { Mine } from './Services';
 
 const NEXT: Partial<Record<Status, [Status, string]>> = { new: ['ok', 'اقبل الطلب'], ok: ['prep', 'بدينا نجهّز'], prep: ['ship', 'طلع للتوصيل'], ship: ['done', 'وصل واستلمنا'] };
 const LOGIN: Record<string, string> = { bad: 'الإيميل أو كلمة السر غلط', many: 'محاولات كثيرة، انتظر شوية', noshop: 'هذا الحساب مو مربوط بمحل' };
@@ -527,6 +528,7 @@ export function Business() {
           </header>
           <Login done={setT} />
         </div>
+        <Mine />
       </section>
     </div>
   );

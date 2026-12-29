@@ -56,7 +56,6 @@ export function Show() {
   const [fits, setFits] = useState<CSSProperties[]>([]);
   const root = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
-  const tabs = useRef<HTMLUListElement>(null);
   const stage = useRef<Stage | null>(null);
   const lines = useRef<(SVGPathElement | null)[]>([]);
   const marks = useRef<(SVGCircleElement | null)[]>([]);
@@ -107,10 +106,10 @@ export function Show() {
     });
     c.font = `800 200px ${getComputedStyle(el).fontFamily}`;
     c.direction = 'rtl';
-    const W = h.clientWidth * (slim ? 0.88 : 0.58);
+    const W = h.clientWidth * (slim ? 0.9 : 0.88);
     const under = parseFloat(getComputedStyle(h).getPropertyValue('--under')) || 0;
     const H = h.clientHeight - under;
-    const T = H * (slim ? 0.36 : 0.66);
+    const T = H * (slim ? 0.38 : 0.46);
     setFits(
       list.map(({ w }) => {
         const m = c.measureText(w);
@@ -118,7 +117,8 @@ export function Show() {
         const high = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
         const k = Math.min(W / wide, T / high);
         const pad = 6;
-        const top = slim ? H * 0.05 + (T - high * k) / 2 : H * 0.44 - (high * k) / 2;
+        /* أسفل الكلمة ثابت، حتى القطعة تغطي نفس الشوية من كل كلمة */
+        const top = H * (slim ? 0.05 : 0.04) + (T - high * k) * (slim ? 0.6 : 0.8);
         return {
           fontSize: 200 * k,
           top: top - pad,
@@ -192,12 +192,6 @@ export function Show() {
   useEffect(() => {
     stage.current?.play(seen && up);
   }, [seen, up]);
-  useEffect(() => {
-    const t = tabs.current;
-    const b = t?.children[at] as HTMLElement | undefined;
-    if (t && b && t.scrollWidth > t.clientWidth)
-      t.scrollBy({ left: b.getBoundingClientRect().left + b.offsetWidth / 2 - (t.getBoundingClientRect().left + t.clientWidth / 2), behavior: still() ? 'instant' : 'smooth' });
-  }, [at]);
   useEffect(() => {
     let ok = true;
     void document.fonts.ready.then(() => ok && measure());
@@ -296,38 +290,32 @@ export function Show() {
           {h} سم
         </p>
       ) : null}
-      <p className="count">
-        <b>{String(at + 1).padStart(2, '0')}</b> / {String(n).padStart(2, '0')}
-      </p>
-      <div className="tale">
-        <p>
-          منتجات مختارة، <em>بأسعار محلات بغداد.</em>
-        </p>
-        <div>
-          <button type="button" className="btn y" disabled={s.x.st === 0} onClick={() => add(s.x.id, 1)}>
-            <Icon n="cart" />
-            أضف للسلة
-          </button>
-          <Link className="btn" href={`/product/?id=${s.x.id}`}>
-            افتح المنتج
-          </Link>
-        </div>
+      <div className="buy3">
+        <button type="button" className="btn y" disabled={s.x.st === 0} onClick={() => add(s.x.id, 1)}>
+          <Icon n="cart" />
+          أضف للسلة
+        </button>
+        <Link className="btn" href={`/product/?id=${s.x.id}`}>
+          افتح المنتج
+        </Link>
       </div>
-      <div className="reel">
+      <div className="deck">
         <button type="button" className="pp" aria-label={on ? 'وقّف العرض' : 'شغّل العرض'} onClick={() => setOn(!on)}>
+          <svg viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx={26} cy={26} r={25} />
+            <circle key={at} className="ring" cx={26} cy={26} r={25} pathLength={1} style={{ animationDuration: `${HOLD}ms` }} onAnimationEnd={() => go(at + 1, 1)} />
+          </svg>
           <Icon n={on ? 'pause' : 'play'} />
         </button>
-        <ul ref={tabs}>
-          {list.map((c, i) => (
-            <li key={c.g}>
-              <button type="button" aria-current={i === at || undefined} onClick={() => go(i)}>
-                <b>{c.w}</b>
-                <span>{fmt(c.x.p)}</span>
-                {i === at ? <i key={at} style={{ animationDuration: `${HOLD}ms` }} onAnimationEnd={() => go(at + 1, 1)} /> : null}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <button type="button" aria-label="القطعة اللي قبلها" onClick={() => go(at - 1, -1)}>
+          <Icon n="next" />
+        </button>
+        <button type="button" className="flip" data-next aria-label="القطعة اللي بعدها" onClick={() => go(at + 1, 1)}>
+          <Icon n="next" />
+        </button>
+        <p className="count">
+          {at + 1} / {n}
+        </p>
       </div>
     </section>
   );

@@ -94,11 +94,15 @@ export function Calculator() {
     const s = obj(store.get('zm_calc'));
     const a = obj(s.r);
     if (a.l) setR({ l: num(a.l, 1, 40), w: num(a.w, 1, 40), h: num(a.h, 2, 8), doors: num(a.doors, 0, 10), wins: num(a.wins, 0, 20) });
+    /* الخامات اللي اختارها ترجع وياه، وحتى اللي اختارها من الرئيسية */
+    const m = obj(s.k);
+    const ok = (v: unknown, l: string[], or: string): string => (typeof v === 'string' && (v === '' || l.includes(v)) ? v : or);
+    setK((o) => ({ floor: ok(m.floor, FLOOR, o.floor), wall: ok(m.wall, WALL, o.wall), ceil: ok(m.ceil, CEIL, o.ceil) }));
     setReady(true);
   }, []);
   useEffect(() => {
-    if (ready) store.set('zm_calc', { r });
-  }, [r, ready]);
+    if (ready) store.set('zm_calc', { r, k });
+  }, [r, k, ready]);
   const a = areas(r);
   const rows = useMemo(() => plan(cat, r, k, u), [cat, r, k, u]);
   const live = rows.filter((x) => !off.has(x.key)).map((x) => ({ ...x, at: x.offers.find((o) => o.id === shop[x.key]) ?? x.offers[0]! }));

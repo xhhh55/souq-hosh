@@ -64,18 +64,19 @@ interface Piece {
   spin: Group;
   base: number;
   sway: number;
-  pins: { p: Vector3; n: Vector3 }[];
+  pins: ({ p: Vector3; n: Vector3 } | null)[];
   w: number;
   h: number;
-  y: number;
   z: number;
+  at: Act['at'];
+  flat: boolean;
   light: PointLight | null;
 }
 
 const DIST = 9;
 /** ارتفاع المسرح بالوحدات، والأرض على هذا البعد من تحت */
 const H = 4.2;
-const FOOT = 0.98;
+const FOOT = 0.86;
 const LEAVE = 620;
 const ENTER = 1150;
 const out3 = (t: number): number => 1 - (1 - t) ** 3;
@@ -180,8 +181,11 @@ export class Stage {
   /** القطعة تاخذ مكانها حسب عرض الشاشة */
   private fit(p: Piece): void {
     const long = p.w / p.h > 1.6;
-    const share = this.W < H ? (long ? 0.74 : 0.56) : long ? 0.34 : 0.25;
-    p.root.scale.setScalar(Math.min(1, (this.W * share) / p.w, 2.4 / p.h));
+    const share = this.W < H ? (long ? 0.8 : 0.6) : long ? (p.at === 'wall' ? 0.32 : 0.39) : 0.3;
+    /* الكلمة فوگ والقطعة جواها، تغطي طرفها بس وتبقى تنقرا. المعلگة سلسلتها تمر من الكلمة */
+    const k = Math.min(1.25, (this.W * share) / p.w, (p.at === 'hang' ? 2.75 : p.flat ? 1.72 : 2) / p.h);
+    p.root.scale.setScalar(k);
+    p.root.position.y = p.at === 'floor' ? 0 : p.at === 'hang' ? 0.3 : 0.9 - (p.h * k) / 2;
   }
 
   private tiles(urls: string[]): Group {
@@ -221,7 +225,6 @@ export class Stage {
     spin.add(m);
     const h = d.y * s;
     const z = a.at === 'floor' ? Math.max(0.9, Math.min(1.7, (Math.hypot(d.x, d.z) * s) / 2 + 0.25)) : 1;
-    const y = a.at === 'floor' ? 0 : a.at === 'hang' ? Math.max(0.55, 2.85 - h) : 1.5 - h / 2;
     let light: PointLight | null = null;
     if (a.at === 'hang') {
       const cord = new Mesh(new CylinderGeometry(0.009, 0.009, 4, 8), new MeshStandardMaterial({ color: 0x171310, roughness: 0.5 }));
@@ -239,9 +242,9 @@ export class Stage {
       if (a.lamp) for (const q of [o.material].flat() as Material[]) glow(q);
     });
     root.visible = false;
-    root.position.set(0, y, z);
+    root.position.set(0, 0, z);
     this.sc.add(root);
-    const p: Piece = { root, spin, base: a.yaw, sway: flat ? 0.5 : 0.62, pins: [], w: Math.max(bw * s, 0.6), h, y, z, light };
+    const p: Piece = { root, spin, base: a.yaw, sway: flat ? 0.5 : 0.62, pins: [], w: Math.max(bw * s, 0.6), h, z, at: a.at, flat, light };
     this.fit(p);
     spin.rotation.y = a.yaw;
     root.updateMatrixWorld(true);
@@ -259,8 +262,9 @@ export class Stage {
       [-0.22, 0.2],
     ] as const) {
       /* القطع الرفيعة مثل الثريا: ندوّر حوالين المكان المطلوب لحد ما نلكى سطح */
-      for (let i = 0; i < 36; i += 1) {
-        const e = 0.05 * Math.sqrt(i);
+      let found = false;
+      for (let i = 0; i < 110 && !found; i += 1) {
+        const e = 0.045 * Math.sqrt(i);
         const a = i * 2.4;
         v.set(p.root.position.x + (u + Math.cos(a) * e) * p.w * s, p.root.position.y + (k + Math.sin(a) * e) * p.h * s, p.root.position.z).project(this.cam);
         ray.setFromCamera(new Vector2(v.x, v.y), this.cam);
@@ -269,8 +273,10 @@ export class Stage {
         const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
         if (n.dot(ray.ray.direction) > 0) n.negate();
         p.pins.push({ p: p.spin.worldToLocal(hit.point.clone()), n: p.spin.worldToLocal(hit.point.clone().add(n)).sub(p.spin.worldToLocal(hit.point.clone())).normalize() });
-        break;
+        found = true;
       }
+      /* كل كلام يبقى مربوط بنقطته، حتى إذا وحدة ما انلگت */
+      if (!found) p.pins.push(null);
     }
   }
   /** ينزّل القطعة بهدوء حتى تكون جاهزة قبل دورها */
@@ -376,6 +382,7 @@ export class Stage {
       return [((q.x + 1) / 2) * w, ((1 - q.y) / 2) * h];
     };
     const dots = p.pins.map((a) => {
+      if (!a) return { x: 0, y: 0, on: false };
       v.copy(a.p);
       p.spin.localToWorld(v);
       n.copy(a.n).transformDirection(p.spin.matrixWorld);

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { arr, asset, cnt, store } from '@/lib/base';
-import { DEPTS, facade, front, groupOf, GROUPS } from '@/lib/catalog';
+import { DEPTS, facade, groupOf, GROUPS } from '@/lib/catalog';
 import { useMall } from '@/lib/engine';
 import { find, TRY, type Found } from '@/lib/find';
 import { stars } from '@/lib/trust';
@@ -160,7 +160,7 @@ export function Finder() {
                       const v = stars(s);
                       return (
                         <Link key={s.id} className="srow" href={`/store/?id=${s.id}`} onClick={keep}>
-                          <img src={facade(front(cat.shops, s), false, 's')} width={450} height={675} alt="" />
+                          <img src={facade(s)} width={800} height={1200} alt="" />
                           <b>{s.name}</b>
                           {v ? <Stars r={v.r} n={v.n} small /> : <small>{s.area}</small>}
                         </Link>

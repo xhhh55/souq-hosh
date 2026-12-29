@@ -1,14 +1,13 @@
 'use client';
-// أدوات المول تشتغل بمكانها: الأرضية تنحسب وتنزل بالسلة، واسم المحل يطلع على واجهته
+// الحاسبة تشتغل بمكانها: الأرضية تنحسب وتنزل بالسلة
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { fmt, obj, qty, store } from '@/lib/base';
 import { plan, RULES } from '@/lib/calc';
 import { texture } from '@/lib/catalog';
 import { add, toast, useMall } from '@/lib/engine';
 import { Icon } from './Icon';
-import { Building } from './Stores';
 
 const FLOORS: [string, string][] = [
   ['parq_oak', 'باركيه بلوط'],
@@ -99,49 +98,8 @@ function Calc() {
   );
 }
 
-/** واجهة محل جديد: الاسم على لافتتها، والبناية تتبدل حسب شيبيع */
-export const Shopfront = ({ t, k = 'new', sizes }: { t: string; k?: string; sizes: string }) => (
-  <div className="front" data-k={k}>
-    <Building key={k} k={k} name={t} sizes={sizes} />
-  </div>
-);
-
-export function Mine() {
-  const router = useRouter();
-  const [n, setN] = useState('');
-  useEffect(() => {
-    const v = store.get('zm_name');
-    if (typeof v === 'string') setN(v.slice(0, 28));
-  }, []);
-  const save = (v: string): void => {
-    setN(v);
-    store.set('zm_name', v);
-  };
-  return (
-    <section className="t-mine" aria-labelledby="tm">
-      <Shopfront t={n.trim() || 'عندك محل؟'} sizes="(max-width:900px) 100vw, 40vw" />
-      <h2 id="tm" className="vh">
-        عندك محل؟
-      </h2>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          router.push('/business/');
-        }}
-      >
-        <input value={n} maxLength={28} onChange={(e) => save(e.target.value)} placeholder="اكتب اسم محلك" aria-label="اسم محلك" autoComplete="organization" enterKeyHint="done" />
-        <button className="btn y">
-          افتحه بالمول
-          <Icon n="next" />
-        </button>
-      </form>
-    </section>
-  );
-}
-
 export const Services = () => (
   <div className="tools2">
     <Calc />
-    <Mine />
   </div>
 );

@@ -108,22 +108,6 @@ export function Filters({ c, f, set }: { c: Facets; f: Filt; set: Set }) {
           </div>
         </fieldset>
       ) : null}
-      <fieldset>
-        <legend>يوصل خلال</legend>
-        <div className="chips">
-          {(
-            [
-              [1, 'يوم'],
-              [3, '3 أيام'],
-              [7, 'أسبوع'],
-            ] as const
-          ).map(([n, t]) => (
-            <button type="button" key={n} aria-pressed={f.eta === n} onClick={() => set({ eta: f.eta === n ? -1 : n })}>
-              {t}
-            </button>
-          ))}
-        </div>
-      </fieldset>
       {c.tiles.length > 1 || f.tile ? (
         <fieldset>
           <legend>مقاس البلاطة، سم</legend>
@@ -169,7 +153,6 @@ export function Active({ c, f, set }: { c: Facets; f: Filt; set: Set }) {
   if (f.have) l.push(['موجود بالمحل', { have: false }]);
   if (f.off) l.push(['عليه خصم', { off: false }]);
   if (f.zone) l.push([f.zone === 'k' ? 'الكرخ' : 'الرصافة', { zone: '' }]);
-  if (f.eta >= 0) l.push([f.eta === 1 ? 'يوصل خلال يوم' : f.eta === 7 ? 'يوصل خلال أسبوع' : `يوصل خلال ${fmt(f.eta)} أيام`, { eta: -1 }]);
   if (f.tile) l.push([f.tile, { tile: '' }]);
   if (f.w) l.push([`عرض لحد ${fmt(f.w)} سم`, { w: 0 }]);
   if (f.h) l.push([`ارتفاع لحد ${fmt(f.h)} سم`, { h: 0 }]);

@@ -1,29 +1,12 @@
 'use client';
-// الثقة بكلام واضح: شلون يدفع، منو يوصّل، ومنو يقيّم
+// الثقة: تقييم المحل، وتفاصيل كل شحنة بالسلة
 import Link from 'next/link';
 import { fmt } from '@/lib/base';
 import type { Basket } from '@/lib/engine';
 import { etaDay, etaText, nRates, stars } from '@/lib/trust';
 import type { Shop } from '@/lib/types';
 import { Stars, useNow } from './bits';
-import { Icon, type IconName } from './Icon';
-
-const FACTS: [IconName, string, string][] = [
-  ['cash', 'تدفع من يوصلك', 'نقداً لكل محل، بعد ما تشوف بضاعتك بعينك'],
-  ['truck', 'التوصيل معروف قبل ما تطلب', 'أجرة ووقت كل محل ينعرضن بالسلة'],
-  ['star', 'تقييم من المشترين بس', 'ما يقيّم إلا اللي وصله الطلب'],
-];
-export const Facts = () => (
-  <ul className="facts">
-    {FACTS.map(([i, t, s]) => (
-      <li key={t}>
-        <Icon n={i} />
-        <b>{t}</b>
-        <span>{s}</span>
-      </li>
-    ))}
-  </ul>
-);
+import { Icon } from './Icon';
 
 /** تقييم المحل، أو سطر صريح إذا بعده ما عليه تقييم */
 export function ShopRate({ s, small }: { s: Shop; small?: boolean }) {

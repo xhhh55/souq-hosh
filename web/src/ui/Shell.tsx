@@ -60,9 +60,6 @@ function Menu({ path, shut }: { path: string; shut: () => void }) {
           <Link href="/orders/" aria-current={path === '/orders/' ? 'page' : undefined} onClick={shut}>
             طلباتي
           </Link>
-          <Link href="/business/" aria-current={path === '/business/' ? 'page' : undefined} onClick={shut}>
-            افتح محلك
-          </Link>
         </div>
         <ul className="tree">
           {GROUPS.map((g) => (
@@ -136,7 +133,6 @@ function Header({ path }: { path: string }) {
         ))}
         <a href={asset('studio.html')}>صوّر غرفتك</a>
         <Link href="/orders/">تابع طلبك</Link>
-        <Link href="/business/">افتح محلك</Link>
       </nav>
       {menu ? (
         <>
@@ -192,7 +188,6 @@ const Footer = () => (
       <h2>حسابك</h2>
       <Link href="/orders/">طلباتي</Link>
       <Link href="/account/?t=saved">المفضلة</Link>
-      <Link href="/business/">افتح محلك بالمول</Link>
     </nav>
     <p>بغداد، العراق. كل الأسعار بالدينار، والدفع نقداً لكل محل من يوصلك طلبه.</p>
     <Word />

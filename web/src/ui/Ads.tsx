@@ -31,20 +31,46 @@ function Motion({ a }: { a: Ad }) {
 }
 
 /** غرفة تملي الشاشة، ونقاطها تبقى فوگ قطعها مهما انگصت الصورة */
-function Fitted({ k, eager, hold }: { k: string; eager: boolean; hold: (v: boolean) => void }) {
+function Fitted({ k, eager, hold, ready }: { k: string; eager: boolean; hold: (v: boolean) => void; ready: () => void }) {
   const { cat } = useMall();
   const tall = useTall();
   const [on, setOn] = useState('');
+  /* النقاط ما تطلع قبل صورتها، حتى ما تبقى طايرة على خلفية فارغة بالنت الضعيف */
+  const [seen, setSeen] = useState(false);
+  const got = useCallback(() => {
+    setSeen(true);
+    ready();
+  }, [ready]);
   /* بالموبايل حواف الصورة تنگص، ونقطة ما تنشاف ما تنعرض */
   const l = useMemo(() => spots(cat, k, tall ? 't' : 'h').filter((s) => !s.area && (!tall || Math.abs(s.at[0] - 0.5) < 0.33)), [cat, k, tall]);
   useEffect(() => hold(!!on), [on, hold]);
   return (
     <div className="rfit">
       <figure>
-        <RoomPic k={k} wide="h" eager={eager} />
-        <Dots l={l} on={on} set={setOn} />
+        <RoomPic k={k} wide="h" eager={eager} ready={got} />
+        {seen ? <Dots l={l} on={on} set={setOn} /> : null}
       </figure>
     </div>
+  );
+}
+
+const picOf = (a: Ad): string | null | undefined => (a.kind === 'image' ? a.src : a.kind === 'video' ? a.poster : null);
+
+function Pict({ a, first, ready }: { a: Ad; first?: boolean; ready: () => void }) {
+  const src = picOf(a);
+  const got = useCallback(
+    (im: HTMLImageElement | null) => {
+      if (im?.complete && im.naturalWidth) ready();
+    },
+    [ready],
+  );
+  if (a.room) return <RoomPic k={a.room} wide="h" eager ready={ready} />;
+  if (!src) return null;
+  return (
+    <picture>
+      {a.tall ? <source media="(max-width: 640px)" srcSet={a.tall} width={1080} height={1440} /> : null}
+      <img ref={got} src={src} alt="" width={1920} height={1080} fetchPriority={first ? 'high' : 'auto'} onLoad={ready} onError={ready} />
+    </picture>
   );
 }
 
@@ -64,6 +90,15 @@ export function Ads() {
   const root = useRef<HTMLElement>(null);
   const seen = useRef(true);
   const a = ads[at % ads.length]!;
+  const next = ads[(at + 1) % ads.length]!;
+  /** الصور اللي نزلت. الإعلان الجاي ما يجي قبل صورته */
+  const have = useRef(new Set<string>());
+  const [warm, setWarm] = useState('');
+  const here = useCallback(() => {
+    have.current.add(a.id);
+    setWarm(a.id);
+  }, [a.id]);
+  const there = useCallback(() => void have.current.add(next.id), [next.id]);
   const go = useCallback((n: number) => setAt((v) => (v + n + ads.length) % ads.length), [ads.length]);
 
   useEffect(() => {
@@ -81,6 +116,9 @@ export function Ads() {
     /* الآيفون بوضع توفير الطاقة يرفض التشغيل وحده: نطلبه مرة، وإذا رفض تبقى الصورة بوقتها */
     let can = true;
     let asked = false;
+    /* بلا صورة ما ننتظر، وأطول انتظار 15 ثانية */
+    let late = 0;
+    const nextOk = (dt: number): boolean => !next.room && !picOf(next) ? true : have.current.has(next.id) || (late += dt) > 15;
     setLive(false);
     const v = vid.current;
     const tick = (now: number): void => {
@@ -102,11 +140,12 @@ export function Ads() {
         /* الإعلان يوگف على الدقيقة حتى لو الفيديو أطول */
         const len = Math.min(MAX_AD, v.duration || MAX_AD);
         p = v.currentTime / len;
-        if (v.ended || v.currentTime >= len) return go(1);
+        if ((v.ended || v.currentTime >= len) && nextOk((now - last) / 1000)) return go(1);
       } else {
         if (run) t += (now - last) / 1000;
         p = v && can ? 0 : t / STILL_AD;
-        if (t >= STILL_AD) return go(1);
+        if (t >= STILL_AD && nextOk((now - last) / 1000)) return go(1);
+        p = Math.min(1, p);
       }
       last = now;
       bar.current?.style.setProperty('--p', String(p));
@@ -114,20 +153,16 @@ export function Ads() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [at, on, go, a.id, film]);
+  }, [at, on, go, a.id, film, next]);
 
-  const pic = a.kind === 'image' ? a.src : a.kind === 'video' ? a.poster : null;
   const ink = a.ink ?? (a.kind === 'motion' ? 'w' : 'k');
   return (
     <section className="ads" ref={root} data-ink={ink} data-plate={(!a.ink && a.kind !== 'motion') || undefined} aria-roledescription="عارض" aria-label="إعلانات المول">
       <div className="screen" key={a.id} data-kind={a.kind} data-room={a.room}>
         {a.room ? (
-          <Fitted k={a.room} eager={!at} hold={wait} />
-        ) : pic ? (
-          <picture>
-            {a.tall ? <source media="(max-width: 640px)" srcSet={a.tall} width={1080} height={1440} /> : null}
-            <img src={pic} alt="" width={1920} height={1080} fetchPriority={at ? 'auto' : 'high'} />
-          </picture>
+          <Fitted k={a.room} eager={!at} hold={wait} ready={here} />
+        ) : picOf(a) ? (
+          <Pict a={a} first={!at} ready={here} />
         ) : (
           <Motion a={a} />
         )}
@@ -136,6 +171,12 @@ export function Ads() {
         ) : null}
         {a.room ? null : <Go className="hit" href={a.href} tabIndex={-1} aria-hidden="true" />}
       </div>
+      {/* اللي بعده ينزل بهدوء، بعد ما تخلص صورة هذا */}
+      {on && ads.length > 1 && (warm === a.id || (!a.room && !picOf(a))) ? (
+        <div className="soon" key={`n${next.id}`} aria-hidden="true">
+          <Pict a={next} ready={there} />
+        </div>
+      ) : null}
       <div className="adt" key={a.id + at}>
         <h2>{a.title}</h2>
         {a.shop ? <p>إعلان من {a.shop}</p> : a.say ? <p>{a.say}</p> : null}

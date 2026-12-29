@@ -15,14 +15,13 @@ export interface Filt {
   /** عليه خصم */
   off: boolean;
   /** يوصل خلال كم يوم. -1 يعني بلا شرط */
-  eta: number;
   /** يوسع بمكان بهذا العرض والارتفاع، سنتيمتر */
   w: number;
   h: number;
   tile: string;
   sort: string;
 }
-const KEYS = ['lo', 'hi', 'sh', 'zn', 'av', 'off', 'eta', 'w', 'h', 'tile', 'sort'] as const;
+const KEYS = ['lo', 'hi', 'sh', 'zn', 'av', 'off', 'w', 'h', 'tile', 'sort'] as const;
 export const read = (q: URLSearchParams): Filt => {
   const z = q.get('zn');
   const so = q.get('sort') ?? '';
@@ -35,7 +34,6 @@ export const read = (q: URLSearchParams): Filt => {
     zone: z === 'k' || z === 'r' ? z : '',
     have: q.get('av') === '1',
     off: q.get('off') === '1',
-    eta: /^\d{1,2}$/.test(q.get('eta') ?? '') ? num(q.get('eta'), 0, 30) : -1,
     w: num(q.get('w'), 0, 9999),
     h: num(q.get('h'), 0, 9999),
     tile: /^\d+×\d+$/.test(q.get('tile') ?? '') ? q.get('tile')! : '',
@@ -52,7 +50,6 @@ export function link(q: URLSearchParams, f: Filt): string {
   if (f.zone) n.set('zn', f.zone);
   if (f.have) n.set('av', '1');
   if (f.off) n.set('off', '1');
-  if (f.eta >= 0) n.set('eta', String(f.eta));
   if (f.w) n.set('w', String(f.w));
   if (f.h) n.set('h', String(f.h));
   if (f.tile) n.set('tile', f.tile);
@@ -60,10 +57,10 @@ export function link(q: URLSearchParams, f: Filt): string {
   const s = n.toString();
   return `${location.pathname}${s ? `?${s}` : ''}`;
 }
-export const NONE: Filt = { lo: 0, hi: 0, shops: [], zone: '', have: false, off: false, eta: -1, w: 0, h: 0, tile: '', sort: '' };
+export const NONE: Filt = { lo: 0, hi: 0, shops: [], zone: '', have: false, off: false, w: 0, h: 0, tile: '', sort: '' };
 /** كم فلتر شغال، والترتيب ما ينحسب */
 export const count = (f: Filt): number =>
-  (f.lo || f.hi ? 1 : 0) + f.shops.length + (f.zone ? 1 : 0) + (f.have ? 1 : 0) + (f.off ? 1 : 0) + (f.eta >= 0 ? 1 : 0) + (f.w || f.h ? 1 : 0) + (f.tile ? 1 : 0);
+  (f.lo || f.hi ? 1 : 0) + f.shops.length + (f.zone ? 1 : 0) + (f.have ? 1 : 0) + (f.off ? 1 : 0) + (f.w || f.h ? 1 : 0) + (f.tile ? 1 : 0);
 
 const fits = (x: Offer, w: number, h: number): boolean => {
   const b = box(x);
@@ -82,7 +79,6 @@ export function filter(cat: Catalog, l: Offer[], f: Filt): Offer[] {
       (!f.zone || side(x.shop.area) === f.zone) &&
       (!f.have || x.st !== 0) &&
       (!f.off || cut(x) > 0) &&
-      (f.eta < 0 || (x.shop.eta !== undefined && x.shop.eta <= f.eta)) &&
       ((!f.w && !f.h) || fits(x, f.w, f.h)) &&
       (!f.tile || tileOf(x) === f.tile),
   );

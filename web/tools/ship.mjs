@@ -34,6 +34,7 @@ const old = {
   'orders.html': 'orders/',
   'login.html': 'account/',
   'walk/index.html': 'stores/',
+  'business/index.html': 'home/',
 };
 const csp = "default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'";
 for (const [f, to] of Object.entries(old)) {

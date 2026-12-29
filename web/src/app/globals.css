@@ -186,7 +186,7 @@ html[data-menu]{overflow:hidden}
 .foot>p{justify-self:end;max-inline-size:34ch;color:#d5d8de}
 .foot .word{grid-column:1/-1;inline-size:100%;block-size:auto;margin-block-start:var(--s4);stroke:none;color:var(--y)}
 .foot :focus-visible{outline-color:var(--y)}
-main:has(>.login,>.biz,>:is(.tools2,.board):last-child)+.foot{margin-block-start:0}
+main:has(>.login,>:is(.tools2,.board):last-child)+.foot{margin-block-start:0}
 
 /* بوابة المول */
 .gate{position:relative;block-size:100svh;overflow:hidden;background:#e9e6df}
@@ -260,10 +260,6 @@ main:has(>.login,>.biz,>:is(.tools2,.board):last-child)+.foot{margin-block-start
 .ads:has(.dt) .adc{color:var(--w)}
 
 /* حقائق الشراء */
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(20px,4vw,64px);padding:30px var(--pad)}
-.facts li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;line-height:1.4}
-.facts .ic{grid-row:1/3;inline-size:34px;block-size:34px}
-.facts span{color:var(--m);font-size:var(--sm)}
 
 /* الأقسام: مشاهد بألوانها الحقيقية على خلفية وحدة */
 .depts{padding:var(--s6) var(--pad) 0}
@@ -324,35 +320,18 @@ main:has(>.login,>.biz,>:is(.tools2,.board):last-child)+.foot{margin-block-start
 .rlist footer .price b{font-size:30px}
 
 /* المحلات: لكل بناية خط لافتتها، ينزل من يطلع محل يستعمله بس */
-@font-face{font-family:reem;src:url(./fonts/sign-reem.woff2) format('woff2');font-display:swap}
-@font-face{font-family:lalez;src:url(./fonts/sign-lalez.woff2) format('woff2');font-display:swap}
-@font-face{font-family:ruqaa;src:url(./fonts/sign-ruqaa.woff2) format('woff2');font-display:swap}
-@font-face{font-family:marhey;src:url(./fonts/sign-marhey.woff2) format('woff2');font-display:swap}
-@font-face{font-family:rakkas;src:url(./fonts/sign-rakkas.woff2) format('woff2');font-display:swap}
 .arr{display:flex;gap:8px;align-items:center}
 .arr>button:not(.btn){background:var(--s);inline-size:50px;block-size:50px}
 @media (hover:hover){.arr>button:not(.btn):hover{background:var(--k);color:var(--w)}}
 .flip .ic{transform:scaleX(-1)}
-.street{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;background:var(--s)}
+.street{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;background:#d9d5cc}
 .street::-webkit-scrollbar{display:none}
 .street .front{flex:0 0 clamp(280px,27vw,460px);scroll-snap-align:start}
 .front{position:relative;display:block;aspect-ratio:2/3;overflow:hidden;text-decoration:none;container-type:inline-size}
 .front img{display:block;inline-size:100%;block-size:auto;aspect-ratio:2/3;object-fit:cover}
-.front .moon{position:absolute;inset:0;opacity:0;transition:opacity .7s ease calc(var(--i,0)*130ms)}
-.front .moon[data-on]{opacity:1}
-.ngt{min-inline-size:104px}
-.sign{position:absolute;inset:23.5% 19% 48.5%;display:grid;align-content:center;justify-items:center;gap:1.4cqi;text-align:center;color:var(--ink);transition:color .7s ease calc(var(--i,0)*130ms)}
-.sign b{font-weight:700;font-size:calc(11.5cqi*var(--fit,1));line-height:1.1;text-wrap:balance;transition:text-shadow .7s ease calc(var(--i,0)*130ms)}
-.sign[data-f] b{font-weight:400}
-.sign[data-f=reem] b{font-family:reem,var(--ar),var(--la);font-size:calc(12cqi*var(--fit,1));line-height:1.2}
-.sign[data-f=lalez] b{font-family:lalez,var(--ar),var(--la);font-size:calc(14cqi*var(--fit,1));line-height:1}
-.sign[data-f=ruqaa] b{font-family:ruqaa,var(--ar),var(--la);font-size:calc(12.5cqi*var(--fit,1));line-height:1.25}
-.sign[data-f=marhey] b{font-family:marhey,var(--ar),var(--la);font-size:calc(11cqi*var(--fit,1));line-height:1.2}
-.sign[data-f=rakkas] b{font-family:rakkas,var(--ar),var(--la);font-size:calc(14cqi*var(--fit,1));line-height:1}
-.sign[data-neon] b{text-shadow:0 0 .06em var(--ink),0 0 .34em color-mix(in srgb,var(--ink) 65%,#0000)}
-.sign small{font-size:max(15px,4.6cqi);color:inherit;line-height:1.3}
-.sign i{font-style:normal}
-@container (max-width:270px){.sign i{display:none}}
+.sign{position:absolute;inset:23.5% 19% 48.5%;display:grid;align-content:center;justify-items:center;gap:1.6cqi;text-align:center;color:#171614}
+.sign b{font-weight:650;font-size:11.5cqi;line-height:1.1;text-wrap:balance;overflow-wrap:anywhere}
+.sign small{font-size:max(15px,4.6cqi);color:#33312c;line-height:1.3}
 @container (max-width:175px){.sign small{display:none}}
 @media (hover:hover){.front:hover .sign b{text-decoration:underline;text-decoration-thickness:.4cqi;text-underline-offset:2cqi}}
 .nbr .front{flex-basis:25%}
@@ -469,8 +448,18 @@ input[type=range]::-moz-range-thumb{inline-size:34px;block-size:34px;border-radi
 input[type=range]:focus-visible::-webkit-slider-thumb{outline:2.5px solid var(--k);outline-offset:3px}
 
 /* أدوات المول */
-.tools2{content-visibility:auto;contain-intrinsic-size:auto 760px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-block-start:var(--s6)}
-.tools2>section{position:relative;display:flex;flex-direction:column;gap:22px;min-inline-size:0;padding:36px var(--pad);background:var(--s)}
+.soon{position:absolute;inset:0;visibility:hidden;pointer-events:none;overflow:hidden}
+.soon img{inline-size:100%;block-size:100%;object-fit:cover}
+.hd h2 a{text-decoration:none}
+@media (hover:hover){.hd h2 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:10px}}
+
+.tools2{content-visibility:auto;contain-intrinsic-size:auto 620px;margin-block-start:var(--s6)}
+.tools2>section{display:grid;grid-template:'h p' auto 'm p' auto 'r p' auto 'f p' 1fr/minmax(0,5fr) minmax(0,7fr);gap:26px clamp(28px,5vw,88px);padding:var(--s5) var(--pad);background:var(--s)}
+.tools2 h2{grid-area:h}
+.tools2 .plan{grid-area:p}
+.tools2 .mat5{grid-area:m}
+.tools2 .rng{grid-area:r}
+.tools2 footer{grid-area:f}
 .tools2 h2{font-size:var(--h2);line-height:1.1}
 .tools2 h2 a{text-decoration:none}
 @media (hover:hover){.tools2 h2 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:10px}}
@@ -493,15 +482,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:2.5px solid var(--
 .t-calc footer p{flex:1 1 100%}
 .t-calc small{display:block;color:inherit;margin-block-start:4px;font-size:var(--sm);font-weight:400}
 /* واجهتك: الاسم ينكتب على الحجر */
-.tools2>.t-mine{padding:0;justify-content:flex-end;overflow:hidden;background:#cfcac0;color:var(--k)}
-.t-mine{position:relative;isolation:isolate;min-block-size:600px;container-type:size;overflow:hidden}
 /* الواجهة تملي المربع مهما طال، وأسفلها على الشارع */
-.t-mine .front{position:absolute;inset:auto auto 0 50%;z-index:-1;inline-size:max(100cqi,66.8cqb);translate:-50% 0}
-.t-mine .sign b{overflow-wrap:anywhere}
-.t-mine form{position:absolute;inset:auto clamp(14px,1.6vw,28px) clamp(14px,1.6vw,28px);display:flex;gap:6px;padding:6px;border-radius:var(--r);background:var(--w)}
-.t-mine input{flex:1;min-inline-size:0;min-block-size:52px;padding:0 22px 2px;border:0;border-radius:var(--r);background:none;box-shadow:none}
-.t-mine form .btn{flex:none;padding-inline:20px}
-.t-mine .btn .ic{transform:scaleX(-1);inline-size:18px;block-size:18px}
 
 /* شريط الأقسام */
 .board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--gap);padding-inline:var(--pad)}
@@ -582,8 +563,6 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:2.5px solid var(--
 .ship dd{font-weight:600;line-height:1.4}
 .ship dd small{display:block;font-weight:450}
 .ship [data-miss] dd small{color:var(--bad);font-weight:600}
-.paid{display:flex;align-items:start;gap:11px;font-size:var(--sm);line-height:1.5}
-.paid .ic{margin-block-start:1px}
 
 /* المنتج */
 .pmain{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
@@ -620,7 +599,6 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:2.5px solid var(--
 .ways3>.btn:disabled{color:var(--m)}
 @media (hover:hover){.ways3>.btn:hover:not(:disabled){background:var(--k);color:var(--w)}}
 .pinfo{display:grid;gap:20px;justify-items:start;padding:20px var(--pad) var(--s4)}
-.pinfo>.ship{inline-size:100%;background:var(--s)}
 .phead{display:flex;align-items:start;justify-content:space-between;gap:16px;inline-size:100%}
 .phead .fav{background:var(--s)}
 .pinfo h1{font-size:clamp(30px,3vw,48px)}
@@ -870,33 +848,8 @@ summary{min-block-size:46px;display:flex;align-items:center;cursor:pointer;font-
 @media (hover:hover){.sw:hover :is(span,img){transform:scale(.95)}}
 
 /* حساب المحل */
-.biz{background:var(--k);color:var(--w)}
 /* طلب انضمام: النموذج يم الواجهة، والاسم ينكتب عليها */
-.jn{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);background:var(--w);color:var(--k)}
-.jn>header{display:grid;gap:14px;padding:var(--s5) var(--pad) var(--s3)}
-.jn h1{font-size:clamp(46px,5.4vw,92px)}
-.jn>header p{font-size:var(--md);line-height:1.5}
-.jn>header a{white-space:nowrap;text-underline-offset:6px}
-.jn>.t-mine{grid-area:1/2/3/3;min-block-size:min(100svh - var(--top),900px);background:#cfcac0}
 /* ينگص من الواجهة الكورنيش بس (12% من فوگ)، والاسم يبقى كامل مهما كان عرض المربع */
-.jn .front{inset:min(-18cqi,-13.64cqb) auto auto 50%;inline-size:max(100cqi,75.8cqb)}
-.jn>:is(form,.sent){display:grid;gap:22px;align-content:start;padding:0 var(--pad) var(--s5)}
-.jn legend{margin-block-end:12px;font-weight:550;font-size:var(--sm)}
-.jn em{color:var(--bad);font-style:normal;font-size:var(--sm);font-weight:550}
-.jn fieldset em{display:block;margin-block-start:10px}
-.jn .und{margin:0;padding:0;color:var(--m)}
-.jn .sent{justify-items:start}
-.jn .sent h2{outline:0;overflow-wrap:anywhere}
-.jn .sent p{font-size:var(--md);line-height:1.6;max-inline-size:40ch}
-.bhero{scroll-margin-block-start:var(--top);display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,480px);align-items:center;gap:clamp(24px,5vw,96px);padding-inline:var(--pad)}
-.bhero>*{margin-block:var(--s5)}
-.bhero>div:first-child{display:grid;gap:26px}
-.bhero ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,3vw,56px)}
-.bhero li{padding-block:18px;border-block-start:1px solid #ffffff4d}
-.bhero li b{display:block;font-weight:600;font-size:26px;line-height:1.35}
-.bhero li{color:#d5d8de}
-.bhero li b{color:var(--w)}
-.bhero .desk1{justify-self:center}
 .track3{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;margin-block-end:28px;border-radius:var(--r);background:var(--s)}
 .track3 button{min-block-size:52px;white-space:nowrap;border-radius:var(--r);font-weight:600;padding-inline:14px}
 .track3 [aria-selected=true]{background:var(--k);color:var(--w)}
@@ -1043,15 +996,8 @@ summary{min-block-size:46px;display:flex;align-items:center;cursor:pointer;font-
   .menu{inset:0;max-block-size:none;padding-block:calc(var(--top) + 54px) calc(24px + env(safe-area-inset-bottom))}
   .menu .names{display:grid;padding-block:6px 20px}
   .tree{gap:20px}
-  .two,.pmain,.sth,.cgrid,.bhero,.bhero ul{grid-template-columns:minmax(0,1fr)}
-  .bhero{align-items:start;gap:0;padding-inline:0}
-  .bhero>*{margin:28px var(--pad)}
-  .bhero .desk1{justify-self:stretch;inline-size:auto}
+  .two,.pmain,.sth,.cgrid{grid-template-columns:minmax(0,1fr)}
   /* العنوان، بعدها الواجهة، والنموذج جواها: الاسم ينشاف وهو ينكتب */
-  .jn{grid-template:auto auto auto/minmax(0,1fr)}
-  .jn>header{padding-block:var(--s3) 22px}
-  .jn>.t-mine{grid-area:auto;aspect-ratio:1/.94;min-block-size:0}
-  .jn>:is(form,.sent){padding-block-start:28px}
   .duo>section{display:block}
   .hd{gap:16px}
   .hd:has(h1){padding-block-start:18px}
@@ -1070,11 +1016,7 @@ summary{min-block-size:46px;display:flex;align-items:center;cursor:pointer;font-
   .bkd{position:static;justify-content:start;inline-size:100vw}
   .bkd .front{flex:0 0 34vw;block-size:auto}
   .login .desk1{inline-size:100%}
-  .tools2{grid-template-columns:minmax(0,1fr)}
-  .tools2>section{padding-block:28px 32px}
-  .tools2>.t-mine{min-block-size:0;aspect-ratio:2/3}
-  .facts{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:22px}
-  .facts .ic{inline-size:28px;block-size:28px}
+  .tools2>section{display:flex;flex-direction:column;gap:22px;padding-block:28px 32px}
   /* الفيلم: الغرفة فوگ، والمرحلة الحالية وحسابها جوّا */
   .film{block-size:560svh}
   .stage{grid-template:minmax(0,1fr) 316px/minmax(0,1fr)}

@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAbout } from '@/lib/about';
 import { asset, fmt, nShops, qty } from '@/lib/base';
-import { box, canTry, canTurn, DEPTS, facade, front, height, SPACES, uniq } from '@/lib/catalog';
+import { box, canTry, canTurn, DEPTS, facade, height, SPACES, uniq } from '@/lib/catalog';
 import { add, inCart, reviews, useMall } from '@/lib/engine';
 import { TIPS } from '@/lib/tips';
 import type { Offer, SpaceKey } from '@/lib/types';
@@ -15,7 +15,7 @@ import { Need } from './Need';
 import { note, Seen } from './Shelf';
 import { Icon } from './Icon';
 import { InRoom } from './InRoom';
-import { Ship, ShopRate } from './Trust';
+import { ShopRate } from './Trust';
 
 /* المجسم ومحرّكه ينزلون بس من يضغط الزبون */
 const Turn = dynamic(() => import('./Turn'), { ssr: false });
@@ -222,7 +222,7 @@ export function Product() {
             ) : null}
           </div>
           <Link className="pshop" href={`/store/?id=${x.shop.id}`}>
-            <img src={facade(front(cat.shops, x.shop), false, 's')} width={450} height={675} alt="" loading="lazy" />
+            <img src={facade(x.shop)} width={800} height={1200} alt="" loading="lazy" />
             <span>
               <b>{x.shop.name}</b>
               <small>
@@ -233,11 +233,6 @@ export function Product() {
             </span>
             <Icon n="next" />
           </Link>
-          <Ship s={x.shop} sub={x.p * n} />
-          <p className="paid">
-            <Icon n="cash" />
-            تدفع نقداً من توصلك، بعد ما تشوفها.
-          </p>
         </div>
       </div>
       <div className="duo">

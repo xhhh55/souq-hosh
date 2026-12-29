@@ -8,7 +8,7 @@ import { side, SIDES, type Side } from '@/lib/trust';
 import type { DeptKey, Shop } from '@/lib/types';
 import { Back, Empty, Grid } from './bits';
 import { Icon } from './Icon';
-import { Front, NightButton } from './Stores';
+import { Front } from './Stores';
 import { ShopRate } from './Trust';
 
 const PAGE = 24;
@@ -33,7 +33,6 @@ export function Stores() {
         <h1>
           المحلات <small>{cnt(cat.shops.length, 'محل واحد', 'محلين', 'محلات', 'محل')}</small>
         </h1>
-        <NightButton />
       </header>
       <div className="line" role="group" aria-label="وين">
         {(['r', 'k'] as const).map((k) => (
@@ -55,7 +54,7 @@ export function Stores() {
       <div className="wallst">
         {list.map((s, i) => (
           <div key={s.id}>
-            <Front s={s} i={i} eager={i < 4} sizes="(max-width:640px) 50vw, (max-width:1280px) 34vw, 26vw" />
+            <Front s={s} eager={i < 4} />
             <ShopLine s={s} />
           </div>
         ))}
@@ -125,11 +124,10 @@ export function Store() {
         <section className="nbr" aria-labelledby="nr">
           <header className="hd">
             <h2 id="nr">جيرانه بالشارع</h2>
-            <NightButton />
           </header>
           <div className="street">
-            {near.map((x, i) => (
-              <Front key={x.id} s={x} i={i} sizes="(max-width:900px) 60vw, 25vw" />
+            {near.map((x) => (
+              <Front key={x.id} s={x} />
             ))}
           </div>
         </section>

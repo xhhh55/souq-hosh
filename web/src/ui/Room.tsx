@@ -1,7 +1,7 @@
 'use client';
 // غرفة جاهزة تنضغط: كل نقطة قطعة تنباع، بسعرها ومحلها، وتنزل بالسلة من مكانها
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { asset, fmt, qty } from '@/lib/base';
 import { add, inCart, toast, useMall } from '@/lib/engine';
 import { ROOMS, spots, total, type Spot, type View } from '@/lib/rooms';
@@ -108,7 +108,14 @@ export function useTall(q = '(max-width: 640px)'): boolean {
   return t;
 }
 
-export function RoomPic({ k, eager, wide = 'w', alt = '' }: { k: string; eager?: boolean; wide?: View; alt?: string }) {
+export function RoomPic({ k, eager, wide = 'w', alt = '', ready }: { k: string; eager?: boolean; wide?: View; alt?: string; ready?: () => void }) {
+  /* الصورة ممكن تخلص قبل ما تشتغل الصفحة، فما نعتمد على onLoad وحده */
+  const got = useCallback(
+    (im: HTMLImageElement | null) => {
+      if (im?.complete && im.naturalWidth) ready?.();
+    },
+    [ready],
+  );
   return (
     <picture>
       <source media="(max-width: 640px)" srcSet={`${room(k, 't-s')} 540w, ${room(k, 't')} 1080w`} sizes="100vw" width={1080} height={1350} />
@@ -122,6 +129,8 @@ export function RoomPic({ k, eager, wide = 'w', alt = '' }: { k: string; eager?:
         loading={eager ? 'eager' : 'lazy'}
         fetchPriority={eager ? 'high' : 'auto'}
         decoding="async"
+        ref={got}
+        onLoad={ready}
       />
     </picture>
   );

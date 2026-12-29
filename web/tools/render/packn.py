@@ -3,7 +3,7 @@
 import json,os,sys,glob
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
-from PIL import Image
+from PIL import Image,ImageFilter
 Z=os.environ.get('ZR_WORK','/tmp/')+'ziru/';R=sys.argv[1].rstrip('/')+'/';WHAT=sys.argv[2:] or ['prod','rooms','sets']
 WEB=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../src/data/');BG=np.array([244,244,243.])
 def new(a,*b):return all(os.path.exists(x) and os.path.getmtime(x)>=os.path.getmtime(a) for x in b)
@@ -11,13 +11,20 @@ def level(im):
     """الخلفية تصير نفس لون سطح الموقع بالضبط: نقيسها من الحافة ونضبط التوازن"""
     a=np.asarray(im.convert('RGB')).astype(np.float32);h,w=a.shape[:2];e=max(4,h//60)
     s=np.concatenate([a[:e].reshape(-1,3),a[:,:e].reshape(-1,3),a[:,-e:].reshape(-1,3)]);l=s.sum(1);s=s[l>=np.percentile(l,55)];g=BG/np.median(s,0)
-    return Image.fromarray(np.clip(a*g+.5,0,255).astype(np.uint8))
+    a=a*g;l=a.mean(2);b=np.asarray(Image.fromarray(np.clip(l,0,255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(w/70))).astype(np.float32)
+    # الأبيض على الأبيض: نبرز حدوده وخطوطه بس، وبلا هالة
+    d=np.clip((l-b)*.9,-16,2)*np.clip((l-205)/25,0,1);return Image.fromarray(np.clip(a+d[...,None]+.5,0,255).astype(np.uint8))
 def save(im,p,w,h,q):
     os.makedirs(os.path.dirname(p),exist_ok=True);im.resize((w,h),Image.LANCZOS).save(p,'WEBP',quality=q,method=6)
+# قطع صورتها الأصلية مقصوصة من اليمين: نقرّب الكادر حتى القص يصير على الحافة
+EDGE={'ppr':573}
+def edge(im,k):
+    if k not in EDGE:return im
+    w,h=im.size;x=EDGE[k]/640;d=round(h*(1-x));return im.crop((0,d//2,round(w*x),d//2+round(h*x)))
 def prod(p):
     k=os.path.basename(p)[:-4];a,b=R+f'n/{k}.webp',R+f'ns/{k}.webp'
     if new(p,a,b):return 0
-    im=level(Image.open(p));save(im,a,720,900,80);save(im,b,360,450,74);return 1
+    im=edge(level(Image.open(p)),k);save(im,a,720,900,80);save(im,b,360,450,74);return 1
 SIZE={'h':(1920,1010,960,505),'w':(1680,1050,960,600),'t':(1080,1350,540,675)}
 def room(p):
     k,v=os.path.basename(p)[:-4].split('-');W,H,w,h=SIZE[v];a,b=R+f'rm/{k}-{v}.webp',R+f'rm/{k}-{v}-s.webp'

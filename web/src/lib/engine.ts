@@ -466,7 +466,7 @@ export async function signOut(): Promise<void> {
     await pushCart();
     await live?.out(true);
   }
-  for (const k of ['tsh_acct', 'tsh_cust', 'tsh_addrs', 'zm_in', ...(a?.ok ? ['tsh_home', 'tsh_fav', 'tsh_favp', 'tsh_favu', 'tsh_myorders', 'tsh_info'] : [])]) store.del(k);
+  for (const k of ['tsh_acct', 'tsh_cust', 'tsh_addrs', 'zm_in', 'zm_seen', ...(a?.ok ? ['tsh_home', 'tsh_fav', 'tsh_favp', 'tsh_favu', 'tsh_myorders', 'tsh_info'] : [])]) store.del(k);
 }
 export async function deleteAccount(): Promise<void> {
   await live?.drop();

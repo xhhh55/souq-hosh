@@ -12,6 +12,7 @@ import type { Offer, SpaceKey } from '@/lib/types';
 import { cut, nRates } from '@/lib/trust';
 import { Back, Badge, Empty, Fav, Grid, Live, Price, Shot, Stars, Stepper } from './bits';
 import { Need } from './Need';
+import { note, Seen } from './Shelf';
 import { Icon } from './Icon';
 import { InRoom } from './InRoom';
 import { Ship, ShopRate } from './Trust';
@@ -98,6 +99,10 @@ export function Product() {
     setBad(false);
     setPic(0);
   }, [id]);
+  const real = !!x;
+  useEffect(() => {
+    if (real) note(id);
+  }, [id, real]);
   if (!x) return mode === 'wait' && id ? <p className="load">يفتح…</p> : <Empty title="ما لكينا هذي المادة" text="يمكن المحل شالها. دوّر على بديل بالسوق." />;
   const others = cat.same(x).filter((y) => y.id !== x.id);
   const h = height(x);
@@ -270,6 +275,7 @@ export function Product() {
           <Grid l={near} />
         </section>
       ) : null}
+      <Seen skip={x.id} />
       <div className="buybar">
         <Price n={x.p * (n || 1)} />
         {pay}

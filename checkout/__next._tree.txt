@@ -1,6 +1,6 @@
-:HL["/souq-hosh/_next/static/chunks/1pth-_sk2542d.css","style"]
+:HL["/souq-hosh/_next/static/chunks/0kez2xsrrz3yp.css","style"]
 :HL["/souq-hosh/_next/static/media/fus_ar.p.0-7ka8j_6lxjo.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/souq-hosh/_next/static/media/fus_la-s.p.1vsglry7qe239.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"checkout","h":96,"c":"$Q2"}]]
-0:{"b":"FDgD47FGTlsiPqS4HUhoT","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"LbvxYbebnK_dI9OXWGi19","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

@@ -1,4 +1,4 @@
 :HL["/souq-hosh/_next/static/chunks/0ggicuocl_c65.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"VOyX-GfkYrf8oAPz_5zMM","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"mrehxPIDdds21sYCZZU2v","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
